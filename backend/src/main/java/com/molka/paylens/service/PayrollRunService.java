@@ -3,6 +3,7 @@ package com.molka.paylens.service;
 import com.molka.paylens.api.ResourceNotFoundException;
 import com.molka.paylens.api.dto.CreatePayrollRunRequest;
 import com.molka.paylens.api.dto.PayrollEntryRequest;
+import com.molka.paylens.api.dto.PayrollRunPageDto;
 import com.molka.paylens.payroll.PayrollLine;
 import com.molka.paylens.payroll.PayrollRulesEngine;
 import com.molka.paylens.payroll.PayslipResult;
@@ -15,6 +16,9 @@ import com.molka.paylens.persistence.repository.EmployeeRepository;
 import com.molka.paylens.persistence.repository.PayrollRunRepository;
 import com.molka.paylens.persistence.repository.PayslipRepository;
 import java.time.Instant;
+import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,7 +71,24 @@ public class PayrollRunService {
             }
             payslipRepository.save(payslip);
         }
-        return new PayrollRunDto(payrollRun.getId(), payrollRun.getCreatedAt());
+        return toDto(payrollRun);
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('HR')")
+    public PayrollRunPageDto getPayrollRuns(Pageable pageable) {
+        Page<PayrollRun> payrollRuns =
+                payrollRunRepository.findAllByOrderByCreatedAtDescIdDesc(pageable);
+        List<PayrollRunDto> runs = payrollRuns.getContent()
+                .stream()
+                .map(this::toDto)
+                .toList();
+        return new PayrollRunPageDto(
+                runs,
+                payrollRuns.getNumber(),
+                payrollRuns.getSize(),
+                payrollRuns.getTotalElements(),
+                payrollRuns.getTotalPages());
     }
 
     private String labelFor(String ruleId) {
@@ -84,5 +105,9 @@ public class PayrollRunService {
             return "Net pay";
         }
         throw new IllegalArgumentException("Unrecognized payroll rule: " + ruleId);
+    }
+
+    private PayrollRunDto toDto(PayrollRun payrollRun) {
+        return new PayrollRunDto(payrollRun.getId(), payrollRun.getCreatedAt());
     }
 }

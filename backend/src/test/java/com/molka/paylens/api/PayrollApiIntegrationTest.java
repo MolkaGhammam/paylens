@@ -23,6 +23,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -197,6 +198,92 @@ class PayrollApiIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.createdAt").isNotEmpty());
+    }
+
+    @Test
+    void hrCanListPayrollRunsNewestFirst() throws Exception {
+        PayrollRun olderPayrollRun = payrollRunRepository.saveAndFlush(
+                new PayrollRun(Instant.parse("2026-02-01T00:00:00Z")));
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+
+        MvcResult result = mockMvc.perform(get("/payroll-runs?page=0&size=20")
+                        .header("Authorization", bearerToken(hrToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        JsonNode response = objectMapper.readTree(result.getResponse().getContentAsString());
+        JsonNode payrollRuns = response.path("runs");
+        assertThat(payrollRuns.isArray()).isTrue();
+        assertThat(payrollRuns.size()).isEqualTo(2);
+        assertThat(payrollRuns.get(0).path("id").asLong()).isEqualTo(payrollRun.getId());
+        assertThat(payrollRuns.get(1).path("id").asLong())
+                .isEqualTo(olderPayrollRun.getId());
+        assertThat(response.path("page").asInt()).isZero();
+        assertThat(response.path("pageSize").asInt()).isEqualTo(20);
+        assertThat(response.path("totalRuns").asLong()).isEqualTo(2);
+        assertThat(response.path("totalPages").asInt()).isEqualTo(1);
+    }
+
+    @Test
+    void payrollRunListUsesIdAsTieBreakerAndReturnsOnlyDtos() throws Exception {
+        PayrollRun sameTimeLaterId = payrollRunRepository.saveAndFlush(
+                new PayrollRun(Instant.parse("2026-03-01T00:00:00Z")));
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+
+        MvcResult result = mockMvc.perform(get("/payroll-runs")
+                        .header("Authorization", bearerToken(hrToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        String responseBody = result.getResponse().getContentAsString();
+        JsonNode runs = objectMapper.readTree(responseBody).path("runs");
+        assertThat(runs.size()).isEqualTo(2);
+        assertThat(runs.get(0).path("id").asLong()).isEqualTo(sameTimeLaterId.getId());
+        assertThat(runs.get(1).path("id").asLong()).isEqualTo(payrollRun.getId());
+
+        Set<String> fields = new java.util.HashSet<>();
+        runs.get(0).fieldNames().forEachRemaining(fields::add);
+        assertThat(fields).containsExactlyInAnyOrder("id", "createdAt");
+        assertThat(responseBody)
+                .doesNotContain("passwordHash")
+                .doesNotContain(employeePasswordHash)
+                .doesNotContain(otherEmployeePasswordHash)
+                .doesNotContain(hrPasswordHash)
+                .doesNotContain(adminPasswordHash)
+                .doesNotContain(employee.getEmail())
+                .doesNotContain(otherEmployee.getEmail());
+    }
+
+    @Test
+    void payrollRunListCapsRequestedPageSize() throws Exception {
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+
+        mockMvc.perform(get("/payroll-runs?page=0&size=500")
+                        .header("Authorization", bearerToken(hrToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pageSize").value(100));
+    }
+
+    @Test
+    void onlyHrCanListPayrollRuns() throws Exception {
+        String employeeToken = loginAndReadToken(
+                "alice@example.test",
+                EMPLOYEE_PASSWORD);
+        String adminToken = loginAndReadToken("admin-api@example.test", ADMIN_PASSWORD);
+
+        mockMvc.perform(get("/payroll-runs")
+                        .header("Authorization", bearerToken(employeeToken)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("forbidden"));
+
+        mockMvc.perform(get("/payroll-runs")
+                        .header("Authorization", bearerToken(adminToken)))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("forbidden"));
+
+        mockMvc.perform(get("/payroll-runs"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("unauthorized"));
     }
 
     @Test
