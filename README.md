@@ -18,3 +18,15 @@ Never enable the dev profile in production.
 The React and TypeScript frontend is in `frontend`. From that directory, run
 `npm install` and `npm run dev` to start the Vite development server. See the
 [frontend README](frontend/README.md) for frontend-specific notes.
+
+## Local Git hooks
+
+With Gitleaks on your PATH, install this repository's local hooks from the root:
+
+```sh
+git config core.hooksPath scripts/hooks
+```
+
+The pre-commit hook scans staged changes and the pre-push hook scans all local
+Git refs. These checks require Gitleaks and run only in checkouts where the hook
+path is configured. A Gitleaks check in GitHub Actions is planned separately.

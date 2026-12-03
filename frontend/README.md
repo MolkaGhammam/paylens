@@ -1,32 +1,10 @@
-# React + TypeScript + Vite
+﻿# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+From this directory, run `npm install`, `npm run dev`, or `npm test`.
+Set `VITE_API_BASE_URL` in your local environment; `.env.example` shows the
+local development proxy path without secrets.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The Vite development server proxies `/api` to `http://localhost:8080` and
+removes the `/api` prefix. This proxy works only with the Vite dev server.
+Production will serve the frontend and backend from the same origin; Docker
+configuration for that will be handled separately.
