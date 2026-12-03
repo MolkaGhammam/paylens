@@ -29,9 +29,23 @@ PayLens applies configurable, fictional payroll rules to gross salary, persists 
 
 The application has a login screen, an employee payslip view with per-line **Why?** panels, and an HR payroll-run view.
 
+**Sign in**
+
 ![PayLens login screen with empty sign-in fields](docs/screenshots/login.png)
 
-Authenticated screenshots are not included yet: capturing them requires a locally configured database and demo credentials. To capture them, follow [Getting started](#getting-started), sign in with fictional demo accounts and save sanitized images under `docs/screenshots/`. Ensure no passwords, tokens or environment-file contents are visible.
+**Employee payslip**
+
+![Fictional employee payslip with payroll totals and lines](docs/screenshots/employee-payslip.png)
+
+**Rule-level explanation**
+
+![Fictional payslip showing an expanded Why panel](docs/screenshots/employee-explanation.png)
+
+**HR payroll runs**
+
+![HR payroll-run list and single-employee creation form](docs/screenshots/hr-payroll-runs.png)
+
+Screenshots show the running application with fictional data.
 
 ## Core features
 
