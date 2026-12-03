@@ -1,8 +1,53 @@
-backend/target/
-frontend/node_modules/
-frontend/dist/
+﻿# Secrets and machine-specific configuration
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+application-local.*
+application-secret*.*
+*.local
+*.local.*
+credentials.json
+secrets.*
+
+# Build products and dependencies
+backend/target/
+frontend/dist/
+frontend/build/
+node_modules/
+coverage/
+
+# Logs, temporary files, and operating system files
+*.log
+logs/
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Editor and IDE files
 .idea/
+*.iml
 .vscode/
 
+# Local databases, volumes, and dumps
+*.db
+*.sqlite
+*.sqlite3
+postgres-data/
+postgres_data/
+pgdata/
+postgresql-data/
+docker-volumes/
+volumes/
+*.dump
+*.backup
+*.sql
+!backend/src/main/resources/db/migration/*.sql
+
+# Local documentation and scratch material
 docs/
+scratch/
