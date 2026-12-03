@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
 
@@ -7,7 +7,7 @@ afterEach(cleanup)
 it.each(['/', '/login'])('shows the landing page first at %s and opens login on request', async (path) => {
   window.history.replaceState({}, '', path)
   render(<App />)
-  expect(screen.getByText('Fictional demo data')).toBeTruthy()
+  expect(within(screen.getByLabelText('Fictional payroll example')).getByText('Fictional demo data')).toBeTruthy()
   expect(screen.getByRole('heading', { name: 'See your pay come together.' })).toBeTruthy()
   expect(screen.queryByRole('dialog')).toBeNull()
   const user = userEvent.setup()
