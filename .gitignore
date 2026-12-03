@@ -48,11 +48,17 @@ volumes/
 *.sql
 !backend/src/main/resources/db/migration/*.sql
 
-# Local documentation and scratch material
-docs/*
-!docs/ARCHITECTURE.md
-!docs/API.md
-!docs/PAYLENS_V2_ROADMAP.md
-!docs/assets/
-!docs/screenshots/
+# Documentation: track top-level Markdown and the curated banner; keep raw material local.
+/docs/*
+!/docs/*.md
+!/docs/assets/
+/docs/assets/*
+!/docs/assets/paylens-banner.svg
+/docs/screenshots/
+/docs/scratch/
+/docs/raw/
+# Ignore sensitive-looking documentation files even when they match the Markdown exception.
+/docs/*secret*
+/docs/*credential*
+/docs/*.env
 scratch/
