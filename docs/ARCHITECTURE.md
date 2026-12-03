@@ -11,6 +11,6 @@ PayLens is a single Spring Boot application with a separate React frontend. The 
 - Role authorization for payroll creation and listing is enforced in the service; payslip reads check the current user's identity and role.
 - API responses use DTOs rather than JPA entities. Open-session-in-view is disabled.
 - The frontend decodes a token role only for presentation; the server is the authorization boundary. Tokens are held in React state, so reload signs the user out.
-- An HS256 shared secret simplifies this demonstration but requires careful key distribution and rotation. Refresh and revocation flows are not implemented.
+- An HS256 shared secret simplifies this demonstration but requires careful key distribution and rotation. Logout and password changes increment a server-side session version, invalidating existing tokens for that account. Refresh tokens are not implemented.
 - Stored explanation inputs support traceability, but historical rule versioning, audit logging and production deployment controls are not implemented.
 - The development seeder is explicitly enabled and restricted to the `dev` profile. It must never be enabled in production.

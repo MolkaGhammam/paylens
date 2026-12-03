@@ -6,9 +6,10 @@
 
 An independently developed portfolio project that turns fictional salary calculations into traceable payslips.
 
-[![Java](https://img.shields.io/badge/Java-17-133b50?style=flat-square)](https://www.java.com/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-133b50?style=flat-square)](https://spring.io/projects/spring-boot) [![React](https://img.shields.io/badge/React-19-087e83?style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-087e83?style=flat-square)](https://www.typescriptlang.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-133b50?style=flat-square)](https://www.postgresql.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-087e83?style=flat-square)](LICENSE)
+[![Java](https://img.shields.io/badge/Java-21-133b50?style=flat-square)](https://www.java.com/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-133b50?style=flat-square)](https://spring.io/projects/spring-boot) [![React](https://img.shields.io/badge/React-19-087e83?style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-087e83?style=flat-square)](https://www.typescriptlang.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-133b50?style=flat-square)](https://www.postgresql.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-087e83?style=flat-square)](LICENSE)
 
-**Locally verified:** 40 backend tests ? 20 frontend tests ? frontend production build passed  
+**Locally verified:** 48 backend tests ? 26 frontend tests ? frontend production build passed
+
 These are local results, not a live CI status.
 
 [Problem](#the-problem) ? [Features](#core-features) ? [Architecture](#system-architecture) ? [Payroll engine](#how-the-payroll-engine-works) ? [API](#api-reference) ? [Getting started](#getting-started)
@@ -23,11 +24,11 @@ PayLens explores a different approach: make each calculation traceable to a rule
 
 ## The solution
 
-PayLens applies configurable, fictional payroll rules to gross salary, persists the resulting payslip and exposes explanations for its individual lines. Employees can view their own payslips; HR can create and list payroll runs. The backend enforces authentication, roles and ownership.
+PayLens applies configurable, fictional payroll rules to gross salary, persists the resulting payslip and exposes explanations for its individual lines. Employees can view their own payslips; HR can search the employee directory and create and list payroll runs. The backend enforces authentication, roles and ownership.
 
 ## Product showcase
 
-The application has a login screen, an employee payslip view with per-line **Why?** panels, and an HR payroll-run view.
+The application has a login screen, an employee payslip view with per-line **Why?** panels, and an HR payroll-run view. The screenshots below show the preserved v1 baseline; Phase 1 visuals have changed and need fresh review screenshots.
 
 **Sign in**
 
@@ -54,7 +55,7 @@ Screenshots show the running application with fictional data.
 | Rule-based payroll calculation | HR creates a run | Consistent results from configurable fictional rates and brackets. |
 | Per-line explanations | Employee for their own payslips; HR and admin through the API | Makes a result traceable to a rule and its inputs. |
 | Employee payslip view | Signed-in user | Shows stored totals and line amounts without recalculating them in the browser. |
-| Payroll-run list and creation | HR | Provides a paged, newest-first run list and a single-employee creation form. |
+| Payroll-run list and creation | HR | Provides a searchable employee selector, a paged newest-first run list and a single-employee creation form. |
 | Access controls | All roles | The server checks roles and ownership before returning protected data. |
 
 Administrators can read any payslip through the API; there is no separate administrator interface. HR and administrator access to individual payslips is enforced by the backend.
@@ -124,20 +125,20 @@ Passwords are BCrypt-hashed. The backend pins JWT verification to HS256, validat
 
 The dev seeder requires the `dev` profile and an explicit enable setting. Optional local Gitleaks hooks scan staged changes and all local refs before push. Scanning does not prove the absence of secrets.
 
-This demonstration has no implemented refresh-token or revocation flow, rate limiting, audit log, or deployment hardening. Never enable dev seeding in production. No security or legal compliance is claimed.
+Logout and password changes revoke all currently issued sessions for that account through a server-side session version. This demonstration has no refresh-token flow, rate limiting, audit log, or deployment hardening. Never enable dev seeding in production. No security or legal compliance is claimed.
 
 ## Quality and testing
 
 The project follows a test-first, red-green-refactor workflow. Backend tests cover payroll rules and validation, persistence, authentication, authorization and API behavior. Frontend tests cover login, payslips, explanations and HR interactions. Manual mutation checks can help verify that a deliberately broken behavior is detected; no coverage percentage or live CI status is claimed.
 
-The most recent local run after the history rewrite passed **40 backend tests**, **20 frontend tests** and the frontend production build. Reproduce them with the commands below.
+The most recent local run after the history rewrite passed **48 backend tests**, **26 frontend tests** and the frontend production build. Reproduce them with the commands below.
 
 ## Technology stack
 
 | Area | Technology |
 | --- | --- |
 | Frontend | React, TypeScript, Vite |
-| Backend | Java 17, Spring Boot, Spring Data JPA |
+| Backend | Java 21, Spring Boot, Spring Data JPA |
 | Database | PostgreSQL; H2 for tests; Flyway migrations |
 | Authentication and security | Spring Security, JWT HS256, BCrypt |
 | Testing | JUnit, Spring Boot Test, Vitest, Testing Library |
@@ -150,6 +151,10 @@ The most recent local run after the history rewrite passed **40 backend tests**,
 | Method | Endpoint | Purpose | Access |
 | --- | --- | --- | --- |
 | POST | `/auth/login` | Authenticate and receive a JWT | Public |
+| GET / PUT | `/auth/me` | View or update the current account's name and email | Authenticated |
+| POST | `/auth/logout` | Revoke the current account's existing sessions | Authenticated |
+| POST | `/auth/change-password` | Change password and revoke existing sessions | Authenticated |
+| GET | `/employees` | Search the employee selector | HR only; paged |
 | GET | `/payslips/me` | List the current user's payslips | Authenticated |
 | GET | `/payslips/{id}` | Read a payslip | Owner, HR or admin |
 | GET | `/payslips/{id}/explanation` | Explain persisted rule lines | Owner, HR or admin |
@@ -176,7 +181,7 @@ A real response contains one explanation line for each stored payslip line. See 
 
 ### Prerequisites
 
-Java 17, Node.js and npm, and a PostgreSQL server are required for the full application. The Maven wrapper downloads Maven. This repository currently has no Docker or GitHub Actions configuration.
+Java 21, Node.js and npm, and a PostgreSQL server are required for the full application. The Maven wrapper downloads Maven. This repository currently has no Docker or GitHub Actions configuration.
 
 Clone the private repository using your own GitHub authentication:
 
