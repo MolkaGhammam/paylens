@@ -1,5 +1,8 @@
 import { isLosslessNumber, LosslessNumber, parse, stringify } from 'lossless-json'
 
+export type EmployeeOption = { id: number; name: string | null; email: string }
+export type EmployeePage = { employees: EmployeeOption[]; page: number; totalPages: number }
+export type UserProfile = { id: number; name: string | null; email: string; role: string }
 export type LoginResponse = { token: string; tokenType: string; expiresAt: string }
 export type PayslipLine = { ruleId: string; label: string; amount: string; inputs: Record<string, string> }
 export type Payslip = { id: number; employeeId: number; payrollRunId: number; grossSalary: string; contribution: string; tax: string; netPay: string; lines: PayslipLine[] }
@@ -37,6 +40,7 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
       }
       throw new ApiError(response.status, body?.message || defaults[response.status] || 'Request failed')
     }
+    if (response.status === 204) return undefined as T
     if (preserveDecimals) {
       return parse(await response.text(), (key, value) => {
         if (!isLosslessNumber(value)) return value
@@ -51,6 +55,11 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
     login: (email: string, password: string) => request<LoginResponse>('/auth/login', {
       method: 'POST', body: JSON.stringify({ email, password }),
     }),
+    searchEmployees: (search: string, page = 0) => request<EmployeePage>(`/employees?search=${encodeURIComponent(search)}&page=${page}`),
+    getProfile: () => request<UserProfile>('/auth/me'),
+    updateProfile: (name: string, email: string) => request<UserProfile>('/auth/me', { method: 'PUT', body: JSON.stringify({ name, email }) }),
+    logout: () => request<void>('/auth/logout', { method: 'POST' }),
+    changePassword: (currentPassword: string, newPassword: string) => request<void>('/auth/change-password', { method: 'POST', body: JSON.stringify({ currentPassword, newPassword }) }),
     getMyPayslips: () => request<Payslip[]>('/payslips/me', {}, true),
     getPayslip: (id: number) => request<Payslip>(`/payslips/${id}`, {}, true),
     getExplanation: (id: number) => request<PayslipExplanation>(`/payslips/${id}/explanation`),

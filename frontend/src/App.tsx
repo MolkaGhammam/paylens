@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import { createApiClient } from './api'
 import PayslipView from './PayslipView'
 import HrPayrollRuns from './HrPayrollRuns'
+import ProfileView from './ProfileView'
+import { Eye, EyeOff, FileText, LayoutDashboard, LogOut, Menu, ShieldCheck, UsersRound, X } from 'lucide-react'
 import './App.css'
 
 type Role = 'EMPLOYEE' | 'HR' | 'ADMIN'
@@ -31,8 +33,15 @@ function App() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
+  const [showPassword, setShowPassword] = useState(false)
+  const [page, setPage] = useState<'overview' | 'payslips' | 'payroll' | 'profile'>('overview')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
   const clearSession = useCallback(() => {
     setSession(null)
+    setPage('overview')
+    setMenuOpen(false)
+    setAccountOpen(false)
     setError('Your session has ended. Please sign in again.')
   }, [])
   const api = useMemo(() => createApiClient(() => session?.token ?? null, clearSession), [session, clearSession])
@@ -66,23 +75,65 @@ function App() {
     }
   }
 
+  async function signOut() {
+    try { await api.logout(); clearSession() }
+    catch {
+      clearSession()
+      setError('Signed out on this device. The server could not confirm session invalidation.')
+    }
+  }
+
   if (session) {
-    return <main className="login-card dashboard"><p className="brand">PayLens</p><h1>Signed in</h1><PayslipView api={api} />{session.role === 'HR' && <HrPayrollRuns api={api} />}</main>
+    const roleLabel = session.role === 'HR' ? 'HR workspace' : session.role === 'ADMIN' ? 'Administrator workspace' : 'Employee workspace'
+    const pageLabel = page === 'overview' ? 'Overview' : page === 'payslips' ? 'My payslips' : page === 'profile' ? 'My profile' : 'Payroll runs'
+    function navigate(next: 'overview' | 'payslips' | 'payroll' | 'profile') {
+      setPage(next)
+      setMenuOpen(false)
+      setAccountOpen(false)
+    }
+    return (
+      <div className="app-shell">
+        {menuOpen && <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+        <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="Main navigation">
+          <div className="sidebar-brand"><span className="brand-mark">P</span><span>Pay<span className="brand-accent">Lens</span><small>PAYROLL, EXPLAINED</small></span>
+            <button className="mobile-close icon-button" type="button" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><X size={20} /></button>
+          </div>
+          <div className="workspace-label">WORKSPACE <span>{roleLabel}</span></div>
+          <nav className="side-nav" aria-label="Workspace">
+            <button type="button" aria-current={page === 'overview' ? 'page' : undefined} onClick={() => navigate('overview')}><LayoutDashboard size={19} />Overview</button>
+            <button type="button" aria-current={page === 'payslips' ? 'page' : undefined} onClick={() => navigate('payslips')}><FileText size={19} />My payslips</button>
+            {session.role === 'HR' && <button type="button" aria-current={page === 'payroll' ? 'page' : undefined} onClick={() => navigate('payroll')}><UsersRound size={19} />Payroll runs</button>}
+          </nav>
+          <div className="sidebar-footer"><div className="sidebar-account"><span className="avatar">{email.slice(0, 1).toUpperCase() || 'P'}</span><span><strong>{email}</strong><small>{roleLabel}</small></span></div><button className="signout" type="button" onClick={() => void signOut()}><LogOut size={18} /> Sign out</button></div>
+        </aside>
+        <div className="app-main">
+          <header className="topbar"><button className="mobile-menu icon-button" type="button" aria-label="Open navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}><Menu size={21} /></button><div className="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>{pageLabel}</strong></div><div className="account-menu"><button type="button" className="topbar-user" aria-label="Account menu" aria-expanded={accountOpen} onClick={() => setAccountOpen((open) => !open)}><span className="avatar small">{email.slice(0, 1).toUpperCase() || 'P'}</span><span>{roleLabel}</span></button>{accountOpen && <div className="account-dropdown"><button type="button" onClick={() => navigate('profile')}>My profile</button><button type="button" onClick={() => void signOut()}>Sign out</button></div>}</div></header>
+          <main className="workspace"><div className="page-heading"><div><p className="eyebrow">{roleLabel}</p><h1>{pageLabel}</h1><p className="page-subtitle">Your payroll information, clear and easy to explore.</p></div><span className="session-label"><span /> Signed in</span></div>
+            {(page === 'overview' || page === 'payslips') && <PayslipView api={api} />}
+            {session.role === 'HR' && (page === 'overview' || page === 'payroll') && <HrPayrollRuns api={api} />}
+            {page === 'profile' && <ProfileView api={api} onUpdated={setEmail} onPasswordChanged={() => { clearSession(); setError('Password changed. Please sign in again.') }} />}
+          </main>
+        </div>
+      </div>
+    )
   }
 
   return (
-    <main className="login-card">
-      <p className="brand">PayLens</p>
-      <h1>Sign in</h1>
-      <p className="intro">Access your payroll information.</p>
-      <form onSubmit={handleLogin}>
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" autoComplete="username" value={email} onChange={(event) => setEmail(event.target.value)} required />
-        <label htmlFor="password">Password</label>
-        <input id="password" type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
-        <div className="error" role="alert">{error}</div>
-        <button type="submit" disabled={pending}>{pending ? 'Signing in…' : 'Sign in'}</button>
-      </form>
+    <main className="auth-layout">
+      <section className="auth-intro" aria-label="About PayLens">
+        <div className="auth-brand"><span className="brand-mark">P</span><span>PayLens</span></div>
+        <div className="auth-message"><span className="auth-kicker">PAYROLL, WITH CLARITY</span><h1>Every number<br /><em>has a story.</em></h1><p>Understand what goes into your pay, with a clearer view of every calculation.</p><div className="auth-proof"><ShieldCheck size={20} /><span>Thoughtfully designed for clarity and privacy.</span></div></div>
+        <p className="auth-footnote">PAYLENS ? BEYOND THE NUMBERS</p>
+      </section>
+      <section className="auth-content"><div className="auth-card"><div className="auth-mobile-brand"><span className="brand-mark">P</span> PayLens</div><p className="eyebrow">WELCOME BACK</p><h2>Sign in to PayLens</h2><p className="auth-description">Your payroll workspace is just a moment away.</p>
+        <form onSubmit={handleLogin} className="auth-form">
+          <label htmlFor="email">Email address</label>
+          <input id="email" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <label htmlFor="password">Password</label>
+          <div className="password-control"><input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div>
+          <div className="error" role="alert">{error}</div>
+          <button type="submit" className="primary-button" disabled={pending}>{pending ? 'Signing in?' : 'Sign in'}</button>
+        </form><p className="auth-note"><ShieldCheck size={16} /> Your information stays protected.</p></div><p className="auth-bottom">PayLens ? Beyond the numbers</p></section>
     </main>
   )
 }

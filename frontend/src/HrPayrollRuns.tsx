@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, createApiClient } from './api'
-import type { PayrollRunPage } from './api'
+import type { EmployeeOption, EmployeePage, PayrollRunPage } from './api'
 
 type Client = ReturnType<typeof createApiClient>
 
-function errorMessage(error: unknown) {
+function errorMessage(error: unknown, creating = false) {
   if (error instanceof ApiError) {
     if (error.status === 400) return error.message
     if (error.status === 403) return 'You do not have permission to manage payroll runs.'
-    if (error.status === 404) return 'Payroll information not found.'
+    if (error.status === 404) return creating ? 'The selected employee no longer exists. Refresh the page and select another employee.' : 'Payroll information not found.'
   }
   return 'Could not complete the request. Please try again.'
 }
@@ -17,7 +17,13 @@ function errorMessage(error: unknown) {
 export default function HrPayrollRuns({ api }: { api: Client }) {
   const [page, setPage] = useState(0)
   const [runs, setRuns] = useState<PayrollRunPage | null>(null)
-  const [employeeId, setEmployeeId] = useState('')
+  const [selectedEmployee, setSelectedEmployee] = useState<EmployeeOption | null>(null)
+  const [employeeSearch, setEmployeeSearch] = useState('')
+  const [employeePage, setEmployeePage] = useState(0)
+  const [employeeResults, setEmployeeResults] = useState<EmployeePage | null>(null)
+  const [employeeOpen, setEmployeeOpen] = useState(false)
+  const [employeeLoading, setEmployeeLoading] = useState(false)
+  const [employeeError, setEmployeeError] = useState('')
   const [grossSalary, setGrossSalary] = useState('')
   const [listError, setListError] = useState('')
   const [formError, setFormError] = useState('')
@@ -38,24 +44,36 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
     return () => { active = false }
   }, [load, page, reload])
 
+  useEffect(() => {
+    if (!employeeOpen) return
+    let active = true
+    api.searchEmployees(employeeSearch, employeePage).then((result) => {
+      if (active) { setEmployeeResults(result); setEmployeeError('') }
+    }).catch((cause: unknown) => {
+      if (active) setEmployeeError(errorMessage(cause))
+    }).finally(() => { if (active) setEmployeeLoading(false) })
+    return () => { active = false }
+  }, [api, employeeSearch, employeePage, employeeOpen])
+
   async function createRun(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setFormError('')
-    if (!/^[1-9]\d*$/.test(employeeId) || !Number.isSafeInteger(Number(employeeId)) || !/^\d{1,17}(\.\d{1,2})?$/.test(grossSalary)) {
-      setFormError('Enter a valid employee ID and a gross salary with up to two decimal places.')
+    if (!selectedEmployee || !/^\d{1,17}(\.\d{1,2})?$/.test(grossSalary)) {
+      setFormError('Select an employee and enter a gross salary with up to two decimal places.')
       return
     }
     setSaving(true)
     try {
-      await api.createPayrollRun(Number(employeeId), grossSalary)
+      await api.createPayrollRun(selectedEmployee.id, grossSalary)
       setLoading(true)
       setListError('')
-      setEmployeeId('')
+      setSelectedEmployee(null)
+      setEmployeeSearch('')
       setGrossSalary('')
       setPage(0)
       setReload((value) => value + 1)
     } catch (cause) {
-      setFormError(errorMessage(cause))
+      setFormError(errorMessage(cause, true))
     } finally {
       setSaving(false)
     }
@@ -78,8 +96,21 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
       )}
       <h3>Create payroll run</h3>
       <form onSubmit={createRun}>
-        <label htmlFor="employee-id">Employee ID</label>
-        <input id="employee-id" type="number" min="1" step="1" required value={employeeId} onChange={(event) => setEmployeeId(event.target.value)} />
+        <label htmlFor="employee-search">Employee</label>
+        <div className="employee-picker">
+          <input id="employee-search" role="combobox" aria-autocomplete="list" aria-expanded={employeeOpen} aria-controls="employee-options" autoComplete="off" placeholder="Search by name or email" value={employeeSearch}
+            onFocus={() => { setEmployeeOpen(true); setEmployeeLoading(true) }}
+            onChange={(event) => { setSelectedEmployee(null); setEmployeeSearch(event.target.value); setEmployeePage(0); setEmployeeOpen(true); setEmployeeLoading(true) }}
+            onKeyDown={(event) => { if (event.key === 'Escape') setEmployeeOpen(false); if (event.key === 'ArrowDown' && employeeOpen) { event.preventDefault(); document.getElementById('employee-option-0')?.focus() } }} />
+          {employeeOpen && <div className="employee-results" id="employee-options" role="listbox" aria-label="Matching employees">
+            {employeeLoading && <p role="status">Searching employees?</p>}
+            {employeeError && <p role="alert">{employeeError}</p>}
+            {!employeeLoading && !employeeError && !employeeResults?.employees.length && <p>No employees found. Try another name or email.</p>}
+            {!employeeLoading && !employeeError && employeeResults?.employees.map((employee, index) => <button type="button" id={`employee-option-${index}`} role="option" aria-selected={selectedEmployee?.id === employee.id} key={employee.id} onClick={() => { setSelectedEmployee(employee); setEmployeeSearch(employee.name || employee.email); setEmployeeOpen(false) }}><strong>{employee.name || 'Name not provided'}</strong><span>{employee.email}</span></button>)}
+            {!employeeLoading && employeeResults && employeeResults.totalPages > 1 && <div className="employee-pages"><button type="button" disabled={employeePage === 0} onClick={() => { setEmployeeLoading(true); setEmployeePage((page) => page - 1) }}>Previous results</button><span>Page {employeePage + 1}</span><button type="button" disabled={employeePage + 1 >= employeeResults.totalPages} onClick={() => { setEmployeeLoading(true); setEmployeePage((page) => page + 1) }}>More results</button></div>}
+          </div>}
+        </div>
+        {selectedEmployee && <p className="form-note">Selected: {selectedEmployee.name || selectedEmployee.email}</p>}
         <label htmlFor="gross-salary">Gross salary</label>
         <input id="gross-salary" type="number" min="0" step="0.01" required value={grossSalary} onChange={(event) => setGrossSalary(event.target.value)} />
         <div className="error" role="alert">{formError}</div>

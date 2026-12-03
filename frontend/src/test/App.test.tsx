@@ -29,7 +29,7 @@ function json(data: unknown, status = 200) {
   })
 }
 
-type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; token?: string }
+type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; token?: string }
 function mockApi(options: Options = {}) {
   let created = false
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -39,6 +39,12 @@ function mockApi(options: Options = {}) {
       if (options.loginStatus) return json({ message: 'Invalid email or password' }, options.loginStatus)
       return json({ token: options.token ?? fakeToken(options.role ?? 'EMPLOYEE'), tokenType: 'Bearer', expiresAt: '2099-01-01T00:00:00Z' })
     }
+    if (url.includes('/auth/logout') || url.includes('/auth/change-password')) return new Response(null, { status: 204 })
+    if (url.includes('/auth/me')) {
+      const fields = method === 'PUT' ? JSON.parse(String(init?.body)) : { name: 'Fictional User', email: 'fictional@example.com' }
+      return json({ id: 7, ...fields, role: options.role ?? 'EMPLOYEE' })
+    }
+    if (url.includes('/employees')) return json({ employees: options.directoryEmpty ? [] : [{ id: 7, name: 'Fictional Employee', email: 'fictional.employee@example.com' }], page: 0, totalPages: 1 })
     if (url.includes('/payslips/42/explanation')) return json({ payslipId: 42, explanation: options.explanationText ?? explanation })
     if (url.includes('/payslips/me')) {
       if (options.payslipStatus) return json({ message: 'Unavailable' }, options.payslipStatus)
@@ -60,7 +66,7 @@ function mockApi(options: Options = {}) {
 async function signIn() {
   const user = userEvent.setup()
   await user.type(screen.getByLabelText(/email/i), 'fictional@example.com')
-  await user.type(screen.getByLabelText(/password/i), crypto.randomUUID())
+  await user.type(screen.getByLabelText(/password/i, { selector: 'input' }), crypto.randomUUID())
   await user.click(screen.getByRole('button', { name: /sign in|log in/i }))
   return user
 }
@@ -75,6 +81,65 @@ describe('login', () => {
     await signIn()
     expect(await screen.findByText('Signed in')).toBeTruthy()
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/login'))).toBe(true)
+  })
+
+  it('allows the password field to be revealed and hidden', async () => {
+    render(<App />)
+    const user = userEvent.setup()
+    const password = screen.getByLabelText(/password/i, { selector: 'input' }) as HTMLInputElement
+    expect(password.type).toBe('password')
+    await user.click(screen.getByRole('button', { name: /show password/i }))
+    expect(password.type).toBe('text')
+    await user.click(screen.getByRole('button', { name: /hide password/i }))
+    expect(password.type).toBe('password')
+  })
+
+  it('signs out and returns to the login form', async () => {
+    const fetchMock = mockApi()
+    render(<App />)
+    const user = await signIn()
+    await screen.findByText('Signed in')
+    await user.click(screen.getByRole('button', { name: /sign out/i }))
+    expect(screen.getByRole('button', { name: /sign in/i })).toBeTruthy()
+    expect(screen.queryByText('Gross salary')).toBeNull()
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/logout') && init?.method === 'POST')).toBe(true)
+  })
+
+  it('opens the authenticated profile and shows account details', async () => {
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my profile/i }))
+    expect(await screen.findByDisplayValue('Fictional User')).toBeTruthy()
+    expect(screen.getByDisplayValue('fictional@example.com')).toBeTruthy()
+  })
+
+  it('saves edited profile details through the API', async () => {
+    const fetchMock = mockApi()
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my profile/i }))
+    const name = await screen.findByLabelText(/^name$/i)
+    await user.clear(name)
+    await user.type(name, 'Fictional Name')
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+    expect(await screen.findByText(/profile updated/i)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/me') && init?.method === 'PUT')).toBe(true)
+  })
+
+  it('signs in again after changing the password', async () => {
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my profile/i }))
+    const value = crypto.randomUUID()
+    await user.type(await screen.findByLabelText(/^current password$/i), crypto.randomUUID())
+    await user.type(screen.getByLabelText(/^new password$/i), value)
+    await user.type(screen.getByLabelText(/^confirm new password$/i), value)
+    await user.click(screen.getByRole('button', { name: /update password/i }))
+    expect(await screen.findByText(/password changed.*sign in/i)).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^sign in$/i })).toBeTruthy()
   })
 
   it('shows a generic login error for rejected credentials', async () => {
@@ -162,27 +227,40 @@ describe('HR payroll creation', () => {
     render(<App />)
     await signIn()
     await screen.findByText('Gross salary')
-    expect(screen.queryByLabelText(/employee id/i)).toBeNull()
+    expect(screen.queryByRole('combobox', { name: /employee/i })).toBeNull()
   })
 
   it.each([403, 404])('shows a clear message for a %s response when creating a run', async (status) => {
     mockApi({ role: 'HR', createStatus: status })
     render(<App />)
     const user = await signIn()
-    await user.type(await screen.findByLabelText(/employee id/i), '7')
+    await user.click(await screen.findByRole('combobox', { name: /employee/i }))
+    await user.type(screen.getByRole('combobox', { name: /employee/i }), 'Fictional')
+    await user.click(await screen.findByRole('option', { name: /fictional employee/i }))
     await user.type(screen.getByLabelText(/gross salary/i), '3000')
     await user.click(screen.getByRole('button', { name: /create.*run/i }))
-    expect(await screen.findByText(status === 403 ? /permission to manage/i : /payroll information not found/i)).toBeTruthy()
+    expect(await screen.findByText(status === 403 ? /permission to manage/i : /selected employee.*no longer exists/i)).toBeTruthy()
+  })
+
+  it('explains when an employee search has no results', async () => {
+    mockApi({ role: 'HR', directoryEmpty: true })
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('combobox', { name: /employee/i }))
+    expect(await screen.findByText(/no employees found/i)).toBeTruthy()
   })
 
   it('creates one employee entry and shows the new run', async () => {
     const fetchMock = mockApi({ role: 'HR' })
     render(<App />)
     const user = await signIn()
-    await user.type(await screen.findByLabelText(/employee id/i), '7')
+    await user.click(await screen.findByRole('combobox', { name: /employee/i }))
+    await user.type(screen.getByRole('combobox', { name: /employee/i }), 'Fictional')
+    await user.click(await screen.findByRole('option', { name: /fictional employee/i }))
     await user.type(screen.getByLabelText(/gross salary/i), '3000')
     await user.click(screen.getByRole('button', { name: /create.*run/i }))
     expect(await screen.findByText(/\b99\b/)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/employees?search=Fictional'))).toBe(true)
     const call = fetchMock.mock.calls.find(([url, init]) => String(url).includes('/payroll-runs') && init?.method === 'POST')
     expect(JSON.parse(String(call?.[1]?.body))).toEqual({ entries: [{ employeeId: 7, grossSalary: 3000 }] })
   })
@@ -191,7 +269,9 @@ describe('HR payroll creation', () => {
     mockApi({ role: 'HR', createStatus: 400 })
     render(<App />)
     const user = await signIn()
-    await user.type(await screen.findByLabelText(/employee id/i), '7')
+    await user.click(await screen.findByRole('combobox', { name: /employee/i }))
+    await user.type(screen.getByRole('combobox', { name: /employee/i }), 'Fictional')
+    await user.click(await screen.findByRole('option', { name: /fictional employee/i }))
     await user.type(screen.getByLabelText(/gross salary/i), '3000')
     await user.click(screen.getByRole('button', { name: /create.*run/i }))
     expect(await screen.findByText(/invalid payroll entry/i)).toBeTruthy()
