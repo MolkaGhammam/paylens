@@ -7,6 +7,7 @@ import HrPayrollRuns from './HrPayrollRuns'
 import ProfileView from './ProfileView'
 import { Eye, EyeOff, ShieldCheck, X, ChartNoAxesCombined, Sparkles, WalletCards, ReceiptText, ArrowDownToLine, ArrowRight } from 'lucide-react'
 import AppShell from './components/AppShell'
+import { demoPay, formatDemoAmount } from './demoPay'
 import './App.css'
 
 type Role = 'EMPLOYEE' | 'HR' | 'ADMIN'
@@ -35,13 +36,14 @@ const pagePaths: Record<WorkspacePage, string> = {
 }
 
 const demoSteps = [
-  { title: 'Gross salary', amount: '3,000.00 TND', subtitle: 'Your starting point', description: 'This is the amount earned before anything is taken out.', icon: WalletCards },
-  { title: 'Deductions', amount: '550.00 TND', subtitle: 'What is taken out', description: 'Contributions and tax are taken from your gross salary. In this example, they add up to 550.00 TND.', icon: ReceiptText },
-  { title: 'Take-home pay', amount: '2,450.00 TND', subtitle: 'What you take home', description: 'After deductions, this is the amount left from your salary.', icon: ArrowDownToLine },
+  { title: 'Gross salary', amount: formatDemoAmount(demoPay.gross), subtitle: 'Your starting point', description: 'This is the amount earned before anything is taken out.', icon: WalletCards },
+  { title: 'Deductions', amount: formatDemoAmount(demoPay.deductions), subtitle: 'What is taken out', description: `Contributions and tax are taken from your gross salary. In this example, they add up to ${formatDemoAmount(demoPay.deductions)}.`, icon: ReceiptText },
+  { title: 'Take-home pay', amount: formatDemoAmount(demoPay.net), subtitle: 'What you take home', description: 'After deductions, this is the amount left from your salary.', icon: ArrowDownToLine },
 ]
 
 function PayWalkthrough() {
   const [step, setStep] = useState(0)
+  const [taxOpen, setTaxOpen] = useState(false)
   const current = demoSteps[step]
   const Icon = current.icon
   return <section className="how-it-works" id="pay-demo" aria-labelledby="how-heading">
@@ -54,8 +56,9 @@ function PayWalkthrough() {
         <div className="demo-visual-top"><span>EXAMPLE PAYSLIP</span><span>FICTIONAL DATA</span></div>
         <div className="demo-feature"><span className="demo-feature-icon"><Icon size={23} /></span><div><span>{current.title}</span><strong>{current.amount}</strong></div></div>
         <p className="demo-description">{current.description}</p>
-        <div className="demo-math" aria-label="Gross salary 3,000 TND minus deductions 550 TND equals take-home pay 2,450 TND"><div className={step === 0 ? 'is-active' : ''}><span>Gross salary</span><strong>3,000</strong></div><span className="demo-operator">&minus;</span><div className={step === 1 ? 'is-active' : ''}><span>Deductions</span><strong>550</strong></div><span className="demo-operator">=</span><div className={step === 2 ? 'is-active' : ''}><span>Take-home</span><strong>2,450</strong></div></div>
-        <div className="demo-progress" aria-hidden="true"><span /><span /></div><p className="demo-caption">Amounts shown in TND &middot; A fictional example</p>
+        {step === 1 && <div className="demo-deductions"><div><span>Contribution</span><strong>{formatDemoAmount(demoPay.contribution)}</strong></div><div><span>Tax</span><strong>{formatDemoAmount(demoPay.tax)}</strong></div><div><span>Total deductions</span><strong>{formatDemoAmount(demoPay.deductions)}</strong></div><button type="button" aria-expanded={taxOpen} aria-controls="tax-ladder" onClick={() => setTaxOpen(!taxOpen)}>Why this tax? <span aria-hidden="true">{taxOpen ? '-' : '+'}</span></button>{taxOpen && <section id="tax-ladder" className="tax-ladder" aria-label="Tax brackets"><p>Each rate applies only to the part of your salary in that range.</p>{demoPay.brackets.map((bracket) => <div className="tax-bracket" key={bracket.from}><div><strong>{bracket.to === null ? `Above ${formatDemoAmount(bracket.from)}` : `${formatDemoAmount(bracket.from)} to ${formatDemoAmount(bracket.to)}`}</strong><span>{bracket.rate}%</span></div><div className="tax-bar" aria-hidden="true"><span style={{ width: bracket.to === null ? '0%' : `${bracket.reached * 100 / (bracket.to - bracket.from)}%` }} /></div><div><small>{bracket.reached === 0 ? 'Your income did not reach this bracket' : `${formatDemoAmount(bracket.reached)} of income in this bracket`}</small><strong>{formatDemoAmount(bracket.tax)}</strong></div></div>)}</section>}</div>}
+        <div className="demo-math" aria-label={`Gross salary ${formatDemoAmount(demoPay.gross)} minus deductions ${formatDemoAmount(demoPay.deductions)} equals take-home pay ${formatDemoAmount(demoPay.net)}`}><div className={step === 0 ? 'is-active' : ''}><span>Gross salary</span><strong>{formatDemoAmount(demoPay.gross)}</strong></div><span className="demo-operator">&minus;</span><div className={step === 1 ? 'is-active' : ''}><span>Deductions</span><strong>{formatDemoAmount(demoPay.deductions)}</strong></div><span className="demo-operator">=</span><div className={step === 2 ? 'is-active' : ''}><span>Take-home</span><strong>{formatDemoAmount(demoPay.net)}</strong></div></div>
+        <div className="demo-progress" aria-hidden="true"><span style={{ width: `${demoPay.net * 100 / demoPay.gross}%` }} /><span /></div><p className="demo-caption">Amounts shown in TND &middot; A fictional example</p>
       </div>
     </div>
     <div className="demo-footer"><span>Every number has a story. Now you can see it.</span><button type="button" onClick={() => setStep((step + 1) % demoSteps.length)}>Explore {step === 2 ? 'again' : 'next'} <ArrowRight size={16} /></button></div>
@@ -173,9 +176,9 @@ function WorkspaceApp() {
         <div className="auth-message"><span className="auth-kicker">A CLEARER VIEW OF YOUR PAY</span><h1><span className="headline-first">Your pay,</span><br /><em>made clear.</em></h1><p>Every payslip tells a story. Get a clearer picture of the numbers behind yours.</p><a className="demo-link" href="#pay-demo">Explore an example <ArrowRight size={16} /></a>
           <div className="pay-preview" aria-label="Fictional payroll example">
             <div className="pay-preview-top"><div><span className="preview-label">YOUR PAY AT A GLANCE</span><strong>Monthly payslip</strong></div><span className="preview-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span></div>
-            <div className="pay-preview-net"><span>Take-home pay</span><strong>2,450.00 TND</strong><small>After deductions</small></div>
-            <div className="pay-preview-bar" aria-hidden="true"><span /><span /></div>
-            <div className="pay-preview-breakdown"><div><span>Before deductions</span><strong>3,000.00 TND</strong></div><div><span>Deductions</span><strong>550.00 TND</strong></div></div>
+            <div className="pay-preview-net"><span>Take-home pay</span><strong>{formatDemoAmount(demoPay.net)}</strong><small>After deductions</small></div>
+            <div className="pay-preview-bar" aria-hidden="true"><span style={{ width: `${demoPay.net * 100 / demoPay.gross}%` }} /><span /></div>
+            <div className="pay-preview-breakdown"><div><span>Before deductions</span><strong>{formatDemoAmount(demoPay.gross)}</strong></div><div><span>Deductions</span><strong>{formatDemoAmount(demoPay.deductions)}</strong></div></div>
             <div className="pay-preview-footer"><Sparkles size={14} aria-hidden="true" /> Fictional demo data</div>
           </div>
         </div>

@@ -380,3 +380,15 @@ input::placeholder { color: #94A3B8; }
 @media (max-width: 480px) { .demo-footer { align-items: flex-start; flex-direction: column; } .demo-math { gap: 3px; } .demo-math > div { padding: 9px 5px; } }
 @media (prefers-reduced-motion: reduce) { .demo-step, .demo-math > div, .demo-link svg, .demo-footer button svg { transition: none; } }
 .auth-session-message { position: relative; z-index: 3; width: min(100%, 1320px); margin: 0 auto 16px; padding: 12px 16px; color: #fff; background: #23447e; border: 1px solid #93b9f1; border-radius: 10px; }
+.demo-deductions { margin-top: 18px; padding: 15px; border: 1px solid #dbe6f7; border-radius: 12px; background: #fff; }
+.demo-deductions > div, .tax-bracket > div:not(.tax-bar) { display: flex; justify-content: space-between; gap: 12px; color: #415a7b; font-size: .78rem; padding: 5px 0; }
+.demo-deductions > div:nth-child(3) { margin-top: 6px; padding-top: 10px; border-top: 1px solid #dce7f6; color: #142f5c; }
+.demo-deductions button { margin-top: 12px; border: 0; padding: 8px 10px; border-radius: 8px; background: #e9f1ff; color: #174b9d; font-size: .8rem; font-weight: 700; }
+.tax-ladder { margin-top: 12px; border-top: 1px solid #dce7f6; padding-top: 10px; }
+.tax-ladder p { color: #415a7b; font-size: .78rem; line-height: 1.5; }
+.tax-bracket { padding: 8px 0; }
+.tax-bracket > div:not(.tax-bar) { color: #263e61; padding: 3px 0; }
+.tax-bracket small { color: #526987; font-size: .73rem; }
+.tax-bar { height: 7px; margin: 6px 0; background: #dce4ef; border-radius: 20px; overflow: hidden; }
+.tax-bar span { display: block; height: 100%; background: #3c6fd1; border-radius: inherit; }
+.demo-math div strong { font-size: clamp(.65rem, 1vw, .8rem); overflow-wrap: anywhere; }
