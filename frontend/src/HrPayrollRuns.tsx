@@ -102,11 +102,13 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
             onFocus={() => { setEmployeeOpen(true); setEmployeeLoading(true) }}
             onChange={(event) => { setSelectedEmployee(null); setEmployeeSearch(event.target.value); setEmployeePage(0); setEmployeeOpen(true); setEmployeeLoading(true) }}
             onKeyDown={(event) => { if (event.key === 'Escape') setEmployeeOpen(false); if (event.key === 'ArrowDown' && employeeOpen) { event.preventDefault(); document.getElementById('employee-option-0')?.focus() } }} />
-          {employeeOpen && <div className="employee-results" id="employee-options" role="listbox" aria-label="Matching employees">
-            {employeeLoading && <p role="status">Searching employees?</p>}
+          {employeeOpen && <div className="employee-results">
+            {employeeLoading && <p role="status">Searching employees...</p>}
             {employeeError && <p role="alert">{employeeError}</p>}
             {!employeeLoading && !employeeError && !employeeResults?.employees.length && <p>No employees found. Try another name or email.</p>}
+            <div id="employee-options" className="employee-options" role="listbox" aria-label="Matching employees">
             {!employeeLoading && !employeeError && employeeResults?.employees.map((employee, index) => <button type="button" id={`employee-option-${index}`} role="option" aria-selected={selectedEmployee?.id === employee.id} key={employee.id} onClick={() => { setSelectedEmployee(employee); setEmployeeSearch(employee.name || employee.email); setEmployeeOpen(false) }}><strong>{employee.name || 'Name not provided'}</strong><span>{employee.email}</span></button>)}
+            </div>
             {!employeeLoading && employeeResults && employeeResults.totalPages > 1 && <div className="employee-pages"><button type="button" disabled={employeePage === 0} onClick={() => { setEmployeeLoading(true); setEmployeePage((page) => page - 1) }}>Previous results</button><span>Page {employeePage + 1}</span><button type="button" disabled={employeePage + 1 >= employeeResults.totalPages} onClick={() => { setEmployeeLoading(true); setEmployeePage((page) => page + 1) }}>More results</button></div>}
           </div>}
         </div>
