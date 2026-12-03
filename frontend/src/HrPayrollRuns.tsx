@@ -28,8 +28,6 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
   const load = useCallback(async (pageNumber: number) => api.getPayrollRuns(pageNumber), [api])
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setListError('')
     load(page).then((result) => {
       if (active) setRuns(result)
     }).catch((cause: unknown) => {
@@ -50,6 +48,8 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
     setSaving(true)
     try {
       await api.createPayrollRun(Number(employeeId), grossSalary)
+      setLoading(true)
+      setListError('')
       setEmployeeId('')
       setGrossSalary('')
       setPage(0)
@@ -70,9 +70,9 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
             <li key={run.id}><span>Run {run.id}</span><time dateTime={run.createdAt}>{run.createdAt}</time></li>
           ))}</ul> : <p>No payroll runs yet.</p>}
           <div className="pagination">
-            <button type="button" disabled={page === 0} onClick={() => setPage((value) => value - 1)}>Previous</button>
+            <button type="button" disabled={page === 0} onClick={() => { setLoading(true); setListError(''); setPage((value) => value - 1) }}>Previous</button>
             <span>Page {page + 1}</span>
-            <button type="button" disabled={!runs || page + 1 >= runs.totalPages} onClick={() => setPage((value) => value + 1)}>Next</button>
+            <button type="button" disabled={!runs || page + 1 >= runs.totalPages} onClick={() => { setLoading(true); setListError(''); setPage((value) => value + 1) }}>Next</button>
           </div>
         </>
       )}
