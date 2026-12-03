@@ -6,11 +6,15 @@ The v1 implementation uses Java 17 (not Java 21), Spring Boot, React, TypeScript
 
 Preserve existing API behavior and tests unless a deliberate, documented migration is approved. Never relabel existing fictional calculations as Tunisian payroll. New capabilities must enforce authorization on the server. No release is legally certified or production-ready. No pushes without explicit approval.
 
+## Product priority and visual direction
+
+Prioritize a cohesive navy and royal-blue identity, login/logout, a secure personal account, an employee dashboard based on real data, an HR employee selector and payroll workflow, verified Tunisian calculations, explainable digital payslips and useful fictional demo data. No green UI accents, fabricated metrics or unsupported legal claims. Salary simulation, PDF, historical charts, Docker/CI and full French/English localization follow once the essentials are stable. Advanced administration, multi-tenancy, complex reporting, microservices and external AI are deferred unless justified.
+
 ## Phase 1 ? audit, design system, shell and account
 
 - Audit code, schema, auth, accessibility, local runtime and existing workflows; record limitations and the causes that can be established from evidence.
 - Establish responsive design tokens and reusable components. Build a role-aware application shell and premium login with real, working navigation. Preserve payslip and HR-run behavior.
-- Add a current-user endpoint, personal profile, editing for explicitly approved fields, change password, logout and expiration handling. Decide and test token invalidation and concurrent-session behavior; do not equate hiding controls or clearing browser state with server authorization.
+- Add a current-user endpoint, personal profile, editing first name, last name, optional phone and English/French language preference; keep email and role read-only, change password, logout and expiration handling. Decide and test token invalidation and concurrent-session behavior; do not equate hiding controls or clearing browser state with server authorization.
 - **Acceptance:** existing suites remain green; tests cover authenticated profile isolation, validation, password changes, logout and expiry; keyboard and responsive flows are reviewed; the dev app launches against a migrated database; manual steps and limitations are reported. No fabricated navigation or data.
 
 ## Phase 2 ? verified Tunisian payroll and historical integrity
@@ -34,8 +38,8 @@ Preserve existing API behavior and tests unless a deliberate, documented migrati
 
 ## Phase 5 ? simulation, export and administration
 
-- Add a clearly marked non-persistent salary simulator using the same verified engine, PDF export, least-privilege administration and audit history. Define administrator access to salary data explicitly before changing the existing HR/admin access policy.
-- **Acceptance:** simulation creates no official records; exports and audit actions are authorized and tested; role changes and deactivation are enforced server-side; historical calculations remain immutable.
+- After the essential workflows are stable, add a clearly marked non-persistent salary simulator using the verified engine and PDF export. Treat advanced administration and audit history as conditional rather than automatic scope; require a demonstrated need and approval before adding them.
+- **Acceptance:** simulation creates no official records; exports are authorized and tested; historical calculations remain immutable. If administration or audit work is separately approved, enforce least privilege and test those actions server-side.
 
 ## Phase 6 ? localization, accessibility and operations
 

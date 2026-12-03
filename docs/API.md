@@ -5,10 +5,10 @@ All endpoints except `POST /auth/login` require `Authorization: Bearer <JWT>`. A
 | Method | Path | Access and behavior |
 | --- | --- | --- |
 | POST | `/auth/login` | Public; accepts `email` and `password`, returns `token`, `tokenType` and `expiresAt`. Invalid credentials receive a generic 401. |
-| GET | `/auth/me` | Authenticated; returns the current user's ID, name, email and role. |
-| PUT | `/auth/me` | Authenticated; updates the current user's own name and email only. |
+| GET | `/auth/me` | Authenticated; returns the current user's ID, display name, first and last name, optional phone, preferred language, email and role; it never returns the password hash. |
+| PATCH | `/auth/me` | Authenticated; updates only first name, last name, optional phone and preferred language. Email and role are read-only. |
 | POST | `/auth/logout` | Authenticated; revokes all existing sessions for the current account. |
-| POST | `/auth/change-password` | Authenticated; requires the current password and revokes existing sessions after a successful change. |
+| POST | `/auth/change-password` | Authenticated; requires the current password, new password and confirmation, and revokes existing sessions after a successful change. |
 | GET | `/employees` | HR only; search by stored name or email and page through DTOs. |
 | GET | `/payslips/me` | Authenticated; returns the current user's payslips. |
 | GET | `/payslips/{id}` | Owner or HR. A non-HR user receives the same 404 for a missing or another employee's payslip. |
