@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+<title id="title">PayLens ? Beyond the Numbers</title><desc id="desc">A minimal navy and teal PayLens banner.</desc>
+<rect width="1200" height="320" rx="24" fill="#0b1930"/><path d="M0 272H1200" stroke="#183a4c" stroke-width="2"/><circle cx="1000" cy="160" r="120" fill="none" stroke="#183d4a" stroke-width="2"/><circle cx="1000" cy="160" r="78" fill="none" stroke="#245968" stroke-width="2"/><path d="M918 194l42-40 32 23 70-67" fill="none" stroke="#4fd1c5" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="80" y="78" width="52" height="52" rx="13" fill="#4fd1c5"/><path d="M96 114V94h12c8 0 8 11 0 11H96" fill="none" stroke="#0b1930" stroke-width="4" stroke-linecap="round"/>
+<text x="80" y="190" fill="#ffffff" font-family="Arial,sans-serif" font-size="68" font-weight="700" letter-spacing="-2">PayLens</text><text x="82" y="231" fill="#83ddd5" font-family="Arial,sans-serif" font-size="24" letter-spacing="2">BEYOND THE NUMBERS</text></svg>

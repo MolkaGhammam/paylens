@@ -1,4 +1,4 @@
-﻿# Secrets and machine-specific configuration
+# Secrets and machine-specific configuration
 .env
 .env.*
 !.env.example
@@ -49,5 +49,9 @@ volumes/
 !backend/src/main/resources/db/migration/*.sql
 
 # Local documentation and scratch material
-docs/
+docs/*
+!docs/ARCHITECTURE.md
+!docs/API.md
+!docs/assets/
+!docs/screenshots/
 scratch/

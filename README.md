@@ -1,32 +1,245 @@
-# PayLens
+<div align="center">
 
-## Backend
+<img src="docs/assets/paylens-banner.svg" alt="PayLens ? Beyond the Numbers" width="100%" />
 
-From the `backend` directory, run `./mvnw clean test` (macOS/Linux) or
-`.\mvnw.cmd clean test` (Windows). Java 17 is required; the wrapper downloads Maven.
+**Explainable payroll, from calculation to understanding.**
 
-To enable fictional demo data, run the backend with the `dev` Spring profile and
-set `PAYLENS_DEMO_SEED_ENABLED=true`, `PAYLENS_DEMO_SEED_EMPLOYEE_PASSWORD`,
-`PAYLENS_DEMO_SEED_HR_PASSWORD`, and `PAYLENS_DEMO_SEED_ADMIN_PASSWORD` in your
-environment, alongside `PAYLENS_JWT_SECRET` and database configuration. Supply your
-own demo passwords; none are provided in source. Demo accounts are
-`demo.employee@example.com`, `demo.hr@example.com`, and `demo.admin@example.com`.
-Never enable the dev profile in production.
+An independently developed portfolio project that turns fictional salary calculations into traceable payslips.
 
-## Frontend
+[![Java](https://img.shields.io/badge/Java-17-133b50?style=flat-square)](https://www.java.com/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-133b50?style=flat-square)](https://spring.io/projects/spring-boot) [![React](https://img.shields.io/badge/React-19-087e83?style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-087e83?style=flat-square)](https://www.typescriptlang.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-133b50?style=flat-square)](https://www.postgresql.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-087e83?style=flat-square)](LICENSE)
 
-The React and TypeScript frontend is in `frontend`. From that directory, run
-`npm install` and `npm run dev` to start the Vite development server. See the
-[frontend README](frontend/README.md) for frontend-specific notes.
+**Locally verified:** 40 backend tests ? 20 frontend tests ? frontend production build passed  
+These are local results, not a live CI status.
 
-## Local Git hooks
+[Problem](#the-problem) ? [Features](#core-features) ? [Architecture](#system-architecture) ? [Payroll engine](#how-the-payroll-engine-works) ? [API](#api-reference) ? [Getting started](#getting-started)
 
-With Gitleaks on your PATH, install this repository's local hooks from the root:
+</div>
 
-```sh
-git config core.hooksPath scripts/hooks
+## The problem
+
+A payslip can tell an employee what they earned without making it clear how deductions and tax produced that result. The gap between a final number and the decisions behind it makes payroll harder to understand and discuss.
+
+PayLens explores a different approach: make each calculation traceable to a rule, its inputs and its output, while restricting access to sensitive employee information.
+
+## The solution
+
+PayLens applies configurable, fictional payroll rules to gross salary, persists the resulting payslip and exposes explanations for its individual lines. Employees can view their own payslips; HR can create and list payroll runs. The backend enforces authentication, roles and ownership.
+
+## Product showcase
+
+The application has a login screen, an employee payslip view with per-line **Why?** panels, and an HR payroll-run view.
+
+![PayLens login screen with empty sign-in fields](docs/screenshots/login.png)
+
+Authenticated screenshots are not included yet: capturing them requires a locally configured database and demo credentials. To capture them, follow [Getting started](#getting-started), sign in with fictional demo accounts and save sanitized images under `docs/screenshots/`. Ensure no passwords, tokens or environment-file contents are visible.
+
+## Core features
+
+| Capability | Who can use it | Value |
+| --- | --- | --- |
+| Rule-based payroll calculation | HR creates a run | Consistent results from configurable fictional rates and brackets. |
+| Per-line explanations | Employee for their own payslips; HR and admin through the API | Makes a result traceable to a rule and its inputs. |
+| Employee payslip view | Signed-in user | Shows stored totals and line amounts without recalculating them in the browser. |
+| Payroll-run list and creation | HR | Provides a paged, newest-first run list and a single-employee creation form. |
+| Access controls | All roles | The server checks roles and ownership before returning protected data. |
+
+Administrators can read any payslip through the API; there is no separate administrator interface. HR and administrator access to individual payslips is enforced by the backend.
+
+## System architecture
+
+```mermaid
+flowchart LR
+    UI[React + TypeScript] -->|REST / Bearer JWT| API[Spring REST controllers]
+    API --> SEC[Spring Security + JWT]
+    SEC --> SVC[Application services]
+    SVC --> RULES[Payroll rules engine]
+    SVC --> REPO[JPA repositories]
+    REPO --> DB[(PostgreSQL)]
 ```
 
-The pre-commit hook scans staged changes and the pre-push hook scans all local
-Git refs. These checks require Gitleaks and run only in checkouts where the hook
-path is configured. A Gitleaks check in GitHub Actions is planned separately.
+The frontend owns presentation and temporary session state. Controllers accept HTTP requests; services coordinate authorization, calculations and transactions; the rules engine produces calculation lines; repositories persist the results. See [architecture notes](docs/ARCHITECTURE.md).
+
+## How the payroll engine works
+
+For each employee entry, the service passes gross salary to the rules engine. The engine rounds monetary values to two decimal places with `HALF_UP`, calculates a contribution from gross salary, and calculates tax separately for each progressive bracket. It records a rule ID, amount and inputs for each line. The service persists those lines with the payslip so the explanation endpoint can present the stored calculation.
+
+With the checked-in fictional configuration and a gross salary of **3,000.00**:
+
+| Calculation | Result |
+| --- | ---: |
+| Contribution: 3,000.00 ? 10% | 300.00 |
+| Bracket 1: 1,000.00 ? 5% | 50.00 |
+| Bracket 2: 2,000.00 ? 10% | 200.00 |
+| Bracket 3: 0.00 ? 15% | 0.00 |
+| Total tax | 250.00 |
+| Net: 3,000.00 ? 300.00 ? 250.00 | **2,450.00** |
+
+```mermaid
+sequenceDiagram
+    participant HR
+    participant API as Payroll API
+    participant Engine as Rules engine
+    participant DB as Database
+    participant Employee
+    HR->>API: Submit employee and gross salary
+    API->>Engine: Calculate using configured rules
+    Engine-->>API: Totals and rule lines with inputs
+    API->>DB: Save run, payslip and lines
+    Employee->>API: Request payslip explanation
+    API->>DB: Load authorized stored lines
+    API-->>Employee: Rule IDs, inputs and amounts
+```
+
+Rates and brackets are demonstration configuration, not tax advice. The backend uses `BigDecimal`; the frontend preserves monetary JSON values as decimal text and does not recalculate payslips.
+
+## Engineering decisions
+
+| Decision | Rationale and trade-off |
+| --- | --- |
+| Java and Spring Boot | A typed application stack with established HTTP, security and persistence integrations; it also brings framework configuration and dependencies. |
+| Rules outside controllers | Keeps calculation logic testable without HTTP while services coordinate persistence and authorization. |
+| Configurable rates and brackets | Demonstrates changeable rules without changing the calculation algorithm; this is not a historical rule-versioning system. |
+| JWT and server-side authorization | Stateless authenticated requests and centralized access checks; token revocation and session management require further design. |
+| JWT in React state | Avoids persistent browser storage; a refresh signs the user out. |
+| Decimal calculations | `BigDecimal` and explicit rounding reduce binary floating-point errors; frontend parsing retains server decimals. |
+| Tests around behavior | Unit and integration tests protect rules and access boundaries; they do not replace production or security testing. |
+
+## Security and privacy
+
+Passwords are BCrypt-hashed. The backend pins JWT verification to HS256, validates issuer and expiration, and applies role and ownership checks. An employee gets the same 404 response for a missing payslip and another employee's payslip. JWT signing material and demo passwords must be provided through local configuration, never committed.
+
+The dev seeder requires the `dev` profile and an explicit enable setting. Optional local Gitleaks hooks scan staged changes and all local refs before push. Scanning does not prove the absence of secrets.
+
+This demonstration has no implemented refresh-token or revocation flow, rate limiting, audit log, or deployment hardening. Never enable dev seeding in production. No security or legal compliance is claimed.
+
+## Quality and testing
+
+The project follows a test-first, red-green-refactor workflow. Backend tests cover payroll rules and validation, persistence, authentication, authorization and API behavior. Frontend tests cover login, payslips, explanations and HR interactions. Manual mutation checks can help verify that a deliberately broken behavior is detected; no coverage percentage or live CI status is claimed.
+
+The most recent local run after the history rewrite passed **40 backend tests**, **20 frontend tests** and the frontend production build. Reproduce them with the commands below.
+
+## Technology stack
+
+| Area | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| Backend | Java 17, Spring Boot, Spring Data JPA |
+| Database | PostgreSQL; H2 for tests; Flyway migrations |
+| Authentication and security | Spring Security, JWT HS256, BCrypt |
+| Testing | JUnit, Spring Boot Test, Vitest, Testing Library |
+| Build tools | Maven wrapper, npm, Vite |
+| DevOps | Vite development proxy; no Docker or CI configuration is currently provided |
+| Version control and scanning | Git; optional Gitleaks hooks |
+
+## API reference
+
+| Method | Endpoint | Purpose | Access |
+| --- | --- | --- | --- |
+| POST | `/auth/login` | Authenticate and receive a JWT | Public |
+| GET | `/payslips/me` | List the current user's payslips | Authenticated |
+| GET | `/payslips/{id}` | Read a payslip | Owner, HR or admin |
+| GET | `/payslips/{id}/explanation` | Explain persisted rule lines | Owner, HR or admin |
+| GET | `/payroll-runs` | List runs by creation time and ID, descending | HR only; paged |
+| POST | `/payroll-runs` | Create a payroll run | HR only |
+
+Example, with an illustrative placeholder rather than a real token:
+
+```http
+GET /payslips/42/explanation HTTP/1.1
+Authorization: Bearer <JWT>
+```
+
+```json
+{
+  "payslipId": 42,
+  "explanation": "ruleId=GROSS_SALARY_INPUT; label=Gross salary; inputs=grossSalary=3000.00; amount=3000.00"
+}
+```
+
+A real response contains one explanation line for each stored payslip line. See [API details](docs/API.md).
+
+## Getting started
+
+### Prerequisites
+
+Java 17, Node.js and npm, and a PostgreSQL server are required for the full application. The Maven wrapper downloads Maven. This repository currently has no Docker or GitHub Actions configuration.
+
+Clone the private repository using your own GitHub authentication:
+
+```sh
+git clone https://github.com/MolkaGhammam/paylens.git
+cd paylens
+```
+
+Create a PostgreSQL database and supply its JDBC URL, username and password through Spring datasource environment configuration. Supply `PAYLENS_JWT_SECRET` as a base64-encoded secret of at least 32 decoded bytes. The [root example](.env.example) lists JWT variable names without a secret. The backend does not automatically load environment files; export the values in your shell or provide them through your local tooling. Do not commit credentials.
+
+### Backend
+
+```sh
+cd backend
+./mvnw clean test
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell use `.\mvnw.cmd` in place of `./mvnw`. Flyway applies the schema migration on startup; Hibernate validates the schema.
+
+### Optional fictional demo data
+
+Activate the `dev` Spring profile and set `PAYLENS_DEMO_SEED_ENABLED=true`, plus `PAYLENS_DEMO_SEED_EMPLOYEE_PASSWORD`, `PAYLENS_DEMO_SEED_HR_PASSWORD` and `PAYLENS_DEMO_SEED_ADMIN_PASSWORD` in your local environment. Set your own throwaway passwords. The accounts are `demo.employee@example.com`, `demo.hr@example.com` and `demo.admin@example.com`. The seeder creates a fictional engine-calculated payslip and is disabled by default. Never enable the dev profile in production.
+
+### Frontend
+
+```sh
+cd frontend
+npm install
+npm test
+npm run build
+npm run dev
+```
+
+Set `VITE_API_BASE_URL` using your local environment; [frontend/.env.example](frontend/.env.example) shows the development proxy path. The proxy works only with the Vite dev server and forwards `/api` to the local backend. A production same-origin deployment is not configured here.
+
+## Local security hooks
+
+With Gitleaks on your PATH, run `git config core.hooksPath scripts/hooks` from the repository root. The pre-commit hook scans staged changes; the pre-push hook scans all local Git refs. Hooks are local configuration and must be installed in each clone. A CI secret-scanning step is not currently configured.
+
+## Repository structure
+
+```text
+backend/
+  src/main/java/com/molka/paylens/
+    api/ auth/ payroll/ persistence/ service/ seed/
+  src/main/resources/db/migration/
+  src/test/
+  mvnw  mvnw.cmd  .mvn/wrapper/
+frontend/
+  src/                    # React views, API client and tests
+  .env.example
+scripts/hooks/             # Optional local Gitleaks hooks
+docs/
+  ARCHITECTURE.md  API.md  assets/
+README.md  LICENSE
+```
+
+The calculation logic lives in `backend/src/main/java/com/molka/paylens/payroll/`; services connect it to persistence and API operations.
+
+## Roadmap
+
+Possible future improvements include payroll simulation, PDF export, historical comparisons, audit logging, internationalization, accessibility improvements and payroll-rule versioning. These are ideas, not implemented features.
+
+## About the author
+
+> I built PayLens around a principle I believe is fundamental to software engineering: delivering a correct result is only part of the responsibility. Building systems that make their decisions understandable, traceable and trustworthy is equally important.
+>
+> Through this project, I wanted to explore how thoughtful architecture, business logic, security and testing can come together to make complex financial information more accessible to people.
+>
+> PayLens reflects my approach to engineering: understanding the problem before writing the solution, designing with purpose, and treating software quality as a responsibility rather than an afterthought.
+
+**Molka Ghammam ? Software Engineer**  
+[GitHub profile](https://github.com/MolkaGhammam)
+
+## Disclaimer and license
+
+PayLens is an educational and engineering demonstration using fictional data and simplified payroll rules. It is not intended for real payroll processing, tax calculations or legal compliance.
+
+Released under the [MIT License](LICENSE).
