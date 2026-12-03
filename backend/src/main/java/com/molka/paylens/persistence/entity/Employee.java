@@ -28,6 +28,18 @@ public class Employee {
     @Column(name = "display_name", length = 120)
     private String displayName;
 
+    @Column(name = "first_name", length = 50)
+    private String firstName;
+
+    @Column(name = "last_name", length = 50)
+    private String lastName;
+
+    @Column(length = 30)
+    private String phone;
+
+    @Column(name = "preferred_language", nullable = false, length = 2)
+    private String preferredLanguage = "en";
+
     @Column(name = "session_version", nullable = false)
     private long sessionVersion;
 
@@ -58,6 +70,18 @@ public class Employee {
     public String getDisplayName() { return displayName; }
 
     public long getSessionVersion() { return sessionVersion; }
+    public String getFirstName() { return firstName; }
+    public String getLastName() { return lastName; }
+    public String getPhone() { return phone; }
+    public String getPreferredLanguage() { return preferredLanguage; }
+
+    public void updatePersonalDetails(String firstName, String lastName, String phone, String language) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.phone = phone;
+        this.preferredLanguage = language;
+        if (firstName != null && lastName != null) this.displayName = firstName + " " + lastName;
+    }
 
     public void updateProfile(String name, String email) {
         this.displayName = name;

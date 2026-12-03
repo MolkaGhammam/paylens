@@ -3,7 +3,7 @@ package com.molka.paylens.account;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -67,28 +67,62 @@ class AccountSecurityIntegrationTest {
     }
 
     @Test
-    void employeeCanUpdateOnlyTheirOwnNameAndEmail() throws Exception {
+    void profileUpdatesOnlyAllowlistedFieldsAndIgnoresPrivilegeEscalation() throws Exception {
         String token = login(PASSWORD);
-        String updatedEmail = "updated.fictional@example.com";
-        String response = mvc.perform(put("/auth/me").header("Authorization", "Bearer " + token)
+        String response = mvc.perform(patch("/auth/me").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("name", "Fictional User", "email", updatedEmail, "role", "HR"))))
+                .content(json.writeValueAsString(Map.of("firstName", "Fictional", "lastName", "User", "phone", "+216 20 123 456", "preferredLanguage", "fr", "email", "attacker@example.com", "role", "HR", "salary", "999999", "id", 999999, "active", false))))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(json.readTree(response).path("name").asText()).isEqualTo("Fictional User");
-        assertThat(json.readTree(response).path("email").asText()).isEqualTo(updatedEmail);
+        assertThat(json.readTree(response).path("firstName").asText()).isEqualTo("Fictional");
+        assertThat(json.readTree(response).path("lastName").asText()).isEqualTo("User");
+        assertThat(json.readTree(response).path("phone").asText()).isEqualTo("+216 20 123 456");
+        assertThat(json.readTree(response).path("preferredLanguage").asText()).isEqualTo("fr");
+        assertThat(json.readTree(response).path("email").asText()).isEqualTo(EMAIL);
         assertThat(json.readTree(response).path("role").asText()).isEqualTo("EMPLOYEE");
-        assertThat(employees.findByEmail(updatedEmail)).isPresent();
+        assertThat(employees.findByEmail(EMAIL)).isPresent();
     }
 
     @Test
-    void profileRejectsAnotherAccountsEmail() throws Exception {
-        employees.saveAndFlush(new Employee("other.fictional@example.com", encoder.encode(UUID.randomUUID().toString()), EmployeeRole.HR));
+    void profileRejectsInvalidInputsAndUnauthenticatedUpdates() throws Exception {
         String token = login(PASSWORD);
-        mvc.perform(put("/auth/me").header("Authorization", "Bearer " + token)
+        String invalid = json.writeValueAsString(Map.of("firstName", "", "lastName", "User", "phone", "bad!", "preferredLanguage", "xx"));
+        mvc.perform(patch("/auth/me").contentType(MediaType.APPLICATION_JSON).content(invalid))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(patch("/auth/me").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON).content(invalid)).andExpect(status().isBadRequest());
+        for (Map<String, String> invalidField : java.util.List.of(
+                Map.of("firstName", "   "), Map.of("phone", "+--"), Map.of("preferredLanguage", "xx"))) {
+            mvc.perform(patch("/auth/me").header("Authorization", "Bearer " + token)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(invalidField))).andExpect(status().isBadRequest());
+        }
+        assertThat(employees.findByEmail(EMAIL).orElseThrow().getRole()).isEqualTo(EmployeeRole.EMPLOYEE);
+    }
+
+    @Test
+    void optionalPhoneCanBeCleared() throws Exception {
+        Employee employee = employees.findByEmail(EMAIL).orElseThrow();
+        employee.updatePersonalDetails(null, null, "+216 20 123 456", "en");
+        employees.saveAndFlush(employee);
+        String response = mvc.perform(patch("/auth/me").header("Authorization", "Bearer " + login(PASSWORD))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"phone\":null}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(json.readTree(response).path("phone").isNull()).isTrue();
+    }
+
+    @Test
+    void languageOnlyUpdatePreservesLegacyDisplayNameAndExistingPhone() throws Exception {
+        Employee employee = employees.findByEmail(EMAIL).orElseThrow();
+        employee.updateProfile("Legacy Display Name", EMAIL);
+        employee.updatePersonalDetails(null, null, "+216 20 123 456", "en");
+        employees.saveAndFlush(employee);
+        String response = mvc.perform(patch("/auth/me").header("Authorization", "Bearer " + login(PASSWORD))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("name", "Fictional User", "email", "other.fictional@example.com"))))
-                .andExpect(status().isConflict());
-        assertThat(employees.findByEmail(EMAIL)).isPresent();
+                .content(json.writeValueAsString(Map.of("preferredLanguage", "fr"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(json.readTree(response).path("name").asText()).isEqualTo("Legacy Display Name");
+        assertThat(json.readTree(response).path("phone").asText()).isEqualTo("+216 20 123 456");
+        assertThat(json.readTree(response).path("preferredLanguage").asText()).isEqualTo("fr");
     }
 
     @Test
@@ -110,11 +144,24 @@ class AccountSecurityIntegrationTest {
         String token = login(PASSWORD);
         mvc.perform(post("/auth/change-password").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("currentPassword", UUID.randomUUID().toString(), "newPassword", NEW_PASSWORD))))
+                .content(json.writeValueAsString(Map.of("currentPassword", UUID.randomUUID().toString(), "newPassword", NEW_PASSWORD, "confirmPassword", NEW_PASSWORD))))
+                .andExpect(status().isBadRequest());
+        String shortPassword = UUID.randomUUID().toString().substring(0, 5);
+        mvc.perform(post("/auth/change-password").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("currentPassword", PASSWORD, "newPassword", shortPassword, "confirmPassword", shortPassword))))
                 .andExpect(status().isBadRequest());
         mvc.perform(post("/auth/change-password").header("Authorization", "Bearer " + token)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(json.writeValueAsString(Map.of("currentPassword", PASSWORD, "newPassword", NEW_PASSWORD))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/auth/change-password").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("currentPassword", PASSWORD, "newPassword", NEW_PASSWORD, "confirmPassword", UUID.randomUUID().toString()))))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/auth/change-password").header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("currentPassword", PASSWORD, "newPassword", NEW_PASSWORD, "confirmPassword", NEW_PASSWORD))))
                 .andExpect(status().isNoContent());
         mvc.perform(get("/auth/me").header("Authorization", "Bearer " + token))
                 .andExpect(status().isUnauthorized());

@@ -1,6 +1,8 @@
 package com.molka.paylens.account;
 
 import com.molka.paylens.persistence.entity.Employee;
+import com.molka.paylens.account.dto.ProfileResponse;
+import com.molka.paylens.account.dto.UpdateProfileRequest;
 import com.molka.paylens.persistence.repository.EmployeeRepository;
 import java.nio.charset.StandardCharsets;
 import org.springframework.http.HttpStatus;
@@ -20,18 +22,19 @@ public class AccountService {
     }
 
     @Transactional(readOnly = true)
-    public AccountController.Profile profile(long id) {
+    public ProfileResponse profile(long id) {
         return toProfile(employees.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED)));
     }
 
     @Transactional
-    public AccountController.Profile updateProfile(long id, String name, String email) {
+    public ProfileResponse updateProfile(long id, UpdateProfileRequest request) {
         Employee employee = locked(id);
-        String normalizedEmail = email.trim();
-        if (employees.findByEmail(normalizedEmail).filter(other -> !other.getId().equals(id)).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already in use");
-        }
-        employee.updateProfile(name.trim(), normalizedEmail);
+        String firstName = request.getFirstName() == null ? employee.getFirstName() : request.getFirstName().trim();
+        String lastName = request.getLastName() == null ? employee.getLastName() : request.getLastName().trim();
+        String phone = request.isPhoneProvided() ? request.getPhone() : employee.getPhone();
+        if (phone != null) phone = phone.isBlank() ? null : phone.trim();
+        String language = request.getPreferredLanguage() == null ? employee.getPreferredLanguage() : request.getPreferredLanguage();
+        employee.updatePersonalDetails(firstName, lastName, phone, language);
         return toProfile(employee);
     }
 
@@ -39,7 +42,10 @@ public class AccountService {
     public void logout(long id) { locked(id).revokeSessions(); }
 
     @Transactional
-    public void changePassword(long id, String current, String replacement) {
+    public void changePassword(long id, String current, String replacement, String confirmation) {
+        if (!replacement.equals(confirmation)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password confirmation does not match");
+        }
         Employee employee = locked(id);
         if (!passwords.matches(current, employee.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unable to change password");
@@ -54,7 +60,7 @@ public class AccountService {
         return employees.findByIdForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
-    private AccountController.Profile toProfile(Employee employee) {
-        return new AccountController.Profile(employee.getId(), employee.getDisplayName(), employee.getEmail(), employee.getRole().name());
+    private ProfileResponse toProfile(Employee employee) {
+        return new ProfileResponse(employee.getId(), employee.getDisplayName(), employee.getFirstName(), employee.getLastName(), employee.getPhone(), employee.getPreferredLanguage(), employee.getEmail(), employee.getRole().name());
     }
 }
