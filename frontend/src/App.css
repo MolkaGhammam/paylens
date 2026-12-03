@@ -424,3 +424,5 @@ input::placeholder { color: #94A3B8; }
 .hero-bar-tooltip { position:absolute;z-index:3;bottom:calc(100% + 9px);left:0;max-width:100%;padding:8px 10px;border-radius:8px;background:#102650;color:#fff;font-size:.7rem;line-height:1.4;box-shadow:0 5px 15px rgba(1,10,38,.2); }
 @media (max-width:600px) { .auth-header { flex-wrap:wrap; }.auth-header .auth-login-button { margin-left:auto; }.landing-nav { order:3;flex-basis:100%;margin:8px 0 0;gap:20px; } }
 @media (prefers-reduced-motion:reduce) { :root { scroll-behavior:auto; } }
+.how-heading .demo-rules-note { color:#e0ecff;font-size:.78rem;font-weight:700; }
+.tax-ladder .tax-rules-note { color:#183b70;font-weight:700; }

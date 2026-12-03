@@ -268,6 +268,6 @@ Possible future improvements include payroll simulation, PDF export, historical 
 
 ## Disclaimer and license
 
-PayLens is an educational and engineering demonstration using fictional data and simplified payroll rules. It is not intended for real payroll processing, tax calculations or legal compliance.
+PayLens is an educational and engineering demonstration using fictional data and simplified payroll rules. Illustrative rules, not Tunisian tax law. It is not intended for real payroll processing, tax calculations or legal compliance.
 
 Released under the [MIT License](LICENSE).
