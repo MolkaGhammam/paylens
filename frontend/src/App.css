@@ -402,3 +402,14 @@ input::placeholder { color: #94A3B8; }
 .mock-deduction,.mock-preview,.mock-search { margin-top:12px;padding:14px;border:1px solid #b9cfee;border-radius:12px;background:#f1f6ff; }.mock-deduction > div:not(.mock-bar),.mock-preview > div { display:flex;justify-content:space-between;gap:12px;color:#365477;font-size:.76rem; }.mock-deduction strong,.mock-preview strong { color:#193f78; }.mock-bar { display:flex;height:7px;margin:10px 0;border-radius:8px;overflow:hidden;background:#a8bee2; }.mock-bar span:first-child { background:#3c70d2; }.mock-bar span:last-child { flex:1; }
 .mock-list-heading { display:flex;justify-content:space-between;margin:19px 0 6px;color:#1a3863;font-size:.82rem;font-weight:700; }.mock-list-heading span { color:#526a8c;font-size:.68rem;font-weight:500; }.mock-row { display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #b9cfee;color:#405b7c;font-size:.75rem; }.mock-row strong { color:#1c3f73; }.mock-search { display:grid;gap:6px; }.mock-search span,.mock-preview > span { color:#3b5a81;font-size:.74rem;font-weight:700; }.mock-search strong { color:#1b3c6c;font-size:.9rem; }.mock-search small { color:#526a8c;font-size:.68rem; }.mock-preview > div { margin-top:10px; }.mock-footer { padding:10px 19px;color:#405b7c;background:#d7e6fb;font-size:.7rem; }
 @media (max-width:700px) { .audience-layout { grid-template-columns:1fr; }.audience-tabs { display:flex;flex-direction:column; }.audience-tabs button { text-align:left; }.audience-section { margin-bottom:48px; } }
+/* Project safeguards */
+.trust-section { position:relative;z-index:1;width:100%;max-width:1320px;margin:0 auto 80px;padding:clamp(24px,4vw,44px);border:1px solid rgba(185,210,255,.2);border-radius:24px;background:rgba(15,35,73,.75); }
+.trust-heading h2 { color:#fff;margin:12px 0 8px;font-size:clamp(1.65rem,2.6vw,2.3rem);letter-spacing:-.05em; }
+.trust-heading > p { color:#d2e1f5;font-size:.9rem;line-height:1.6;margin:0; }
+.trust-list { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:28px 0 0;padding:0;list-style:none; }
+.trust-list li { display:flex;align-items:flex-start;gap:12px;padding:17px;border:1px solid rgba(185,210,255,.17);border-radius:14px;background:rgba(185,210,255,.06); }
+.trust-icon { display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:11px;background:#d6e7ff;color:#153a74; }
+.trust-list h3 { margin:2px 0 6px;color:#fff;font-size:.88rem;line-height:1.35;letter-spacing:-.015em; }
+.trust-list p { margin:0;color:#d3e1f3;font-size:.78rem;line-height:1.6; }
+@media (max-width:900px) { .trust-list { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:600px) { .trust-list { grid-template-columns:1fr; }.trust-section { margin-bottom:48px; } }

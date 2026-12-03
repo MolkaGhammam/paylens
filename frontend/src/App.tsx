@@ -5,7 +5,7 @@ import { createApiClient } from './api'
 import PayslipView from './PayslipView'
 import HrPayrollRuns from './HrPayrollRuns'
 import ProfileView from './ProfileView'
-import { Eye, EyeOff, ShieldCheck, X, ChartNoAxesCombined, Sparkles, WalletCards, ReceiptText, ArrowDownToLine, ArrowRight } from 'lucide-react'
+import { Eye, EyeOff, ShieldCheck, X, ChartNoAxesCombined, Sparkles, WalletCards, ReceiptText, ArrowDownToLine, ArrowRight, KeyRound, LockKeyhole, UserRoundCheck, Database, ListChecks, ScanSearch } from 'lucide-react'
 import AppShell from './components/AppShell'
 import { demoPay, formatDemoAmount } from './demoPay'
 import './App.css'
@@ -83,6 +83,19 @@ function AudiencePreview() {
         {audience === 'employee' ? <div className="mock-body"><div className="mock-heading"><div><small>YOUR PAY</small><h4>Pay overview</h4></div><span className="mock-avatar">DE</span></div><div className="mock-net"><span>Take-home pay</span><strong>{formatDemoAmount(demoPay.net)}</strong><small>After deductions</small></div><div className="mock-deduction"><div><span>Before deductions</span><strong>{formatDemoAmount(demoPay.gross)}</strong></div><div className="mock-bar" aria-label="Take-home pay and deductions"><span style={{ width: `${demoPay.net * 100 / demoPay.gross}%` }} /><span /></div><div><span>Deductions</span><strong>{formatDemoAmount(demoPay.deductions)}</strong></div></div><div className="mock-list-heading">Recent payslips <span>Example</span></div>{demoPay.recentPayslips.map((label) => <div className="mock-row" key={label}><span>{label}</span><strong>{formatDemoAmount(demoPay.net)}</strong></div>)}</div> : <div className="mock-body"><div className="mock-heading"><div><small>PAYROLL</small><h4>Payroll overview</h4></div><span className="mock-avatar">HR</span></div><div className="mock-search"><span>Employee search</span><strong>{demoPay.employeeLabel}</strong><small>Illustrative preview</small></div><div className="mock-preview"><span>Payroll preview</span><div><span>Gross salary</span><strong>{formatDemoAmount(demoPay.gross)}</strong></div><div><span>Take-home pay</span><strong>{formatDemoAmount(demoPay.net)}</strong></div></div><div className="mock-list-heading">Recent runs <span>Example</span></div>{demoPay.recentRuns.map((label) => <div className="mock-row" key={label}><span>{label}</span><strong>Preview</strong></div>)}</div>}
         <div className="mock-footer">Fictional demo data</div>
       </div><div role="tabpanel" hidden id={`audience-panel-${audience === 'employee' ? 'hr' : 'employee'}`} aria-labelledby={`audience-tab-${audience === 'employee' ? 'hr' : 'employee'}`} /></div></section>
+}
+
+const trustItems = [
+  { icon: KeyRound, title: 'Signed sign-in tokens', description: 'Sign-in tokens are signed and checked using a fixed algorithm.' },
+  { icon: LockKeyhole, title: 'Passwords are stored as hashes', description: 'Passwords are hashed using BCrypt before they are stored.' },
+  { icon: UserRoundCheck, title: 'Access follows your role', description: 'Employees can view their own payslips; payroll management is restricted to HR.' },
+  { icon: Database, title: 'Versioned database migrations', description: 'Database changes are tracked as versioned migrations.' },
+  { icon: ListChecks, title: 'Automated tests', description: 'Automated tests are included in the project.' },
+  { icon: ScanSearch, title: 'Secret-scanning hooks', description: 'Secret-scanning hooks are included in the repository.' },
+]
+
+function TrustStrip() {
+  return <section className="trust-section" aria-labelledby="trust-heading"><div className="trust-heading"><span className="how-eyebrow">BUILT WITH CARE</span><h2 id="trust-heading">How PayLens is built</h2><p>A clear look at the safeguards and practices in this project.</p></div><ul className="trust-list">{trustItems.map(({ icon: Icon, title, description }) => <li key={title}><span className="trust-icon"><Icon size={19} aria-hidden="true" /></span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ul></section>
 }
 
 function WorkspaceApp() {
@@ -204,6 +217,7 @@ function WorkspaceApp() {
         </div>
         <PayWalkthrough />
         <AudiencePreview />
+        <TrustStrip />
         <p className="auth-footnote">PAYLENS &middot; BEYOND THE NUMBERS</p>
       </section>
       {path === '/login' && loginOpen && <section className="auth-content" role="dialog" aria-modal="true" aria-labelledby="login-heading" onClick={(event) => { if (event.target === event.currentTarget) { setLoginOpen(false); navigateTo('/') } }}><div className="auth-card"><button type="button" className="auth-close" aria-label="Close login" onClick={() => { setLoginOpen(false); navigateTo('/') }}><X size={21} /></button><p className="auth-welcome">YOUR PAYROLL WORKSPACE</p><h2 id="login-heading">Welcome back.</h2><p className="auth-description">Sign in to see the full picture of your pay.</p>
