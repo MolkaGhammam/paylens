@@ -52,6 +52,7 @@ volumes/
 docs/*
 !docs/ARCHITECTURE.md
 !docs/API.md
+!docs/PAYLENS_V2_ROADMAP.md
 !docs/assets/
 !docs/screenshots/
 scratch/
