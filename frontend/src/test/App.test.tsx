@@ -29,9 +29,10 @@ function json(data: unknown, status = 200) {
   })
 }
 
-type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; token?: string }
+type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; legacyProfile?: boolean; token?: string }
 function mockApi(options: Options = {}) {
   let created = false
+  let profile = { id: 7, name: 'Fictional User', firstName: options.legacyProfile ? null : 'Fictional', lastName: options.legacyProfile ? null : 'User', phone: null as string | null, preferredLanguage: 'en', email: 'fictional@example.com', role: options.role ?? 'EMPLOYEE' }
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input)
     const method = init?.method ?? 'GET'
@@ -41,8 +42,8 @@ function mockApi(options: Options = {}) {
     }
     if (url.includes('/auth/logout') || url.includes('/auth/change-password')) return new Response(null, { status: 204 })
     if (url.includes('/auth/me')) {
-      const fields = method === 'PUT' ? JSON.parse(String(init?.body)) : { name: 'Fictional User', email: 'fictional@example.com' }
-      return json({ id: 7, ...fields, role: options.role ?? 'EMPLOYEE' })
+      if (method === 'PATCH') profile = { ...profile, ...JSON.parse(String(init?.body)) }
+      return json(profile)
     }
     if (url.includes('/employees')) return json({ employees: options.directoryEmpty ? [] : [{ id: 7, name: 'Fictional Employee', email: 'fictional.employee@example.com' }], page: 0, totalPages: 1 })
     if (url.includes('/payslips/42/explanation')) return json({ payslipId: 42, explanation: options.explanationText ?? explanation })
@@ -109,9 +110,21 @@ describe('login', () => {
     render(<App />)
     const user = await signIn()
     await user.click(await screen.findByRole('button', { name: /account menu/i }))
-    await user.click(screen.getByRole('button', { name: /my profile/i }))
-    expect(await screen.findByDisplayValue('Fictional User')).toBeTruthy()
-    expect(screen.getByDisplayValue('fictional@example.com')).toBeTruthy()
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    expect(await screen.findByDisplayValue('Fictional')).toBeTruthy()
+    expect((screen.getByDisplayValue('fictional@example.com') as HTMLInputElement).readOnly).toBe(true)
+    expect(screen.getByText('EMPLOYEE')).toBeTruthy()
+  })
+
+  it('keeps an existing display name without guessing a first or last name', async () => {
+    mockApi({ legacyProfile: true })
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    expect(await screen.findByRole('heading', { name: 'Fictional User' })).toBeTruthy()
+    expect((screen.getByLabelText(/^first name$/i) as HTMLInputElement).value).toBe('')
+    expect((screen.getByLabelText(/^last name$/i) as HTMLInputElement).value).toBe('')
   })
 
   it('saves edited profile details through the API', async () => {
@@ -119,20 +132,87 @@ describe('login', () => {
     render(<App />)
     const user = await signIn()
     await user.click(await screen.findByRole('button', { name: /account menu/i }))
-    await user.click(screen.getByRole('button', { name: /my profile/i }))
-    const name = await screen.findByLabelText(/^name$/i)
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    const name = await screen.findByLabelText(/^first name$/i)
     await user.clear(name)
-    await user.type(name, 'Fictional Name')
+    await user.type(name, 'Amina')
     await user.click(screen.getByRole('button', { name: /save changes/i }))
-    expect(await screen.findByText(/profile updated/i)).toBeTruthy()
-    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/me') && init?.method === 'PUT')).toBe(true)
+    expect(await screen.findByText(/personal information saved/i)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/me') && init?.method === 'PATCH')).toBe(true)
+  })
+
+  it('cancels personal edits and restores saved values', async () => {
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    const firstName = await screen.findByLabelText(/^first name$/i)
+    await user.clear(firstName)
+    await user.type(firstName, 'Changed')
+    await user.click(screen.getByRole('button', { name: /cancel personal/i }))
+    expect((firstName as HTMLInputElement).value).toBe('Fictional')
+  })
+
+  it('saves the preferred language without changing email or role', async () => {
+    const fetchMock = mockApi()
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    const language = await screen.findByLabelText(/preferred language/i)
+    await user.selectOptions(language, 'fr')
+    await user.click(screen.getByRole('button', { name: /save language/i }))
+    const call = fetchMock.mock.calls.find(([url, init]) => String(url).includes('/auth/me') && init?.method === 'PATCH')
+    const body = JSON.parse(String(call?.[1]?.body))
+    expect(body.preferredLanguage).toBe('fr')
+    expect(body).not.toHaveProperty('email')
+    expect(body).not.toHaveProperty('role')
+  })
+
+  it('cancels language changes without sending a request', async () => {
+    const fetchMock = mockApi()
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    const language = await screen.findByLabelText(/preferred language/i) as HTMLSelectElement
+    await user.selectOptions(language, 'fr')
+    await user.click(screen.getByRole('button', { name: /cancel language/i }))
+    expect(language.value).toBe('en')
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/me') && init?.method === 'PATCH')).toBe(false)
+  })
+
+  it('blocks invalid phone numbers before submitting', async () => {
+    const fetchMock = mockApi()
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    await user.type(await screen.findByLabelText(/phone number/i), 'bad!')
+    await user.click(screen.getByRole('button', { name: /save changes/i }))
+    expect(await screen.findByText(/valid phone number/i)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/me') && init?.method === 'PATCH')).toBe(false)
+  })
+
+  it('rejects mismatched password confirmation without sending it', async () => {
+    const fetchMock = mockApi()
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    await user.type(await screen.findByLabelText(/^current password$/i), crypto.randomUUID())
+    await user.type(screen.getByLabelText(/^new password$/i), crypto.randomUUID())
+    await user.type(screen.getByLabelText(/^confirm new password$/i), crypto.randomUUID())
+    await user.click(screen.getByRole('button', { name: /update password/i }))
+    expect(await screen.findByText(/passwords do not match/i)).toBeTruthy()
+    expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/change-password'))).toBe(false)
   })
 
   it('signs in again after changing the password', async () => {
     render(<App />)
     const user = await signIn()
     await user.click(await screen.findByRole('button', { name: /account menu/i }))
-    await user.click(screen.getByRole('button', { name: /my profile/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
     const value = crypto.randomUUID()
     await user.type(await screen.findByLabelText(/^current password$/i), crypto.randomUUID())
     await user.type(screen.getByLabelText(/^new password$/i), value)
