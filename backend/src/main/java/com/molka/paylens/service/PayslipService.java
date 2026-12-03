@@ -33,8 +33,7 @@ public class PayslipService {
             String employeeIdFromToken,
             String roleFromToken) {
         Long employeeId = Long.valueOf(employeeIdFromToken);
-        boolean canReadAnyPayslip = "HR".equals(roleFromToken)
-                || "ADMIN".equals(roleFromToken);
+        boolean canReadAnyPayslip = "HR".equals(roleFromToken);
         Payslip payslip = canReadAnyPayslip
                 ? payslipRepository.findById(payslipId).orElseThrow(
                         ResourceNotFoundException::new)

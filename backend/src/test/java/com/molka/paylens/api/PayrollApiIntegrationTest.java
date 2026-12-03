@@ -164,8 +164,19 @@ class PayrollApiIntegrationTest {
                 .andExpect(jsonPath("$.employeeId").value(otherEmployee.getId()));
         mockMvc.perform(get("/payslips/{id}", otherEmployeePayslip.getId())
                         .header("Authorization", bearerToken(adminToken)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.employeeId").value(otherEmployee.getId()));
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void administratorCannotReadAnotherEmployeesPayslipOrExplanation() throws Exception {
+        String adminToken = loginAndReadToken("admin-api@example.test", ADMIN_PASSWORD);
+        MvcResult hidden = mockMvc.perform(get("/payslips/{id}", otherEmployeePayslip.getId())
+                .header("Authorization", bearerToken(adminToken))).andExpect(status().isNotFound()).andReturn();
+        MvcResult missing = mockMvc.perform(get("/payslips/{id}", Long.MAX_VALUE)
+                .header("Authorization", bearerToken(adminToken))).andExpect(status().isNotFound()).andReturn();
+        assertThat(hidden.getResponse().getContentAsString()).isEqualTo(missing.getResponse().getContentAsString());
+        mockMvc.perform(get("/payslips/{id}/explanation", otherEmployeePayslip.getId())
+                .header("Authorization", bearerToken(adminToken))).andExpect(status().isNotFound());
     }
 
     @Test

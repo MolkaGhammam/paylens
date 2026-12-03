@@ -11,7 +11,7 @@ All endpoints except `POST /auth/login` require `Authorization: Bearer <JWT>`. A
 | POST | `/auth/change-password` | Authenticated; requires the current password and revokes existing sessions after a successful change. |
 | GET | `/employees` | HR only; search by stored name or email and page through DTOs. |
 | GET | `/payslips/me` | Authenticated; returns the current user's payslips. |
-| GET | `/payslips/{id}` | Owner, HR or admin. An employee receives the same 404 for a missing or another employee's payslip. |
+| GET | `/payslips/{id}` | Owner or HR. A non-HR user receives the same 404 for a missing or another employee's payslip. |
 | GET | `/payslips/{id}/explanation` | Same access rule as the payslip; returns the stored lines formatted as a single newline-separated string. |
 | POST | `/payroll-runs` | HR only; accepts an `entries` array of objects with `employeeId` and `grossSalary`, and returns the created run. Creation is transactional. |
 | GET | `/payroll-runs` | HR only; accepts `page` and `size`, defaults to 20 items, caps size at 100, and orders by `createdAt` descending then ID descending. |

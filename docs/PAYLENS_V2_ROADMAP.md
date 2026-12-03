@@ -52,6 +52,6 @@ Start with the Tunisian Ministry of Finance finance laws, the applicable JORT te
 - The HR form requires an internal employee ID; a missing ID becomes a generic 404. The precise cause of a particular manual failure cannot be established without the submitted ID and response.
 - Only the demo employee has a seeded payslip; HR/admin accounts therefore correctly have no personal payslips in the baseline.
 - Current JWTs have no server-side revocation mechanism. There is no current-user/profile endpoint, account editing, password change or application shell.
-- Existing admin API access includes reading any payslip, which conflicts with the proposed least-privilege direction and needs a deliberate migration policy.
+- At the v1 baseline, admin API access included reading any payslip. Phase 1 removes that blanket access; HR retains authorized access and non-HR users can read only their own payslips.
 - Schema lacks names, periods, payroll publication state, employee status, rule versions and three-decimal monetary columns. These are later-phase changes, not existing capabilities.
 - Local demo PostgreSQL and services are separate from the repository; credentials must stay outside Git.

@@ -8,7 +8,7 @@ An independently developed portfolio project that turns fictional salary calcula
 
 [![Java](https://img.shields.io/badge/Java-21-133b50?style=flat-square)](https://www.java.com/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-133b50?style=flat-square)](https://spring.io/projects/spring-boot) [![React](https://img.shields.io/badge/React-19-087e83?style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-087e83?style=flat-square)](https://www.typescriptlang.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-133b50?style=flat-square)](https://www.postgresql.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-087e83?style=flat-square)](LICENSE)
 
-**Locally verified:** 48 backend tests ? 26 frontend tests ? frontend production build passed
+**Locally verified:** 49 backend tests ? 26 frontend tests ? frontend production build passed
 
 These are local results, not a live CI status.
 
@@ -53,12 +53,12 @@ Screenshots show the running application with fictional data.
 | Capability | Who can use it | Value |
 | --- | --- | --- |
 | Rule-based payroll calculation | HR creates a run | Consistent results from configurable fictional rates and brackets. |
-| Per-line explanations | Employee for their own payslips; HR and admin through the API | Makes a result traceable to a rule and its inputs. |
+| Per-line explanations | Owner for their own payslips; HR through the API | Makes a result traceable to a rule and its inputs. |
 | Employee payslip view | Signed-in user | Shows stored totals and line amounts without recalculating them in the browser. |
 | Payroll-run list and creation | HR | Provides a searchable employee selector, a paged newest-first run list and a single-employee creation form. |
 | Access controls | All roles | The server checks roles and ownership before returning protected data. |
 
-Administrators can read any payslip through the API; there is no separate administrator interface. HR and administrator access to individual payslips is enforced by the backend.
+Administrators can read only their own payslips; there is no separate administrator interface. HR access to individual payslips is enforced by the backend.
 
 ## System architecture
 
@@ -131,7 +131,7 @@ Logout and password changes revoke all currently issued sessions for that accoun
 
 The project follows a test-first, red-green-refactor workflow. Backend tests cover payroll rules and validation, persistence, authentication, authorization and API behavior. Frontend tests cover login, payslips, explanations and HR interactions. Manual mutation checks can help verify that a deliberately broken behavior is detected; no coverage percentage or live CI status is claimed.
 
-The most recent local run after the history rewrite passed **48 backend tests**, **26 frontend tests** and the frontend production build. Reproduce them with the commands below.
+The most recent local run after the history rewrite passed **49 backend tests**, **26 frontend tests** and the frontend production build. Reproduce them with the commands below.
 
 ## Technology stack
 
@@ -156,8 +156,8 @@ The most recent local run after the history rewrite passed **48 backend tests**,
 | POST | `/auth/change-password` | Change password and revoke existing sessions | Authenticated |
 | GET | `/employees` | Search the employee selector | HR only; paged |
 | GET | `/payslips/me` | List the current user's payslips | Authenticated |
-| GET | `/payslips/{id}` | Read a payslip | Owner, HR or admin |
-| GET | `/payslips/{id}/explanation` | Explain persisted rule lines | Owner, HR or admin |
+| GET | `/payslips/{id}` | Read a payslip | Owner or HR |
+| GET | `/payslips/{id}/explanation` | Explain persisted rule lines | Owner or HR |
 | GET | `/payroll-runs` | List runs by creation time and ID, descending | HR only; paged |
 | POST | `/payroll-runs` | Create a payroll run | HR only |
 
