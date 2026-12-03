@@ -77,6 +77,7 @@ class DemoDataSeederIntegrationTest {
         Employee admin = employeeRepository.findByEmail("demo.admin@example.com")
                 .orElseThrow();
 
+        assertThat(employee.getDisplayName()).isEqualTo("Amina Ben Salem");
         assertThat(employee.getRole()).isEqualTo(EmployeeRole.EMPLOYEE);
         assertThat(hr.getRole()).isEqualTo(EmployeeRole.HR);
         assertThat(admin.getRole()).isEqualTo(EmployeeRole.ADMIN);
@@ -110,6 +111,18 @@ class DemoDataSeederIntegrationTest {
         assertThat(employeeRepository.count()).isEqualTo(employees);
         assertThat(payrollRunRepository.count()).isEqualTo(runs);
         assertThat(payslipRepository.count()).isEqualTo(payslips);
+    }
+
+    @Test
+    @Transactional
+    void rerunPreservesAnExistingProfileName() throws Exception {
+        Employee employee = employeeRepository.findByEmail("demo.employee@example.com").orElseThrow();
+        employee.updateProfile("Fictional Edited Name", employee.getEmail());
+        employeeRepository.saveAndFlush(employee);
+        ((ApplicationRunner) context.getBean("demoDataSeeder"))
+                .run(new DefaultApplicationArguments(new String[0]));
+        assertThat(employeeRepository.findByEmail(employee.getEmail()).orElseThrow().getDisplayName())
+                .isEqualTo("Fictional Edited Name");
     }
 
     private static String createTestSecret() {

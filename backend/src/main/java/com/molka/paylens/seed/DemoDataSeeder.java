@@ -55,9 +55,9 @@ public class DemoDataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        Employee employee = employee("demo.employee@example.com", EmployeeRole.EMPLOYEE, employeePassword);
-        employee("demo.hr@example.com", EmployeeRole.HR, hrPassword);
-        employee("demo.admin@example.com", EmployeeRole.ADMIN, adminPassword);
+        Employee employee = employee("demo.employee@example.com", "Amina Ben Salem", EmployeeRole.EMPLOYEE, employeePassword);
+        employee("demo.hr@example.com", "Ines Mansouri", EmployeeRole.HR, hrPassword);
+        employee("demo.admin@example.com", "Nour Trabelsi", EmployeeRole.ADMIN, adminPassword);
         if (!payslips.findByEmployeeId(employee.getId()).isEmpty()) {
             return;
         }
@@ -70,9 +70,13 @@ public class DemoDataSeeder implements ApplicationRunner {
         payslips.save(payslip);
     }
 
-    private Employee employee(String email, EmployeeRole role, String password) {
-        return employees.findByEmail(email)
+    private Employee employee(String email, String name, EmployeeRole role, String password) {
+        Employee employee = employees.findByEmail(email)
                 .orElseGet(() -> employees.save(new Employee(email, encoder.encode(password), role)));
+        if (employee.getDisplayName() == null) {
+            employee.updateProfile(name, employee.getEmail());
+        }
+        return employee;
     }
 
     private String labelFor(String ruleId) {

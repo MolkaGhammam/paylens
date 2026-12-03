@@ -1,0 +1,2 @@
+ALTER TABLE employees ADD COLUMN display_name VARCHAR(120);
+ALTER TABLE employees ADD COLUMN session_version BIGINT NOT NULL DEFAULT 0;

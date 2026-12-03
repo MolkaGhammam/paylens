@@ -25,6 +25,12 @@ public class Employee {
     @Column(nullable = false, length = 320)
     private String email;
 
+    @Column(name = "display_name", length = 120)
+    private String displayName;
+
+    @Column(name = "session_version", nullable = false)
+    private long sessionVersion;
+
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
@@ -48,6 +54,22 @@ public class Employee {
     public String getEmail() {
         return email;
     }
+
+    public String getDisplayName() { return displayName; }
+
+    public long getSessionVersion() { return sessionVersion; }
+
+    public void updateProfile(String name, String email) {
+        this.displayName = name;
+        this.email = email;
+    }
+
+    public void changePassword(String passwordHash) {
+        this.passwordHash = passwordHash;
+        revokeSessions();
+    }
+
+    public void revokeSessions() { sessionVersion++; }
 
     public String getPasswordHash() {
         return passwordHash;

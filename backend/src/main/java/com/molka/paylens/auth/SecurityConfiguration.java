@@ -1,6 +1,10 @@
 package com.molka.paylens.auth;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.molka.paylens.persistence.repository.EmployeeRepository;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import com.molka.paylens.auth.dto.ApiErrorResponse;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
@@ -61,11 +65,27 @@ public class SecurityConfiguration {
     @Bean
     JwtDecoder jwtDecoder(
             SecretKey jwtSecretKey,
+            EmployeeRepository employees,
             @Value("${paylens.jwt.issuer:paylens}") String issuer) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSecretKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
-        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
+                JwtValidators.createDefaultWithIssuer(issuer), jwt -> {
+                    try {
+                        Object versionClaim = jwt.getClaims().get("session_version");
+                        Long version = versionClaim == null ? null : Long.valueOf(versionClaim.toString());
+                        Long id = Long.valueOf(jwt.getSubject());
+                        boolean valid = version != null && employees.findById(id)
+                                .filter(employee -> employee.getSessionVersion() == version
+                                        && employee.getRole().name().equals(jwt.getClaimAsString("role")))
+                                .isPresent();
+                        return valid ? OAuth2TokenValidatorResult.success()
+                                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+                    } catch (RuntimeException exception) {
+                        return OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token"));
+                    }
+                }));
         return decoder;
     }
 

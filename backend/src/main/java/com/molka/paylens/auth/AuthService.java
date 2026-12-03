@@ -67,6 +67,7 @@ public class AuthService {
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
                 .claim("role", authenticatedEmployee.getRole().name())
+                .claim("session_version", authenticatedEmployee.getSessionVersion())
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims))
