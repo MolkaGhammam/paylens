@@ -1,4 +1,4 @@
-﻿.login-card { width: min(100%, 420px); padding: 36px; background: white; border: 1px solid #dce4ef; border-radius: 14px; box-shadow: 0 12px 36px #223a5b12; }
+.login-card { width: min(100%, 420px); padding: 36px; background: white; border: 1px solid #dce4ef; border-radius: 14px; box-shadow: 0 12px 36px #223a5b12; }
 .brand { color: #315ec8; font-weight: 700; margin: 0 0 24px; }
 h1 { margin: 0 0 8px; font-size: 1.8rem; }
 .intro { color: #58677e; margin: 0 0 28px; }
@@ -9,3 +9,15 @@ input:focus-visible, button:focus-visible { outline: 3px solid #8aabff; outline-
 button { background: #315ec8; border: 0; border-radius: 7px; color: white; cursor: pointer; font-weight: 600; padding: 12px; }
 button:disabled { opacity: .65; cursor: wait; }
 .error { color: #a52832; min-height: 1.25em; font-size: .9rem; }
+
+.dashboard { width: min(100%, 760px); }
+.payslip { margin-top: 28px; }
+.totals { display: flex; flex-wrap: wrap; gap: 24px; }
+.totals dt { color: #58677e; font-size: .85rem; }
+.totals dd { margin: 4px 0 0; font-weight: 600; }
+.payslip-lines { list-style: none; padding: 0; }
+.payslip-lines li { border-top: 1px solid #dce4ef; padding: 14px 0; }
+.line-heading { display: flex; align-items: center; gap: 16px; }
+.line-heading span:first-child { flex: 1; }
+.why-button { padding: 6px 10px; background: #eaf0ff; color: #315ec8; }
+.explanation { white-space: pre-line; overflow-wrap: anywhere; margin-top: 12px; color: #44536a; }

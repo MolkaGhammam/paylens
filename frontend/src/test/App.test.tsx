@@ -29,7 +29,7 @@ function json(data: unknown, status = 200) {
   })
 }
 
-type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; token?: string }
+type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; token?: string }
 function mockApi(options: Options = {}) {
   let created = false
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -40,7 +40,11 @@ function mockApi(options: Options = {}) {
       return json({ token: options.token ?? fakeToken(options.role ?? 'EMPLOYEE'), tokenType: 'Bearer', expiresAt: '2099-01-01T00:00:00Z' })
     }
     if (url.includes('/payslips/42/explanation')) return json({ payslipId: 42, explanation: options.explanationText ?? explanation })
-    if (url.includes('/payslips/me')) return json([payslip])
+    if (url.includes('/payslips/me')) {
+      if (options.payslipStatus) return json({ message: 'Unavailable' }, options.payslipStatus)
+      if (options.payslipRaw) return new Response(options.payslipRaw, { status: 200 })
+      return json([payslip])
+    }
     if (url.includes('/payroll-runs') && method === 'POST') {
       if (options.createStatus === 400) return json({ code: 'invalid_request', message: 'Invalid payroll entry' }, 400)
       created = true
@@ -98,7 +102,38 @@ describe('payslip and explanations', () => {
     await signIn()
     expect(await screen.findByText('Gross salary')).toBeTruthy()
     expect(screen.getByText('Net pay')).toBeTruthy()
-    expect(screen.getByText(/3,?000/)).toBeTruthy()
+    expect(within(screen.getByText('Gross salary').closest('li')!).getByText('3000')).toBeTruthy()
+  })
+
+  it('preserves money values from the server without rounding or losing decimal places', async () => {
+    mockApi({ payslipRaw: '[{"id":42,"employeeId":7,"payrollRunId":3,"grossSalary":9007199254740993.10,"contribution":0.20,"tax":0.00,"netPay":9007199254740992.90,"lines":[{"ruleId":"GROSS_SALARY_INPUT","label":"Gross salary","amount":9007199254740993.10,"inputs":{}}]}]' })
+    render(<App />)
+    await signIn()
+    expect((await screen.findAllByText('9007199254740993.10')).length).toBeGreaterThan(0)
+    expect(screen.getByText('0.20')).toBeTruthy()
+    expect(screen.getByText('9007199254740992.90')).toBeTruthy()
+  })
+
+  it.each([403, 404])('shows a clear error when payslips return %s', async (status) => {
+    mockApi({ payslipStatus: status })
+    render(<App />)
+    await signIn()
+    expect(await screen.findByText(status === 403 ? /permission/i : /not found/i)).toBeTruthy()
+  })
+
+  it('renders explanation markup as literal text', async () => {
+    const text = 'ruleId=GROSS_SALARY_INPUT; label=<img src=x onerror=alert(1)>; inputs=; amount=3000.00'
+    mockApi({ explanationText: text })
+    const { container } = render(<App />)
+    const user = await signIn()
+    const label = await screen.findByText('Gross salary')
+    const line = label.closest('li') ?? label.parentElement!
+    const button = within(line as HTMLElement).getByRole('button', { name: /why/i })
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    await user.click(button)
+    expect(await screen.findByText(text)).toBeTruthy()
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    expect(container.querySelector('img')).toBeNull()
   })
 
   it('shows the matching explanation for the selected line', async () => {
