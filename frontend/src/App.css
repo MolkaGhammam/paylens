@@ -174,7 +174,7 @@ input::placeholder { color: #94A3B8; }
 .pay-preview-net span, .pay-preview-net small { color: #596d90; font-size: .73rem; }
 .pay-preview-net strong { display: block; margin: 6px 0; color: #123d9a; font: 700 clamp(1.45rem, 2vw, 1.85rem) Manrope, sans-serif; letter-spacing: -.04em; }
 .pay-preview-bar { display: flex; height: 7px; margin: 20px 0; border-radius: 10px; overflow: hidden; background: #dbeafe; }
-.pay-preview-bar span:first-child { width: 81.67%; background: #356be8; }
+.pay-preview-bar span:first-child { background: #356be8; }
 .pay-preview-bar span:last-child { flex: 1; background: #a5bdec; }
 .pay-preview-breakdown span { color: #71809d; font-size: .7rem; margin-bottom: 5px; }
 .pay-preview-breakdown strong { font-size: .79rem; }
@@ -372,7 +372,7 @@ input::placeholder { color: #94A3B8; }
 .demo-math div strong { margin-top: 5px; color: #1c3f7c; font-size: .9rem; }
 .demo-operator { color: #92a3bd; font-weight: 700; }
 .demo-progress { display: flex; height: 7px; margin-top: 22px; overflow: hidden; border-radius: 10px; background: #d5e2f7; }
-.demo-progress span:first-child { width: 81.67%; background: #5484e9; }.demo-progress span:last-child { flex: 1; background: #b3c8ea; }
+.demo-progress span:first-child { background: #5484e9; }.demo-progress span:last-child { flex: 1; background: #b3c8ea; }
 .demo-caption { margin: 10px 0 0; color: #7c8faa; font-size: .7rem; }
 .demo-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 28px; color: #b4c6e2; font-size: .83rem; }
 .demo-footer button { display: inline-flex; align-items: center; gap: 9px; padding: 10px 15px; border: 1px solid rgba(190,213,255,.32); border-radius: 100px; background: rgba(255,255,255,.08); color: #fff; font-size: .8rem; font-weight: 700; white-space: nowrap; }
@@ -415,3 +415,12 @@ input::placeholder { color: #94A3B8; }
 @media (max-width:600px) { .trust-list { grid-template-columns:1fr; }.trust-section { margin-bottom:48px; } }
 .landing-footer { position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:1320px;margin:0 auto;padding:24px 0;border-top:1px solid rgba(185,210,255,.2);color:#d3e1f3; }
 .landing-footer .footer-brand { color:#c0d5f4;font-size:.65rem;font-weight:700;letter-spacing:.12em; }.landing-footer p { margin:0;font-size:.78rem;line-height:1.6; }.landing-footer a { color:#e4efff;font-size:.8rem; }.landing-footer a:focus-visible { outline:3px solid #fff;outline-offset:4px; }
+:root { scroll-behavior:smooth; }
+.skip-link { position:fixed;z-index:50;top:10px;left:10px;transform:translateY(-160%);padding:11px 16px;border-radius:8px;background:#fff;color:#122c60;font-weight:700; }
+.skip-link:focus { transform:translateY(0); }
+.landing-nav { display:flex;align-items:center;gap:clamp(14px,2vw,30px);margin-left:auto;margin-right:16px; }
+.landing-nav a { color:#d8e7fb;font-size:.8rem;font-weight:700;text-decoration:none; }.landing-nav a:hover { color:#fff;text-decoration:underline; }.landing-nav a:focus-visible { outline:3px solid #fff;outline-offset:5px; }
+.hero-bar-wrap { position:relative; }.pay-preview-bar { overflow:visible; }.pay-preview-bar button { position:relative;display:block;min-width:0;height:100%;padding:0;border:0;border-radius:0;background:#a5bdec; }.pay-preview-bar button:first-child { background:#356be8;border-radius:10px 0 0 10px; }.pay-preview-bar button:last-child { flex:1;border-radius:0 10px 10px 0; }.pay-preview-bar button:focus-visible { z-index:2;outline:3px solid #123d9a;outline-offset:3px; }
+.hero-bar-tooltip { position:absolute;z-index:3;bottom:calc(100% + 9px);left:0;max-width:100%;padding:8px 10px;border-radius:8px;background:#102650;color:#fff;font-size:.7rem;line-height:1.4;box-shadow:0 5px 15px rgba(1,10,38,.2); }
+@media (max-width:600px) { .auth-header { flex-wrap:wrap; }.auth-header .auth-login-button { margin-left:auto; }.landing-nav { order:3;flex-basis:100%;margin:8px 0 0;gap:20px; } }
+@media (prefers-reduced-motion:reduce) { :root { scroll-behavior:auto; } }

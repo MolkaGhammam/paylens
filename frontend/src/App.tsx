@@ -75,7 +75,7 @@ function AudiencePreview() {
     setAudience(next)
     document.getElementById(`audience-tab-${next}`)?.focus()
   }
-  return <section className="audience-section" aria-labelledby="audience-heading">
+  return <section className="audience-section" id="audiences" aria-labelledby="audience-heading">
     <div className="audience-heading"><span className="how-eyebrow">A CLEARER WAY TO WORK</span><h2 id="audience-heading">A better view for everyone.</h2><p>Explore how PayLens brings clarity to employees and payroll teams.</p></div>
     <div className="audience-tabs" role="tablist" aria-label="Explore PayLens">{(['employee', 'hr'] as const).map((item) => <button key={item} id={`audience-tab-${item}`} role="tab" type="button" aria-selected={audience === item} aria-controls={`audience-panel-${item}`} tabIndex={audience === item ? 0 : -1} onKeyDown={navigateTabs} onClick={() => setAudience(item)}>{item === 'employee' ? 'For employees' : 'For HR'}</button>)}</div>
     <div className="audience-layout"><div className="audience-copy"><span className="audience-index">{audience === 'employee' ? '01 / 02' : '02 / 02'}</span><h3>{audience === 'employee' ? 'Your pay, without the guesswork.' : 'Payroll, all in one place.'}</h3><p>{audience === 'employee' ? 'See your take-home pay, explore deductions, and find your payslips in one clear view.' : 'Find an employee and review a payroll preview alongside recent runs.'}</p><span className="audience-fiction">Fictional demo data</span></div>
@@ -96,7 +96,36 @@ const trustItems = [
 ]
 
 function TrustStrip() {
-  return <section className="trust-section" aria-labelledby="trust-heading"><div className="trust-heading"><span className="how-eyebrow">BUILT WITH CARE</span><h2 id="trust-heading">How PayLens is built</h2><p>A clear look at the safeguards and practices in this project.</p></div><ul className="trust-list">{trustItems.map(({ icon: Icon, title, description }) => <li key={title}><span className="trust-icon"><Icon size={19} aria-hidden="true" /></span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ul></section>
+  return <section className="trust-section" id="trust" aria-labelledby="trust-heading"><div className="trust-heading"><span className="how-eyebrow">BUILT WITH CARE</span><h2 id="trust-heading">How PayLens is built</h2><p>A clear look at the safeguards and practices in this project.</p></div><ul className="trust-list">{trustItems.map(({ icon: Icon, title, description }) => <li key={title}><span className="trust-icon"><Icon size={19} aria-hidden="true" /></span><div><h3>{title}</h3><p>{description}</p></div></li>)}</ul></section>
+}
+
+function HeroPayAmount() {
+  const [amount, setAmount] = useState(() => typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches ? demoPay.net : 0)
+  useEffect(() => {
+    const media = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+    if (!media || media.matches) return
+    let frame = 0
+    let start: number | null = null
+    function animate(time: number) {
+      start ??= time
+      const progress = Math.min((time - start) / 1200, 1)
+      setAmount(progress === 1 ? demoPay.net : Math.floor(demoPay.net * (1 - (1 - progress) ** 3)))
+      if (progress < 1) frame = window.requestAnimationFrame(animate)
+    }
+    const motionChanged = () => { if (media.matches) { window.cancelAnimationFrame(frame); setAmount(demoPay.net) } }
+    frame = window.requestAnimationFrame(animate)
+    media.addEventListener('change', motionChanged)
+    return () => { window.cancelAnimationFrame(frame); media.removeEventListener('change', motionChanged) }
+  }, [])
+  return <strong data-testid="hero-net-amount" aria-label={formatDemoAmount(demoPay.net)}>{formatDemoAmount(amount)}</strong>
+}
+
+function HeroPayBar() {
+  const [active, setActive] = useState<'net' | 'deductions' | null>(null)
+  return <div className="hero-bar-wrap"><div className="pay-preview-bar" aria-label="Pay distribution">
+    <button type="button" aria-label="Take-home pay" aria-describedby={active === 'net' ? 'hero-pay-tooltip' : undefined} onFocus={() => setActive('net')} onBlur={() => setActive(null)} onMouseEnter={() => setActive('net')} onMouseLeave={() => setActive(null)} style={{ width: `${demoPay.net * 100 / demoPay.gross}%` }} />
+    <button type="button" aria-label="Deductions" aria-describedby={active === 'deductions' ? 'hero-pay-tooltip' : undefined} onFocus={() => setActive('deductions')} onBlur={() => setActive(null)} onMouseEnter={() => setActive('deductions')} onMouseLeave={() => setActive(null)} />
+  </div>{active && <span className="hero-bar-tooltip" id="hero-pay-tooltip" role="tooltip">{active === 'net' ? `Take-home pay: ${formatDemoAmount(demoPay.net)}` : `Deductions: ${formatDemoAmount(demoPay.deductions)}`}</span>}</div>
 }
 
 function WorkspaceApp() {
@@ -203,15 +232,15 @@ function WorkspaceApp() {
   }
 
   return (
-    <main className="auth-layout">
+    <main className="auth-layout"><a className="skip-link" href="#landing-content">Skip to content</a>
       <section className="auth-intro" aria-label="About PayLens">
         {error && !loginOpen && <p className="auth-session-message" role="status">{error}</p>}
-        <header className="auth-header"><div className="auth-brand"><span className="auth-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 29V11h10c5.5 0 9 3 9 7.5S23.5 26 18 26h-4"/><path d="M20 16h12v13H20z"/><path d="m23 24 3-3 3 3"/></svg></span><span>PayLens</span></div><button className="auth-login-button" type="button" onClick={() => { setLoginOpen(true); navigateTo('/login') }}>Log in <span aria-hidden="true">&rarr;</span></button></header>
-        <div className="auth-message"><span className="auth-kicker">A CLEARER VIEW OF YOUR PAY</span><h1><span className="headline-first">Your pay,</span><br /><em>made clear.</em></h1><p>Every payslip tells a story. Get a clearer picture of the numbers behind yours.</p><a className="demo-link" href="#pay-demo">Explore an example <ArrowRight size={16} /></a>
+        <header className="auth-header"><div className="auth-brand"><span className="auth-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 29V11h10c5.5 0 9 3 9 7.5S23.5 26 18 26h-4"/><path d="M20 16h12v13H20z"/><path d="m23 24 3-3 3 3"/></svg></span><span>PayLens</span></div><nav className="landing-nav" aria-label="Landing page"><a href="#pay-demo">How it works</a><a href="#audiences">For you</a><a href="#trust">About</a></nav><button className="auth-login-button" type="button" onClick={() => { setLoginOpen(true); navigateTo('/login') }}>Log in <span aria-hidden="true">&rarr;</span></button></header>
+        <div className="auth-message" id="landing-content" tabIndex={-1}><span className="auth-kicker">A CLEARER VIEW OF YOUR PAY</span><h1><span className="headline-first">Your pay,</span><br /><em>made clear.</em></h1><p>Every payslip tells a story. Get a clearer picture of the numbers behind yours.</p><a className="demo-link" href="#pay-demo">Explore an example <ArrowRight size={16} /></a>
           <div className="pay-preview" aria-label="Fictional payroll example">
             <div className="pay-preview-top"><div><span className="preview-label">YOUR PAY AT A GLANCE</span><strong>Monthly payslip</strong></div><span className="preview-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span></div>
-            <div className="pay-preview-net"><span>Take-home pay</span><strong>{formatDemoAmount(demoPay.net)}</strong><small>After deductions</small></div>
-            <div className="pay-preview-bar" aria-hidden="true"><span style={{ width: `${demoPay.net * 100 / demoPay.gross}%` }} /><span /></div>
+            <div className="pay-preview-net"><span>Take-home pay</span><HeroPayAmount /><small>After deductions</small></div>
+            <HeroPayBar />
             <div className="pay-preview-breakdown"><div><span>Before deductions</span><strong>{formatDemoAmount(demoPay.gross)}</strong></div><div><span>Deductions</span><strong>{formatDemoAmount(demoPay.deductions)}</strong></div></div>
             <div className="pay-preview-footer"><Sparkles size={14} aria-hidden="true" /> Fictional demo data</div>
           </div>
