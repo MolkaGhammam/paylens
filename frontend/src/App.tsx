@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { createApiClient } from './api'
 import PayslipView from './PayslipView'
+import HrPayrollRuns from './HrPayrollRuns'
 import './App.css'
 
 type Role = 'EMPLOYEE' | 'HR' | 'ADMIN'
@@ -66,7 +67,7 @@ function App() {
   }
 
   if (session) {
-    return <main className="login-card dashboard"><p className="brand">PayLens</p><h1>Signed in</h1><PayslipView api={api} /></main>
+    return <main className="login-card dashboard"><p className="brand">PayLens</p><h1>Signed in</h1><PayslipView api={api} />{session.role === 'HR' && <HrPayrollRuns api={api} />}</main>
   }
 
   return (

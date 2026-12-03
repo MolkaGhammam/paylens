@@ -1,4 +1,4 @@
-import { isLosslessNumber, parse } from 'lossless-json'
+import { isLosslessNumber, LosslessNumber, parse, stringify } from 'lossless-json'
 
 export type LoginResponse = { token: string; tokenType: string; expiresAt: string }
 export type PayslipLine = { ruleId: string; label: string; amount: string; inputs: Record<string, string> }
@@ -55,8 +55,8 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
     getPayslip: (id: number) => request<Payslip>(`/payslips/${id}`, {}, true),
     getExplanation: (id: number) => request<PayslipExplanation>(`/payslips/${id}/explanation`),
     getPayrollRuns: (page = 0) => request<PayrollRunPage>(`/payroll-runs?page=${page}`),
-    createPayrollRun: (employeeId: number, grossSalary: number) => request<PayrollRun>('/payroll-runs', {
-      method: 'POST', body: JSON.stringify({ entries: [{ employeeId, grossSalary }] }),
+    createPayrollRun: (employeeId: number, grossSalary: string) => request<PayrollRun>('/payroll-runs', {
+      method: 'POST', body: stringify({ entries: [{ employeeId, grossSalary: new LosslessNumber(grossSalary) }] }),
     }),
   }
 }

@@ -21,3 +21,10 @@ button:disabled { opacity: .65; cursor: wait; }
 .line-heading span:first-child { flex: 1; }
 .why-button { padding: 6px 10px; background: #eaf0ff; color: #315ec8; }
 .explanation { white-space: pre-line; overflow-wrap: anywhere; margin-top: 12px; color: #44536a; }
+
+.hr-section { margin-top: 36px; border-top: 1px solid #dce4ef; padding-top: 24px; }
+.run-list { list-style: none; padding: 0; }
+.run-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 12px 0; border-bottom: 1px solid #dce4ef; }
+.run-list time { color: #58677e; overflow-wrap: anywhere; }
+.pagination { display: flex; align-items: center; gap: 12px; margin: 16px 0 28px; }
+.pagination button { padding: 7px 12px; }

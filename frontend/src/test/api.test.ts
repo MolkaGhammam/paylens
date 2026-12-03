@@ -1,4 +1,4 @@
-﻿import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, createApiClient } from '../api'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -13,6 +13,14 @@ describe('API client', () => {
     const [url, options] = fetchMock.mock.calls[0]
     expect(String(url)).toContain('/payslips/me')
     expect(new Headers(options.headers).get('Authorization')).toBe(`Bearer ${value}`)
+  })
+
+  it('sends the salary decimal exactly as entered', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 201 }))
+    vi.stubGlobal('fetch', fetchMock)
+    const api = createApiClient(() => null, vi.fn())
+    await api.createPayrollRun(7, '9007199254740993.10')
+    expect(fetchMock.mock.calls[0][1].body).toContain('9007199254740993.10')
   })
 
   it('notifies the app on a 401 and preserves the API error', async () => {

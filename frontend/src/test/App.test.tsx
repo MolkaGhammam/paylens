@@ -46,7 +46,7 @@ function mockApi(options: Options = {}) {
       return json([payslip])
     }
     if (url.includes('/payroll-runs') && method === 'POST') {
-      if (options.createStatus === 400) return json({ code: 'invalid_request', message: 'Invalid payroll entry' }, 400)
+      if (options.createStatus) return json({ code: 'request_error', message: 'Invalid payroll entry' }, options.createStatus)
       created = true
       return json({ id: 99, createdAt: '2026-12-03T12:00:00Z' }, 201)
     }
@@ -158,6 +158,23 @@ describe('payslip and explanations', () => {
 })
 
 describe('HR payroll creation', () => {
+  it('does not show HR controls to an employee', async () => {
+    render(<App />)
+    await signIn()
+    await screen.findByText('Gross salary')
+    expect(screen.queryByLabelText(/employee id/i)).toBeNull()
+  })
+
+  it.each([403, 404])('shows a clear message for a %s response when creating a run', async (status) => {
+    mockApi({ role: 'HR', createStatus: status })
+    render(<App />)
+    const user = await signIn()
+    await user.type(await screen.findByLabelText(/employee id/i), '7')
+    await user.type(screen.getByLabelText(/gross salary/i), '3000')
+    await user.click(screen.getByRole('button', { name: /create.*run/i }))
+    expect(await screen.findByText(status === 403 ? /permission to manage/i : /payroll information not found/i)).toBeTruthy()
+  })
+
   it('creates one employee entry and shows the new run', async () => {
     const fetchMock = mockApi({ role: 'HR' })
     render(<App />)
