@@ -47,7 +47,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: {
     setSaving(true)
     try {
       const profile = await api.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null })
-      applyProfile(profile); onUpdated(profile); setMessage('Personal information saved.')
+      setSaved(profile); setFirstName(profile.firstName ?? ''); setLastName(profile.lastName ?? ''); setPhone(profile.phone ?? ''); onUpdated(profile); setMessage('Personal information saved.')
     } catch { setError('Unable to save your information. Please check the fields and try again.') }
     finally { setSaving(false) }
   }
@@ -57,7 +57,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: {
     setError(''); setMessage(''); setSaving(true)
     try {
       const profile = await api.updateProfile({ preferredLanguage: language })
-      applyProfile(profile); onUpdated(profile); setMessage('Language preference saved.')
+      setSaved(profile); setLanguage(profile.preferredLanguage); onUpdated(profile); setMessage('Language preference saved.')
     } catch { setError('Unable to save your language preference. Please try again.') }
     finally { setSaving(false) }
   }

@@ -8,7 +8,7 @@ An independently developed portfolio project that turns fictional salary calcula
 
 [![Java](https://img.shields.io/badge/Java-21-133b50?style=flat-square)](https://www.java.com/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-133b50?style=flat-square)](https://spring.io/projects/spring-boot) [![React](https://img.shields.io/badge/React-19-2563EB?style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-2563EB?style=flat-square)](https://www.typescriptlang.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-133b50?style=flat-square)](https://www.postgresql.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
 
-**Locally verified:** 51 backend tests ? 32 frontend tests ? frontend production build passed
+**Locally verified:** 51 backend tests ? 33 frontend tests ? frontend production build passed
 
 These are local results, not a live CI status.
 
@@ -131,7 +131,7 @@ Logout and password changes revoke all currently issued sessions for that accoun
 
 The project follows a test-first, red-green-refactor workflow. Backend tests cover payroll rules and validation, persistence, authentication, authorization and API behavior. Frontend tests cover login, payslips, explanations and HR interactions. Manual mutation checks can help verify that a deliberately broken behavior is detected; no coverage percentage or live CI status is claimed.
 
-The most recent local run after the history rewrite passed **51 backend tests**, **32 frontend tests** and the frontend production build. Reproduce them with the commands below.
+The most recent local run after the history rewrite passed **51 backend tests**, **33 frontend tests** and the frontend production build. Reproduce them with the commands below.
 
 ## Technology stack
 

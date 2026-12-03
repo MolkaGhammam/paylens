@@ -169,6 +169,20 @@ describe('login', () => {
     expect(body).not.toHaveProperty('role')
   })
 
+  it('preserves a personal draft when saving the language preference', async () => {
+    render(<App />)
+    const user = await signIn()
+    await user.click(await screen.findByRole('button', { name: /account menu/i }))
+    await user.click(screen.getByRole('button', { name: /my account/i }))
+    const first = await screen.findByLabelText(/^first name$/i) as HTMLInputElement
+    await user.clear(first)
+    await user.type(first, 'Amina')
+    await user.selectOptions(screen.getByLabelText(/preferred language/i), 'fr')
+    await user.click(screen.getByRole('button', { name: /save language/i }))
+    expect(await screen.findByText(/language preference saved/i)).toBeTruthy()
+    expect(first.value).toBe('Amina')
+  })
+
   it('cancels language changes without sending a request', async () => {
     const fetchMock = mockApi()
     render(<App />)
