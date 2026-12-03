@@ -1,0 +1,16 @@
+﻿.ui-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 700; border: 1px solid transparent; }
+.ui-button--primary { background: var(--primary); color: var(--surface); }
+.ui-button--primary:hover:not(:disabled) { background: var(--primary-dark); }
+.ui-button--secondary { background: var(--surface); color: var(--navy-soft); border-color: var(--line); }
+.ui-button--quiet { background: transparent; color: var(--navy-soft); }
+.ui-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--space); }
+.ui-badge { display: inline-flex; padding: 5px 9px; border-radius: 6px; background: var(--ice); color: var(--navy-soft); font-size: .8rem; font-weight: 700; }
+.ui-field { display: grid; gap: 8px; }
+.ui-field input { width: 100%; }
+.ui-logo { display: inline-flex; align-items: center; gap: 10px; font-family: Manrope, sans-serif; font-weight: 700; }
+.ui-stat { display: grid; gap: 8px; padding: 16px; background: var(--cloud); border-radius: 8px; }
+.ui-stat span, .ui-empty p { color: var(--muted); }
+.ui-empty { text-align: center; padding: 32px; }
+.ui-skeleton { height: 16px; border-radius: 6px; background: var(--ice); animation: ui-pulse 1.5s ease-in-out infinite; }
+@keyframes ui-pulse { 50% { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .ui-skeleton { animation: none; } }

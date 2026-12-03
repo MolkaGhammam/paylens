@@ -1,0 +1,18 @@
+:root {
+  --navy: #0B1736;
+  --navy-soft: #193D80;
+  --primary: #2563EB;
+  --primary-dark: #193D80;
+  --sky: #60A5FA;
+  --ice: #DBEAFE;
+  --cloud: #F5F8FC;
+  --ink: #0F172A;
+  --muted: #64748B;
+  --line: #E2E8F0;
+  --surface: #FFFFFF;
+  --error: #DC2626;
+  --warning: #D97706;
+  --radius: 12px;
+  --space: 24px;
+  --shadow: 0 8px 28px rgba(15, 23, 42, .045);
+}
