@@ -11,8 +11,10 @@
     "test": "vitest run --environment jsdom"
   },
   "dependencies": {
+    "@fontsource/dm-sans": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/manrope": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
     "lossless-json": "^4.3.4",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",

@@ -183,6 +183,15 @@ A real response contains one explanation line for each stored payslip line. See 
 
 Java 21, Node.js and npm, and a PostgreSQL server are required for the full application. The Maven wrapper downloads Maven. This repository currently has no Docker or GitHub Actions configuration.
 
+To use an installed JDK 21 only in the current PowerShell session (without changing system settings), set the path to your own JDK directory:
+
+```powershell
+$env:JAVA_HOME = "C:\path\to\jdk-21"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+.\backend\mvnw.cmd -version
+```
+
+
 Clone the private repository using your own GitHub authentication:
 
 ```sh

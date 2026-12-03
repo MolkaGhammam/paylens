@@ -31,7 +31,7 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
     if (options.body) headers.set('Content-Type', 'application/json')
     const response = await fetch(`${baseUrl}${path}`, { ...options, headers })
     if (!response.ok) {
-      if (response.status === 401) onUnauthorized()
+      if (response.status === 401 && token) onUnauthorized()
       const body = await response.json().catch(() => null) as { message?: string } | null
       const defaults: Record<number, string> = {
         400: 'Invalid request',

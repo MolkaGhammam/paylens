@@ -5,8 +5,7 @@ import { createApiClient } from './api'
 import PayslipView from './PayslipView'
 import HrPayrollRuns from './HrPayrollRuns'
 import ProfileView from './ProfileView'
-import { Logo } from './components/ui'
-import { Eye, EyeOff, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, ShieldCheck, X, ChartNoAxesCombined, Sparkles, WalletCards, ReceiptText, ArrowDownToLine, ArrowRight } from 'lucide-react'
 import AppShell from './components/AppShell'
 import './App.css'
 
@@ -35,6 +34,34 @@ const pagePaths: Record<WorkspacePage, string> = {
   overview: '/app', payslips: '/app/payslips', payroll: '/app/payroll-runs', profile: '/app/account',
 }
 
+const demoSteps = [
+  { title: 'Gross salary', amount: '3,000.00 TND', subtitle: 'Your starting point', description: 'This is the amount earned before anything is taken out.', icon: WalletCards },
+  { title: 'Deductions', amount: '550.00 TND', subtitle: 'What is taken out', description: 'Contributions and tax are taken from your gross salary. In this example, they add up to 550.00 TND.', icon: ReceiptText },
+  { title: 'Take-home pay', amount: '2,450.00 TND', subtitle: 'What you take home', description: 'After deductions, this is the amount left from your salary.', icon: ArrowDownToLine },
+]
+
+function PayWalkthrough() {
+  const [step, setStep] = useState(0)
+  const current = demoSteps[step]
+  const Icon = current.icon
+  return <section className="how-it-works" id="pay-demo" aria-labelledby="how-heading">
+    <div className="how-heading"><span className="how-eyebrow">A LITTLE CLARITY GOES A LONG WAY</span><h2 id="how-heading">See your pay come together.</h2><p>Curious about the numbers? Tap through this example to see what each part means.</p></div>
+    <div className="demo-layout">
+      <div className="demo-steps" aria-label="Explore the payslip example">
+        {demoSteps.map((item, index) => <button type="button" key={item.title} className={`demo-step ${step === index ? 'is-active' : ''}`} aria-pressed={step === index} onClick={() => setStep(index)}><span className="demo-step-number">0{index + 1}</span><span><strong>{item.title}</strong><small>{item.subtitle}</small></span><ArrowRight size={18} aria-hidden="true" /></button>)}
+      </div>
+      <div className="demo-visual" aria-live="polite">
+        <div className="demo-visual-top"><span>EXAMPLE PAYSLIP</span><span>FICTIONAL DATA</span></div>
+        <div className="demo-feature"><span className="demo-feature-icon"><Icon size={23} /></span><div><span>{current.title}</span><strong>{current.amount}</strong></div></div>
+        <p className="demo-description">{current.description}</p>
+        <div className="demo-math" aria-label="Gross salary 3,000 TND minus deductions 550 TND equals take-home pay 2,450 TND"><div className={step === 0 ? 'is-active' : ''}><span>Gross salary</span><strong>3,000</strong></div><span className="demo-operator">&minus;</span><div className={step === 1 ? 'is-active' : ''}><span>Deductions</span><strong>550</strong></div><span className="demo-operator">=</span><div className={step === 2 ? 'is-active' : ''}><span>Take-home</span><strong>2,450</strong></div></div>
+        <div className="demo-progress" aria-hidden="true"><span /><span /></div><p className="demo-caption">Amounts shown in TND &middot; A fictional example</p>
+      </div>
+    </div>
+    <div className="demo-footer"><span>Every number has a story. Now you can see it.</span><button type="button" onClick={() => setStep((step + 1) % demoSteps.length)}>Explore {step === 2 ? 'again' : 'next'} <ArrowRight size={16} /></button></div>
+  </section>
+}
+
 function WorkspaceApp() {
   const location = useLocation()
   const navigateTo = useNavigate()
@@ -45,8 +72,10 @@ function WorkspaceApp() {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [loginOpen, setLoginOpen] = useState(false)
   const clearSession = useCallback(() => {
     setSession(null)
+    setLoginOpen(false)
     setDisplayName('')
     setError('Your session has ended. Please sign in again.')
     navigateTo('/login', { replace: true })
@@ -80,6 +109,7 @@ function WorkspaceApp() {
         return
       }
       setSession(nextSession)
+      setLoginOpen(false)
       navigateTo('/app', { replace: true })
     } catch {
       setSession(null)
@@ -97,6 +127,23 @@ function WorkspaceApp() {
       setError('Signed out on this device. The server could not confirm session invalidation.')
     }
   }
+
+  useEffect(() => {
+    if (!loginOpen || location.pathname !== '/login') return
+    document.getElementById('email')?.focus()
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { setLoginOpen(false); navigateTo('/') }
+      if (event.key === 'Tab') {
+        const controls = Array.from(document.querySelectorAll<HTMLElement>('.auth-card button:not(:disabled), .auth-card input:not(:disabled)'))
+        const first = controls[0]
+        const last = controls[controls.length - 1]
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus() }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus() }
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [location.pathname, loginOpen, navigateTo])
 
   const path = location.pathname.replace(/\/$/, '') || '/'
   const page = (Object.entries(pagePaths).find(([, route]) => route === path)?.[0] ?? null) as WorkspacePage | null
@@ -121,19 +168,29 @@ function WorkspaceApp() {
   return (
     <main className="auth-layout">
       <section className="auth-intro" aria-label="About PayLens">
-        <div className="auth-brand"><Logo markOnly /><span>PayLens</span></div>
-        <div className="auth-message"><span className="auth-kicker">PAYROLL, WITH CLARITY</span><h1>Every number<br /><em>has a story.</em></h1><p>A clearer perspective on every dinar. Understand what goes into your pay, with a clearer view of every calculation.</p><div className="auth-proof"><ShieldCheck size={20} /><span>Thoughtfully designed for clarity and privacy.</span></div></div>
-        <p className="auth-footnote">PAYLENS ? BEYOND THE NUMBERS</p>
+        {error && !loginOpen && <p className="auth-session-message" role="status">{error}</p>}
+        <header className="auth-header"><div className="auth-brand"><span className="auth-logo" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none"><path d="M8 29V11h10c5.5 0 9 3 9 7.5S23.5 26 18 26h-4"/><path d="M20 16h12v13H20z"/><path d="m23 24 3-3 3 3"/></svg></span><span>PayLens</span></div><button className="auth-login-button" type="button" onClick={() => { setLoginOpen(true); navigateTo('/login') }}>Log in <span aria-hidden="true">&rarr;</span></button></header>
+        <div className="auth-message"><span className="auth-kicker">A CLEARER VIEW OF YOUR PAY</span><h1><span className="headline-first">Your pay,</span><br /><em>made clear.</em></h1><p>Every payslip tells a story. Get a clearer picture of the numbers behind yours.</p><a className="demo-link" href="#pay-demo">Explore an example <ArrowRight size={16} /></a>
+          <div className="pay-preview" aria-label="Fictional payroll example">
+            <div className="pay-preview-top"><div><span className="preview-label">YOUR PAY AT A GLANCE</span><strong>Monthly payslip</strong></div><span className="preview-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span></div>
+            <div className="pay-preview-net"><span>Take-home pay</span><strong>2,450.00 TND</strong><small>After deductions</small></div>
+            <div className="pay-preview-bar" aria-hidden="true"><span /><span /></div>
+            <div className="pay-preview-breakdown"><div><span>Before deductions</span><strong>3,000.00 TND</strong></div><div><span>Deductions</span><strong>550.00 TND</strong></div></div>
+            <div className="pay-preview-footer"><Sparkles size={14} aria-hidden="true" /> Fictional demo data</div>
+          </div>
+        </div>
+        <PayWalkthrough />
+        <p className="auth-footnote">PAYLENS &middot; BEYOND THE NUMBERS</p>
       </section>
-      <section className="auth-content"><div className="auth-card"><div className="auth-mobile-brand"><Logo markOnly /> PayLens</div><p className="eyebrow">WELCOME BACK</p><h2>Sign in to PayLens</h2><p className="auth-description">Your payroll workspace is just a moment away.</p>
+      {path === '/login' && loginOpen && <section className="auth-content" role="dialog" aria-modal="true" aria-labelledby="login-heading" onClick={(event) => { if (event.target === event.currentTarget) { setLoginOpen(false); navigateTo('/') } }}><div className="auth-card"><button type="button" className="auth-close" aria-label="Close login" onClick={() => { setLoginOpen(false); navigateTo('/') }}><X size={21} /></button><p className="auth-welcome">YOUR PAYROLL WORKSPACE</p><h2 id="login-heading">Welcome back.</h2><p className="auth-description">Sign in to see the full picture of your pay.</p>
         <form onSubmit={handleLogin} className="auth-form">
           <label htmlFor="email">Email address</label>
           <input id="email" type="email" autoComplete="username" placeholder="you@example.com" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <label htmlFor="password">Password</label>
           <div className="password-control"><input id="password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required /><button type="button" className="password-toggle" aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword((value) => !value)}>{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button></div>
           <div className="error" role="alert">{error}</div>
-          <button type="submit" className="primary-button" disabled={pending}>{pending ? 'Signing in?' : 'Sign in'}</button>
-        </form><p className="auth-note"><ShieldCheck size={16} /> Your information stays protected.</p></div><p className="auth-bottom">PayLens ? Beyond the numbers</p></section>
+          <button type="submit" className="primary-button" disabled={pending}>{pending ? 'Signing in...' : 'Sign in'}</button>
+        </form><p className="auth-note"><ShieldCheck size={16} /> Your information stays protected.</p></div></section>}
     </main>
   )
 }

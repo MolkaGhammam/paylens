@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import App from '../App'
+import { openLogin } from './openLogin'
 
 function go(path: string) { window.history.replaceState({}, '', path) }
 function setReducedMotion(reduce: boolean) {
@@ -24,9 +25,9 @@ describe('public routes and session', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: /beyond the numbers/i })).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1, name: /your pay,\s*made clear/i })).toBeTruthy()
     expect(screen.getAllByText(/fictional demo data/i).length).toBeGreaterThan(0)
-    expect(screen.getByRole('link', { name: /see how it works/i })).toBeTruthy()
+    expect(screen.getByRole('link', { name: /explore an example/i })).toBeTruthy()
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -34,6 +35,7 @@ describe('public routes and session', () => {
     go('/app/payslips')
     render(<App />)
     await waitFor(() => expect(window.location.pathname).toBe('/login'))
+    await openLogin(userEvent.setup())
     expect(screen.getByRole('button', { name: /^sign in$/i })).toBeTruthy()
   })
 
@@ -48,6 +50,7 @@ describe('public routes and session', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: 'Unauthorized' }), { status: 401 })))
     render(<App />)
     const user = userEvent.setup()
+    await openLogin(user)
     await user.type(screen.getByLabelText(/email/i), 'fictional@example.com')
     await user.type(screen.getByLabelText(/password/i, { selector: 'input' }), crypto.randomUUID())
     await user.click(screen.getByRole('button', { name: /^sign in$/i }))
@@ -67,6 +70,7 @@ describe('public routes and session', () => {
     }))
     render(<App />)
     const user = userEvent.setup()
+    await openLogin(user)
     await user.type(screen.getByLabelText(/email/i), 'fictional@example.com')
     await user.type(screen.getByLabelText(/password/i, { selector: 'input' }), crypto.randomUUID())
     await user.click(screen.getByRole('button', { name: /^sign in$/i }))
@@ -76,10 +80,12 @@ describe('public routes and session', () => {
     await waitFor(() => expect(window.location.pathname).toBe('/login'))
   })
 
-  it('marks the landing experience for reduced motion when requested', () => {
-    setReducedMotion(true)
-    const { container } = render(<App />)
-    expect(container.querySelector('.reduce-motion')).toBeTruthy()
+  it('disables landing animations when reduced motion is requested', () => {
+    const css = readFileSync(resolve(process.cwd(), 'src/App.css'), 'utf8')
+    const motionBlocks = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\n\}/g) ?? []
+    for (const selector of ['.headline-first', '.pay-preview']) {
+      expect(motionBlocks.some((block) => block.split('}').some((rule) => rule.includes(selector) && /animation:\s*none/.test(rule)))).toBe(true)
+    }
   })
 })
 

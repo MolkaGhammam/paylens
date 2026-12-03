@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
+import { openLogin } from './openLogin'
 
 type Role = 'EMPLOYEE' | 'HR'
 
@@ -66,9 +67,10 @@ function mockApi(options: Options = {}) {
 
 async function signIn() {
   const user = userEvent.setup()
+  await openLogin(user)
   await user.type(screen.getByLabelText(/email/i), 'fictional@example.com')
   await user.type(screen.getByLabelText(/password/i, { selector: 'input' }), crypto.randomUUID())
-  await user.click(screen.getByRole('button', { name: /sign in|log in/i }))
+  await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^sign in$/i }))
   return user
 }
 
@@ -87,6 +89,7 @@ describe('login', () => {
   it('allows the password field to be revealed and hidden', async () => {
     render(<App />)
     const user = userEvent.setup()
+    await openLogin(user)
     const password = screen.getByLabelText(/password/i, { selector: 'input' }) as HTMLInputElement
     expect(password.type).toBe('password')
     await user.click(screen.getByRole('button', { name: /show password/i }))
@@ -101,8 +104,9 @@ describe('login', () => {
     const user = await signIn()
     await screen.findByText('Signed in')
     await user.click(screen.getByRole('button', { name: /sign out/i }))
-    expect(screen.getByRole('button', { name: /sign in/i })).toBeTruthy()
-    expect(screen.queryByText('Gross salary')).toBeNull()
+    await openLogin(user)
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: /^sign in$/i })).toBeTruthy()
+    expect(screen.queryByRole('region', { name: 'Payslip' })).toBeNull()
     expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/auth/logout') && init?.method === 'POST')).toBe(true)
   })
 
@@ -233,7 +237,8 @@ describe('login', () => {
     await user.type(screen.getByLabelText(/^confirm new password$/i), value)
     await user.click(screen.getByRole('button', { name: /update password/i }))
     expect(await screen.findByText(/password changed.*sign in/i)).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^sign in$/i })).toBeTruthy()
+    await openLogin(user)
+    expect(within(screen.getByRole('dialog')).getByRole('button', { name: /^sign in$/i })).toBeTruthy()
   })
 
   it('shows a generic login error for rejected credentials', async () => {
@@ -249,8 +254,8 @@ describe('login', () => {
       render(<App />)
       await signIn()
       await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/invalid or expired/i))
-      expect(screen.getByRole('button', { name: /sign in|log in/i })).toBeTruthy()
-      expect(screen.queryByText('Gross salary')).toBeNull()
+      expect(within(screen.getByRole('dialog')).getByRole('button', { name: /^sign in$/i })).toBeTruthy()
+      expect(screen.queryByRole('region', { name: 'Payslip' })).toBeNull()
     },
   )
 })
@@ -259,9 +264,9 @@ describe('payslip and explanations', () => {
   it('shows the employee payslip lines and amounts', async () => {
     render(<App />)
     await signIn()
-    expect(await screen.findByText('Gross salary')).toBeTruthy()
+    expect(await screen.findByText('Gross salary', { selector: '.line-label' })).toBeTruthy()
     expect(screen.getByText('Net pay')).toBeTruthy()
-    expect(within(screen.getByText('Gross salary').closest('li')!).getByText('3000')).toBeTruthy()
+    expect(within(screen.getByText('Gross salary', { selector: '.line-label' }).closest('li')!).getByText('3000')).toBeTruthy()
   })
 
   it('preserves money values from the server without rounding or losing decimal places', async () => {
@@ -281,16 +286,17 @@ describe('payslip and explanations', () => {
   })
 
   it('renders explanation markup as literal text', async () => {
-    const text = 'ruleId=GROSS_SALARY_INPUT; label=<img src=x onerror=alert(1)>; inputs=; amount=3000.00'
-    mockApi({ explanationText: text })
+    const text = '<img src=x onerror=alert(1)>'
+    mockApi({ payslipRaw: JSON.stringify([{ ...payslip, lines: [{ ...payslip.lines[0], label: text }] }]) })
     const { container } = render(<App />)
     const user = await signIn()
-    const label = await screen.findByText('Gross salary')
+    const label = await screen.findByText(text, { selector: '.line-label' })
     const line = label.closest('li') ?? label.parentElement!
-    const button = within(line as HTMLElement).getByRole('button', { name: /why/i })
+    const button = within(line as HTMLElement).getByRole('button', { name: /see details/i })
     expect(button.getAttribute('aria-expanded')).toBe('false')
     await user.click(button)
-    expect(await screen.findByText(text)).toBeTruthy()
+    expect(await screen.findByText(/salary before contributions and tax/i)).toBeTruthy()
+    expect(screen.getByText(text)).toBeTruthy()
     expect(button.getAttribute('aria-expanded')).toBe('true')
     expect(container.querySelector('img')).toBeNull()
   })
@@ -298,20 +304,20 @@ describe('payslip and explanations', () => {
   it('shows the matching explanation for the selected line', async () => {
     render(<App />)
     const user = await signIn()
-    const label = await screen.findByText('Gross salary')
+    const label = await screen.findByText('Gross salary', { selector: '.line-label' })
     const line = label.closest('li') ?? label.parentElement!
-    await user.click(within(line as HTMLElement).getByRole('button', { name: /why/i }))
-    expect(await screen.findByText(/ruleId=GROSS_SALARY_INPUT/)).toBeTruthy()
-    expect(screen.queryByText(/ruleId=NET_PAY_TOTAL/)).toBeNull()
+    await user.click(within(line as HTMLElement).getByRole('button', { name: /see details/i }))
+    expect(await screen.findByText(/salary before contributions and tax/i)).toBeTruthy()
+    expect(screen.queryByText(/your take-home pay is your gross salary/i)).toBeNull()
   })
 
   it('shows a fallback when the explanation has no matching rule', async () => {
     mockApi({ explanationText: 'ruleId=OTHER_RULE; label=Other; inputs=; amount=1.00' })
     render(<App />)
     const user = await signIn()
-    const label = await screen.findByText('Gross salary')
+    const label = await screen.findByText('Gross salary', { selector: '.line-label' })
     const line = label.closest('li') ?? label.parentElement!
-    await user.click(within(line as HTMLElement).getByRole('button', { name: /why/i }))
+    await user.click(within(line as HTMLElement).getByRole('button', { name: /see details/i }))
     expect(await screen.findByText(/no explanation.*available/i)).toBeTruthy()
   })
 })
@@ -320,7 +326,7 @@ describe('HR payroll creation', () => {
   it('does not show HR controls to an employee', async () => {
     render(<App />)
     await signIn()
-    await screen.findByText('Gross salary')
+    await screen.findByText('Gross salary', { selector: '.line-label' })
     expect(screen.queryByRole('combobox', { name: /employee/i })).toBeNull()
   })
 
