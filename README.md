@@ -49,9 +49,9 @@ Administrators can read any payslip through the API; there is no separate admini
 
 ```mermaid
 flowchart LR
-    UI[React + TypeScript] -->|REST / Bearer JWT| API[Spring REST controllers]
-    API --> SEC[Spring Security + JWT]
-    SEC --> SVC[Application services]
+    UI[React + TypeScript] -->|REST / Bearer JWT| SEC[Spring Security + JWT]
+    SEC --> API[Spring REST controllers]
+    API --> SVC[Application services]
     SVC --> RULES[Payroll rules engine]
     SVC --> REPO[JPA repositories]
     REPO --> DB[(PostgreSQL)]
