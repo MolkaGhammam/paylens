@@ -8,6 +8,7 @@ import ProfileView from './ProfileView'
 import { Eye, EyeOff, ShieldCheck, X, ChartNoAxesCombined, Sparkles, WalletCards, ReceiptText, ArrowDownToLine, ArrowRight, KeyRound, LockKeyhole, UserRoundCheck, Database, ListChecks, ScanSearch } from 'lucide-react'
 import AppShell from './components/AppShell'
 import { demoPay, formatDemoAmount } from './demoPay'
+import { GITHUB_URL } from './siteConfig'
 import './App.css'
 
 type Role = 'EMPLOYEE' | 'HR' | 'ADMIN'
@@ -218,7 +219,7 @@ function WorkspaceApp() {
         <PayWalkthrough />
         <AudiencePreview />
         <TrustStrip />
-        <p className="auth-footnote">PAYLENS &middot; BEYOND THE NUMBERS</p>
+        <footer className="landing-footer" role="contentinfo"><span className="footer-brand">PAYLENS &middot; BEYOND THE NUMBERS</span><p>Portfolio project. All data is fictional. Not payroll or legal advice.</p>{GITHUB_URL && <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>}</footer>
       </section>
       {path === '/login' && loginOpen && <section className="auth-content" role="dialog" aria-modal="true" aria-labelledby="login-heading" onClick={(event) => { if (event.target === event.currentTarget) { setLoginOpen(false); navigateTo('/') } }}><div className="auth-card"><button type="button" className="auth-close" aria-label="Close login" onClick={() => { setLoginOpen(false); navigateTo('/') }}><X size={21} /></button><p className="auth-welcome">YOUR PAYROLL WORKSPACE</p><h2 id="login-heading">Welcome back.</h2><p className="auth-description">Sign in to see the full picture of your pay.</p>
         <form onSubmit={handleLogin} className="auth-form">
