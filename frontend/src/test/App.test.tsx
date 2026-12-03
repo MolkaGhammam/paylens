@@ -1,4 +1,4 @@
-﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
@@ -29,13 +29,14 @@ function json(data: unknown, status = 200) {
   })
 }
 
-type Options = { role?: Role; explanationText?: string; createStatus?: number; token?: string }
+type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; token?: string }
 function mockApi(options: Options = {}) {
   let created = false
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input)
     const method = init?.method ?? 'GET'
     if (url.includes('/auth/login')) {
+      if (options.loginStatus) return json({ message: 'Invalid email or password' }, options.loginStatus)
       return json({ token: options.token ?? fakeToken(options.role ?? 'EMPLOYEE'), tokenType: 'Bearer', expiresAt: '2099-01-01T00:00:00Z' })
     }
     if (url.includes('/payslips/42/explanation')) return json({ payslipId: 42, explanation: options.explanationText ?? explanation })
@@ -64,20 +65,28 @@ beforeEach(() => mockApi())
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
 describe('login', () => {
-  it('submits the login form and displays the signed-in payslip', async () => {
+  it('submits the login form and shows the signed-in state', async () => {
     const fetchMock = mockApi()
     render(<App />)
     await signIn()
-    expect(await screen.findByText('Gross salary')).toBeTruthy()
+    expect(await screen.findByText('Signed in')).toBeTruthy()
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/auth/login'))).toBe(true)
   })
 
-  it.each(['malformed', `${btoa('{}')}.${btoa('{}')}.test-signature`])(
-    'returns to login when the token is invalid or lacks a role', async (token) => {
+  it('shows a generic login error for rejected credentials', async () => {
+    mockApi({ loginStatus: 401 })
+    render(<App />)
+    await signIn()
+    expect(await screen.findByRole('alert')).toHaveProperty('textContent', 'Unable to sign in. Please check your details and try again.')
+  })
+
+  it.each(['malformed', `${btoa('{}')}.${btoa('{}')}.test-signature`, `${btoa('{}')}.${btoa(JSON.stringify({ role: 'EMPLOYEE', exp: 1 }))}.test-signature`])(
+    'returns to login when the token is invalid, expired, or lacks a role', async (token) => {
       mockApi({ token })
       render(<App />)
       await signIn()
-      await waitFor(() => expect(screen.getByRole('button', { name: /sign in|log in/i })).toBeTruthy())
+      await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/invalid or expired/i))
+      expect(screen.getByRole('button', { name: /sign in|log in/i })).toBeTruthy()
       expect(screen.queryByText('Gross salary')).toBeNull()
     },
   )
