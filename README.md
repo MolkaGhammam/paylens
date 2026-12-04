@@ -1,6 +1,6 @@
-<div align="center">
+﻿<div align="center">
 
-<img src="docs/assets/paylens-banner.svg" alt="PayLens ? Beyond the Numbers" width="100%" />
+<img src="docs/assets/paylens-banner.svg" alt="PayLens - Beyond the Numbers" width="100%" />
 
 **Explainable payroll, from calculation to understanding.**
 
@@ -8,13 +8,15 @@ An independently developed portfolio project that turns fictional salary calcula
 
 [![Java](https://img.shields.io/badge/Java-21-133b50?style=flat-square)](https://www.java.com/) [![Spring Boot](https://img.shields.io/badge/Spring_Boot-3.5.6-133b50?style=flat-square)](https://spring.io/projects/spring-boot) [![React](https://img.shields.io/badge/React-19-2563EB?style=flat-square)](https://react.dev/) [![TypeScript](https://img.shields.io/badge/TypeScript-7-2563EB?style=flat-square)](https://www.typescriptlang.org/) [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-supported-133b50?style=flat-square)](https://www.postgresql.org/) [![License: MIT](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
 
-**Locally verified:** 51 backend tests ? 33 frontend tests ? frontend production build passed
+![Status](https://img.shields.io/badge/Status-Active%20development-2563EB?style=for-the-badge)
+![Stage](https://img.shields.io/badge/Stage-Early%20MVP-0B1736?style=for-the-badge)
 
-These are local results, not a live CI status.
-
-[Problem](#the-problem) ? [Features](#core-features) ? [Architecture](#system-architecture) ? [Payroll engine](#how-the-payroll-engine-works) ? [API](#api-reference) ? [Getting started](#getting-started)
+[The idea](#the-problem) &nbsp; | &nbsp; [Features](#core-features) &nbsp; | &nbsp; [Architecture](#system-architecture) &nbsp; | &nbsp; [Getting started](#getting-started) &nbsp; | &nbsp; [Roadmap](#roadmap)
 
 </div>
+
+> [!IMPORTANT]
+> **Work in progress:** PayLens is an early-stage personal project that I am actively building. It is not finished, and its design, features and rules will continue to evolve. It uses fictional data and illustrative rules; it is not ready for real payroll or legal or tax advice.
 
 ## The problem
 
@@ -26,9 +28,16 @@ PayLens explores a different approach: make each calculation traceable to a rule
 
 PayLens applies configurable, fictional payroll rules to gross salary, persists the resulting payslip and exposes explanations for its individual lines. Employees can view their own payslips; HR can search the employee directory and create and list payroll runs. The backend enforces authentication, roles and ownership.
 
+## Design direction
+
+PayLens is evolving around a navy and royal-blue visual identity, with a responsive landing experience and role-aware application shell. The goal is to make dense payroll information easier to navigate through clear hierarchy, readable figures and explanations close to the numbers they describe. The interface and accessibility work are still in progress.
+
 ## Product showcase
 
 The application has a login screen, an employee payslip view with per-line **Why?** panels, and an HR payroll-run view. The screenshots below show the preserved v1 baseline; Phase 1 visuals have changed and need fresh review screenshots.
+
+<details>
+<summary>View the preserved v1 screenshots (fictional data)</summary>
 
 **Sign in**
 
@@ -46,7 +55,9 @@ The application has a login screen, an employee payslip view with per-line **Why
 
 ![HR payroll-run list and single-employee creation form](docs/screenshots/hr-payroll-runs.png)
 
-Screenshots show the running application with fictional data.
+Screenshots show the earlier application with fictional data; they do not represent the current V2 design.
+
+</details>
 
 ## Core features
 
@@ -131,7 +142,7 @@ Logout and password changes revoke all currently issued sessions for that accoun
 
 The project follows a test-first, red-green-refactor workflow. Backend tests cover payroll rules and validation, persistence, authentication, authorization and API behavior. Frontend tests cover login, payslips, explanations and HR interactions. Manual mutation checks can help verify that a deliberately broken behavior is detected; no coverage percentage or live CI status is claimed.
 
-The most recent local run after the history rewrite passed **51 backend tests**, **33 frontend tests** and the frontend production build. Reproduce them with the commands below.
+Run the commands below to verify the current checkout. Test results can change as development continues; no live CI status is claimed.
 
 ## Technology stack
 
@@ -192,7 +203,7 @@ $env:Path = "$env:JAVA_HOME\bin;$env:Path"
 ```
 
 
-Clone the private repository using your own GitHub authentication:
+Clone the repository:
 
 ```sh
 git clone https://github.com/MolkaGhammam/paylens.git
@@ -253,7 +264,9 @@ The calculation logic lives in `backend/src/main/java/com/molka/paylens/payroll/
 
 ## Roadmap
 
-Possible future improvements include payroll simulation, PDF export, historical comparisons, audit logging, internationalization, accessibility improvements and payroll-rule versioning. These are ideas, not implemented features.
+PayLens is at the beginning of its V2 development. Current work focuses on the interface, account experience and making payroll explanations easier to understand. Planned areas include period-aware payroll workflows, richer employee views, verified and versioned payroll rules, and better testing and deployment tooling. Later ideas include simulation, PDF export and localization.
+
+These are plans, not completed features. See the [V2 roadmap](docs/PAYLENS_V2_ROADMAP.md) and [product gap audit](docs/PRODUCT_GAPS.md) for details and limitations.
 
 ## About the author
 
@@ -263,7 +276,7 @@ Possible future improvements include payroll simulation, PDF export, historical 
 >
 > PayLens reflects my approach to engineering: understanding the problem before writing the solution, designing with purpose, and treating software quality as a responsibility rather than an afterthought.
 
-**Molka Ghammam ? Software Engineer**  
+**Molka Ghammam - Software Engineer**
 [GitHub profile](https://github.com/MolkaGhammam)
 
 ## Disclaimer and license
