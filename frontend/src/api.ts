@@ -17,7 +17,15 @@ export type ProfileChanges = Partial<Pick<UserProfile, 'firstName' | 'lastName' 
 
 export type LoginResponse = { token: string; tokenType: string; expiresAt: string }
 
-export type PayslipLine = { ruleId: string; label: string; amount: string; inputs: Record<string, string> }
+export type PayslipLineKind = 'GROSS' | 'CONTRIBUTION' | 'TAX' | 'NET' | 'OTHER'
+export type PayslipLine = {
+  ruleId: string
+  label: string
+  amount: string
+  inputs: Record<string, string>
+  kind: PayslipLineKind
+  explanation: string | null
+}
 export type Payslip = {
   id: number
   employeeId: number
@@ -28,8 +36,6 @@ export type Payslip = {
   netPay: string
   lines: PayslipLine[]
 }
-
-export type PayslipExplanation = { payslipId: number; explanation: string }
 
 export type PayrollRun = { id: number; createdAt: string }
 export type PayrollRunPage = {
@@ -104,7 +110,6 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
 
     getMyPayslips: () => request<Payslip[]>('/payslips/me', {}, true),
     getPayslip: (id: number) => request<Payslip>(`/payslips/${id}`, {}, true),
-    getExplanation: (id: number) => request<PayslipExplanation>(`/payslips/${id}/explanation`),
 
     getPayrollRuns: (page = 0) => request<PayrollRunPage>(`/payroll-runs?page=${page}`),
     createPayrollRun: (employeeId: number, grossSalary: string) =>

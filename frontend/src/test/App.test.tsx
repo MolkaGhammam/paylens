@@ -10,14 +10,10 @@ const payslip = {
   id: 42, employeeId: 7, payrollRunId: 3, grossSalary: 3000,
   contribution: 300, tax: 250, netPay: 2450,
   lines: [
-    { ruleId: 'GROSS_SALARY_INPUT', label: 'Gross salary', amount: 3000, inputs: {} },
-    { ruleId: 'NET_PAY_TOTAL', label: 'Net pay', amount: 2450, inputs: {} },
+    { ruleId: 'GROSS_SALARY_INPUT', label: 'Gross salary', amount: 3000, inputs: {}, kind: 'GROSS', explanation: 'Your salary for this period, before anything is taken out.' },
+    { ruleId: 'NET_PAY_TOTAL', label: 'Net pay', amount: 2450, inputs: {}, kind: 'NET', explanation: 'Your gross salary minus your contribution and tax.' },
   ],
 }
-const explanation = [
-  'ruleId=GROSS_SALARY_INPUT; label=Gross salary; inputs=salary=3000; amount=3000.00',
-  'ruleId=NET_PAY_TOTAL; label=Net pay; inputs=; amount=2450.00',
-].join('\n')
 
 function fakeToken(role: Role) {
   return `${btoa('{}')}.${btoa(JSON.stringify({ sub: '7', role }))}.test-signature`
@@ -30,7 +26,7 @@ function json(data: unknown, status = 200) {
   })
 }
 
-type Options = { role?: Role; explanationText?: string; createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; legacyProfile?: boolean; token?: string }
+type Options = { role?: Role;createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; legacyProfile?: boolean; token?: string }
 function mockApi(options: Options = {}) {
   let created = false
   let profile = { id: 7, name: 'Fictional User', firstName: options.legacyProfile ? null : 'Fictional', lastName: options.legacyProfile ? null : 'User', phone: null as string | null, preferredLanguage: 'en', email: 'fictional@example.com', role: options.role ?? 'EMPLOYEE' }
@@ -47,7 +43,6 @@ function mockApi(options: Options = {}) {
       return json(profile)
     }
     if (url.includes('/employees')) return json({ employees: options.directoryEmpty ? [] : [{ id: 7, name: 'Fictional Employee', email: 'fictional.employee@example.com' }], page: 0, totalPages: 1 })
-    if (url.includes('/payslips/42/explanation')) return json({ payslipId: 42, explanation: options.explanationText ?? explanation })
     if (url.includes('/payslips/me')) {
       if (options.payslipStatus) return json({ message: 'Unavailable' }, options.payslipStatus)
       if (options.payslipRaw) return new Response(options.payslipRaw, { status: 200 })
@@ -261,21 +256,24 @@ describe('login', () => {
 })
 
 describe('payslip and explanations', () => {
-  it('shows the employee payslip lines and amounts', async () => {
+  it('shows the employee payslip steps with formatted amounts', async () => {
     render(<App />)
     await signIn()
-    expect(await screen.findByText('Gross salary', { selector: '.line-label' })).toBeTruthy()
-    expect(screen.getByText('Net pay')).toBeTruthy()
-    expect(within(screen.getByText('Gross salary', { selector: '.line-label' }).closest('li')!).getByText('3000')).toBeTruthy()
+    const gross = (await screen.findByText('Gross salary', { selector: '.line-label' })).closest('li')!
+    expect(gross.querySelector('.line-amount')!.textContent).toBe('3,000 TND')
+    expect(within(gross).getByText(/before anything is taken out/)).toBeTruthy()
+    expect(screen.getByText('Take-home pay', { selector: '.line-label' })).toBeTruthy()
   })
 
   it('preserves money values from the server without rounding or losing decimal places', async () => {
-    mockApi({ payslipRaw: '[{"id":42,"employeeId":7,"payrollRunId":3,"grossSalary":9007199254740993.10,"contribution":0.20,"tax":0.00,"netPay":9007199254740992.90,"lines":[{"ruleId":"GROSS_SALARY_INPUT","label":"Gross salary","amount":9007199254740993.10,"inputs":{}}]}]' })
+    mockApi({ payslipRaw: '[{"id":42,"employeeId":7,"payrollRunId":3,"grossSalary":9007199254740993.10,"contribution":0.20,"tax":0.00,"netPay":9007199254740992.90,"lines":[{"ruleId":"GROSS_SALARY_INPUT","label":"Gross salary","amount":9007199254740993.10,"inputs":{},"kind":"GROSS","explanation":null}]}]' })
     render(<App />)
     await signIn()
-    expect((await screen.findAllByText('9007199254740993.10')).length).toBeGreaterThan(0)
-    expect(screen.getByText('0.20')).toBeTruthy()
-    expect(screen.getByText('9007199254740992.90')).toBeTruthy()
+    await screen.findByText('Gross salary', { selector: '.line-label' })
+    const amounts = Array.from(document.querySelectorAll('.line-amount, .take-home strong')).map((node) => node.textContent)
+    expect(amounts).toContain('9,007,199,254,740,993.10 TND')
+    expect(amounts).toContain('9,007,199,254,740,992.90 TND')
+    expect(screen.getAllByText('0.20 TND').length).toBeGreaterThan(0)
   })
 
   it.each([403, 404])('shows a clear error when payslips return %s', async (status) => {
@@ -285,40 +283,14 @@ describe('payslip and explanations', () => {
     expect(await screen.findByText(status === 403 ? /permission/i : /not found/i)).toBeTruthy()
   })
 
-  it('renders explanation markup as literal text', async () => {
+  it('renders labels and explanations from the server as literal text', async () => {
     const text = '<img src=x onerror=alert(1)>'
-    mockApi({ payslipRaw: JSON.stringify([{ ...payslip, lines: [{ ...payslip.lines[0], label: text }] }]) })
+    mockApi({ payslipRaw: JSON.stringify([{ ...payslip, lines: [{ ...payslip.lines[0], label: text, explanation: text }] }]) })
     const { container } = render(<App />)
-    const user = await signIn()
-    const label = await screen.findByText(text, { selector: '.line-label' })
-    const line = label.closest('li') ?? label.parentElement!
-    const button = within(line as HTMLElement).getByRole('button', { name: /see details/i })
-    expect(button.getAttribute('aria-expanded')).toBe('false')
-    await user.click(button)
-    expect(await screen.findByText(/salary before contributions and tax/i)).toBeTruthy()
-    expect(screen.getByText(text)).toBeTruthy()
-    expect(button.getAttribute('aria-expanded')).toBe('true')
+    await signIn()
+    expect(await screen.findByText(text, { selector: '.line-label' })).toBeTruthy()
+    expect(screen.getByText(text, { selector: 'p' })).toBeTruthy()
     expect(container.querySelector('img')).toBeNull()
-  })
-
-  it('shows the matching explanation for the selected line', async () => {
-    render(<App />)
-    const user = await signIn()
-    const label = await screen.findByText('Gross salary', { selector: '.line-label' })
-    const line = label.closest('li') ?? label.parentElement!
-    await user.click(within(line as HTMLElement).getByRole('button', { name: /see details/i }))
-    expect(await screen.findByText(/salary before contributions and tax/i)).toBeTruthy()
-    expect(screen.queryByText(/your take-home pay is your gross salary/i)).toBeNull()
-  })
-
-  it('shows a fallback when the explanation has no matching rule', async () => {
-    mockApi({ explanationText: 'ruleId=OTHER_RULE; label=Other; inputs=; amount=1.00' })
-    render(<App />)
-    const user = await signIn()
-    const label = await screen.findByText('Gross salary', { selector: '.line-label' })
-    const line = label.closest('li') ?? label.parentElement!
-    await user.click(within(line as HTMLElement).getByRole('button', { name: /see details/i }))
-    expect(await screen.findByText(/no explanation.*available/i)).toBeTruthy()
   })
 })
 
