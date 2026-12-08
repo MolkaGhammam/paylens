@@ -63,6 +63,7 @@ export default function LoginDialog({ error, onSubmit, onClose }: Props) {
         <h2 id="login-heading">Welcome back.</h2>
         <p className="auth-description">Sign in to see the full picture of your pay.</p>
 
+
         <form onSubmit={handleSubmit} className="auth-form">
           <label htmlFor="email">Email address</label>
           <input

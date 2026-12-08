@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { ChevronDown, FileText, Lightbulb } from 'lucide-react'
 import { ApiError, createApiClient } from '../api'
 import type { Payslip, PayslipLine } from '../api'
+import { formatMonth } from '../dates'
 import { formatMoney, formatRate, shareOf, subtractMoney } from '../money'
 
 type Client = ReturnType<typeof createApiClient>
@@ -168,7 +169,19 @@ function FlowStep({ step, title, term, meaning, amount, sign, children }: FlowSt
   )
 }
 
-function PayslipCard({ payslip }: { payslip: Payslip }) {
+function ChangeFromPrevious({ payslip, previous }: { payslip: Payslip; previous: Payslip }) {
+  const difference = subtractMoney(payslip.netPay, previous.netPay)
+  const month = formatMonth(previous.period)
+  if (Number(difference) === 0) return <p className="take-home-change">The same as in {month}.</p>
+  const more = !difference.startsWith('-')
+  return (
+    <p className={`take-home-change ${more ? 'is-up' : 'is-down'}`}>
+      {formatMoney(difference.replace('-', ''))} {more ? 'more' : 'less'} than in {month}.
+    </p>
+  )
+}
+
+function PayslipCard({ payslip, previous }: { payslip: Payslip; previous?: Payslip }) {
   const headingId = useId()
   const ofKind = (kind: PayslipLine['kind']) => payslip.lines.filter((line) => line.kind === kind)
   const gross = ofKind('GROSS')[0]
@@ -182,7 +195,7 @@ function PayslipCard({ payslip }: { payslip: Payslip }) {
         <span className="payslip-overline">
           <FileText size={15} /> YOUR PAYSLIP
         </span>
-        <h2 id={headingId}>Your pay at a glance</h2>
+        <h2 id={headingId}>{formatMonth(payslip.period)}</h2>
         <span className="payslip-ref">Reference #{payslip.id}</span>
       </header>
 
@@ -191,6 +204,7 @@ function PayslipCard({ payslip }: { payslip: Payslip }) {
           <div className="take-home-label">Your take-home pay</div>
           <strong>{formatMoney(payslip.netPay)}</strong>
           <span>This is the amount paid into your bank account.</span>
+          {previous && <ChangeFromPrevious payslip={payslip} previous={previous} />}
         </div>
         <OutOfEveryHundred payslip={payslip} />
       </div>
@@ -257,7 +271,32 @@ function PayslipCard({ payslip }: { payslip: Payslip }) {
   )
 }
 
-export default function PayslipView({ api }: { api: Client }) {
+function PayslipHistory({ payslips }: { payslips: Payslip[] }) {
+  const [selectedId, setSelectedId] = useState(payslips[0].id)
+  const index = Math.max(0, payslips.findIndex((payslip) => payslip.id === selectedId))
+  return (
+    <>
+      <nav className="month-picker" aria-label="Choose a month">
+        {payslips.map((payslip) => (
+          <button
+            key={payslip.id}
+            type="button"
+            aria-pressed={payslip.id === payslips[index].id}
+            onClick={() => setSelectedId(payslip.id)}
+          >
+            <span>{formatMonth(payslip.period)}</span>
+            <strong>{formatMoney(payslip.netPay)}</strong>
+          </button>
+        ))}
+      </nav>
+      <PayslipCard payslip={payslips[index]} previous={payslips[index + 1]} />
+    </>
+  )
+}
+
+type ViewProps = { api: Client; mode: 'latest' | 'history' }
+
+export default function PayslipView({ api, mode }: ViewProps) {
   const [payslips, setPayslips] = useState<Payslip[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -296,11 +335,6 @@ export default function PayslipView({ api }: { api: Client }) {
       </div>
     )
   }
-  return (
-    <>
-      {payslips.map((payslip) => (
-        <PayslipCard key={payslip.id} payslip={payslip} />
-      ))}
-    </>
-  )
+  if (mode === 'history') return <PayslipHistory payslips={payslips} />
+  return <PayslipCard payslip={payslips[0]} previous={payslips[1]} />
 }

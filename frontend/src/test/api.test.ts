@@ -19,8 +19,10 @@ describe('API client', () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('{}', { status: 201 }))
     vi.stubGlobal('fetch', fetchMock)
     const api = createApiClient(() => null, vi.fn())
-    await api.createPayrollRun(7, '9007199254740993.10')
-    expect(fetchMock.mock.calls[0][1].body).toContain('9007199254740993.10')
+    await api.createPayrollRun('2026-11', 7, '9007199254740993.10')
+    expect(fetchMock.mock.calls[0][1].body).toBe(
+      '{"period":"2026-11","entries":[{"employeeId":7,"grossSalary":9007199254740993.10}]}',
+    )
   })
 
   it('notifies the app on a 401 and preserves the API error', async () => {

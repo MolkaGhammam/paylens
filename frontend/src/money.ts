@@ -35,3 +35,7 @@ export function formatRate(rate: string): string {
   const value = Number(rate)
   return Number.isFinite(value) ? `${Number((value * 100).toFixed(6))}%` : rate
 }
+
+export function addMoney(a: string, b: string): string {
+  return subtractMoney(a, b.startsWith('-') ? b.slice(1) : `-${b}`)
+}

@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { FileText, LayoutDashboard, LogOut, Menu, UsersRound, X } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import { Banknote, FileText, LayoutDashboard, LogOut, Menu, Sparkles, UsersRound, X } from 'lucide-react'
 import Logo from './Logo'
 
 export type WorkspacePage = 'overview' | 'payslips' | 'payroll' | 'profile'
@@ -10,11 +11,14 @@ type Props = {
   role: Role
   email: string
   displayName: string
+  demo: boolean
   page: WorkspacePage
   onNavigate: (page: WorkspacePage) => void
   onSignOut: () => void
   children: ReactNode
 }
+
+type NavItem = { page: WorkspacePage; label: string; icon: LucideIcon }
 
 const roleLabels: Record<Role, string> = {
   EMPLOYEE: 'Employee workspace',
@@ -22,11 +26,32 @@ const roleLabels: Record<Role, string> = {
   ADMIN: 'Administrator workspace',
 }
 
-const pageLabels: Record<WorkspacePage, string> = {
-  overview: 'Overview',
-  payslips: 'My payslips',
-  payroll: 'Payroll runs',
-  profile: 'My account',
+const navigation: Record<Role, NavItem[]> = {
+  EMPLOYEE: [
+    { page: 'overview', label: 'My pay', icon: LayoutDashboard },
+    { page: 'payslips', label: 'My payslips', icon: FileText },
+  ],
+  HR: [
+    { page: 'overview', label: 'Payroll overview', icon: LayoutDashboard },
+    { page: 'payroll', label: 'Run payroll', icon: Banknote },
+    { page: 'payslips', label: 'My payslips', icon: FileText },
+  ],
+  ADMIN: [
+    { page: 'overview', label: 'People & access', icon: UsersRound },
+    { page: 'payslips', label: 'My payslips', icon: FileText },
+  ],
+}
+
+const subtitles: Record<Role, string> = {
+  EMPLOYEE: 'Here is your latest payslip, explained in plain words.',
+  HR: 'Here is where payroll stands, and what to do next.',
+  ADMIN: 'See who can use PayLens and what each role is allowed to see.',
+}
+
+const pageCopy: Record<Exclude<WorkspacePage, 'overview'>, { title: string; subtitle: string }> = {
+  payslips: { title: 'My payslips', subtitle: 'Every payslip you have received, month by month.' },
+  payroll: { title: 'Run payroll', subtitle: 'Pay an employee for a month, and look back at past payroll.' },
+  profile: { title: 'My account', subtitle: 'Your personal details, password and language.' },
 }
 
 function initialsOf(displayName: string, email: string) {
@@ -41,21 +66,21 @@ function greeting(displayName: string) {
   return firstName ? `Hello, ${firstName}` : 'Hello'
 }
 
-export default function AppShell({ role, email, displayName, page, onNavigate, onSignOut, children }: Props) {
+export default function AppShell({ role, email, displayName, demo, page, onNavigate, onSignOut, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const initials = initialsOf(displayName, email)
   const roleLabel = roleLabels[role]
-  const isEmployeePayView = role === 'EMPLOYEE' && (page === 'overview' || page === 'payslips')
-  const isEmployeeHome = role === 'EMPLOYEE' && page === 'overview'
+  const items = navigation[role]
+  const pageLabel = items.find((item) => item.page === page)?.label ?? 'My account'
+  const title = page === 'overview' ? greeting(displayName) : pageCopy[page].title
+  const subtitle = page === 'overview' ? subtitles[role] : pageCopy[page].subtitle
 
   function navigate(next: WorkspacePage) {
     setMenuOpen(false)
     setAccountOpen(false)
     onNavigate(next)
   }
-
-  const current = (target: WorkspacePage) => (page === target ? 'page' : undefined)
 
   return (
     <div className={`app-shell ${role === 'EMPLOYEE' ? 'employee-shell' : ''}`}>
@@ -85,20 +110,17 @@ export default function AppShell({ role, email, displayName, page, onNavigate, o
         </div>
 
         <nav className="side-nav" aria-label="Workspace">
-          <button type="button" aria-current={current('overview')} onClick={() => navigate('overview')}>
-            <LayoutDashboard size={19} />
-            Overview
-          </button>
-          <button type="button" aria-current={current('payslips')} onClick={() => navigate('payslips')}>
-            <FileText size={19} />
-            My payslips
-          </button>
-          {role === 'HR' && (
-            <button type="button" aria-current={current('payroll')} onClick={() => navigate('payroll')}>
-              <UsersRound size={19} />
-              Payroll runs
+          {items.map(({ page: target, label, icon: Icon }) => (
+            <button
+              key={target}
+              type="button"
+              aria-current={page === target ? 'page' : undefined}
+              onClick={() => navigate(target)}
+            >
+              <Icon size={19} />
+              {label}
             </button>
-          )}
+          ))}
         </nav>
 
         <div className="sidebar-footer">
@@ -130,9 +152,9 @@ export default function AppShell({ role, email, displayName, page, onNavigate, o
             <Logo />
           </span>
           <div className="breadcrumb">
-            <span>Workspace</span>
+            <span>{roleLabel}</span>
             <span aria-hidden="true">/</span>
-            <strong>{pageLabels[page]}</strong>
+            <strong>{pageLabel}</strong>
           </div>
           <div className="account-menu">
             <button
@@ -143,7 +165,7 @@ export default function AppShell({ role, email, displayName, page, onNavigate, o
               onClick={() => setAccountOpen((open) => !open)}
             >
               <span className="avatar small">{initials}</span>
-              <span>{roleLabel}</span>
+              <span>{displayName || roleLabel}</span>
             </button>
             {accountOpen && (
               <div className="account-dropdown">
@@ -159,17 +181,18 @@ export default function AppShell({ role, email, displayName, page, onNavigate, o
         </header>
 
         <main className="workspace">
+          {demo && (
+            <p className="demo-banner">
+              <Sparkles size={16} aria-hidden="true" />
+              You are exploring a demo company with fictional people and pay. Anything you change is reset every
+              night.
+            </p>
+          )}
           <div className="page-heading">
             <div>
               <p className="eyebrow">{roleLabel}</p>
-              <h1>{isEmployeeHome ? greeting(displayName) : pageLabels[page]}</h1>
-              <p className="page-subtitle">
-                {isEmployeeHome
-                  ? 'Here is your latest payslip, explained in plain words.'
-                  : isEmployeePayView
-                    ? 'Understand your pay, one clear step at a time.'
-                    : 'Your payroll information, clear and easy to explore.'}
-              </p>
+              <h1>{title}</h1>
+              <p className="page-subtitle">{subtitle}</p>
             </div>
             <span className="session-label">
               <span /> Signed in

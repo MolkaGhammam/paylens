@@ -187,6 +187,11 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
         </div>
       </section>
 
+      {saved.demo && (
+        <p className="form-note demo-account-note">
+          This is a shared demo account, so its details are locked. Sign in with your own account to edit them.
+        </p>
+      )}
       <div role="status" className="success-message">
         {message && (
           <>
@@ -208,6 +213,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
           <p className="form-note">Your existing display name is preserved until you save your first and last name.</p>
         )}
         <form className="profile-form" onSubmit={savePersonal}>
+          <fieldset className="form-fieldset" disabled={saved.demo}>
           <div className="field-row">
             <div>
               <label htmlFor="first-name">First name</label>
@@ -269,6 +275,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
               {saving ? 'Saving…' : 'Save changes'}
             </button>
           </div>
+          </fieldset>
         </form>
       </section>
 
@@ -279,6 +286,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
           description="Changing your password signs out all active sessions."
         />
         <form className="profile-form" onSubmit={changePassword}>
+          <fieldset className="form-fieldset" disabled={saved.demo}>
           <div className="field-row">
             <div>
               <label htmlFor="current-password">Current password</label>
@@ -340,6 +348,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
               Update password
             </button>
           </div>
+          </fieldset>
         </form>
       </section>
 
@@ -350,6 +359,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
           description="Choose your preferred language for your account."
         />
         <form className="profile-form" onSubmit={saveLanguage}>
+          <fieldset className="form-fieldset" disabled={saved.demo}>
           <div className="field-row">
             <div>
               <label htmlFor="profile-language">Preferred language</label>
@@ -378,6 +388,7 @@ export default function ProfileView({ api, onUpdated, onPasswordChanged }: Props
               Save language
             </button>
           </div>
+          </fieldset>
         </form>
       </section>
     </div>

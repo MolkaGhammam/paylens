@@ -12,6 +12,7 @@ export type UserProfile = {
   preferredLanguage: 'en' | 'fr'
   email: string
   role: string
+  demo: boolean
 }
 export type ProfileChanges = Partial<Pick<UserProfile, 'firstName' | 'lastName' | 'phone' | 'preferredLanguage'>>
 
@@ -30,6 +31,7 @@ export type Payslip = {
   id: number
   employeeId: number
   payrollRunId: number
+  period: string
   grossSalary: string
   contribution: string
   tax: string
@@ -37,7 +39,24 @@ export type Payslip = {
   lines: PayslipLine[]
 }
 
-export type PayrollRun = { id: number; createdAt: string }
+export type PayrollRun = {
+  id: number
+  createdAt: string
+  period: string
+  payslipCount: number
+  totalGross: string
+  totalNet: string
+}
+export type PayslipPreview = { grossSalary: string; contribution: string; tax: string; netPay: string }
+
+export type AccountRow = { id: number; name: string | null; email: string; role: string; demo: boolean }
+export type AccountsPage = {
+  accounts: AccountRow[]
+  page: number
+  totalPages: number
+  totalAccounts: number
+  roleCounts: Record<string, number>
+}
 export type PayrollRunPage = {
   runs: PayrollRun[]
   page: number
@@ -63,7 +82,7 @@ const DEFAULT_ERRORS: Record<number, string> = {
   404: 'The requested item was not found',
 }
 
-const ID_FIELDS = ['id', 'employeeId', 'payrollRunId']
+const ID_FIELDS = ['id', 'employeeId', 'payrollRunId', 'payslipCount']
 
 // Money stays a decimal string so amounts are never rounded through a float.
 function parsePreservingDecimals<T>(text: string): T {
@@ -111,11 +130,24 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
     getMyPayslips: () => request<Payslip[]>('/payslips/me', {}, true),
     getPayslip: (id: number) => request<Payslip>(`/payslips/${id}`, {}, true),
 
-    getPayrollRuns: (page = 0) => request<PayrollRunPage>(`/payroll-runs?page=${page}`),
-    createPayrollRun: (employeeId: number, grossSalary: string) =>
-      request<PayrollRun>('/payroll-runs', {
-        method: 'POST',
-        body: stringify({ entries: [{ employeeId, grossSalary: new LosslessNumber(grossSalary) }] }),
-      }),
+    getPayrollRuns: (page = 0) => request<PayrollRunPage>(`/payroll-runs?page=${page}`, {}, true),
+    createPayrollRun: (period: string, employeeId: number, grossSalary: string) =>
+      request<PayrollRun>(
+        '/payroll-runs',
+        {
+          method: 'POST',
+          body: stringify({ period, entries: [{ employeeId, grossSalary: new LosslessNumber(grossSalary) }] }),
+        },
+        true,
+      ),
+    previewPayslip: (grossSalary: string) =>
+      request<PayslipPreview>(
+        '/payroll-runs/preview',
+        { method: 'POST', body: stringify({ grossSalary: new LosslessNumber(grossSalary) }) },
+        true,
+      ),
+
+    getAccounts: (search: string, page = 0) =>
+      request<AccountsPage>(`/admin/accounts?search=${encodeURIComponent(search)}&page=${page}`),
   }
 }

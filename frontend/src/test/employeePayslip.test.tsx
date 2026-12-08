@@ -11,6 +11,7 @@ const payslip: Payslip = {
   id: 1,
   employeeId: 7,
   payrollRunId: 3,
+  period: '2026-11',
   grossSalary: '3000.00',
   contribution: '300.00',
   tax: '250.00',
@@ -25,9 +26,11 @@ const payslip: Payslip = {
   ],
 }
 
-function renderPayslip(data: Payslip[] = [payslip]) {
+const october: Payslip = { ...payslip, id: 0, period: '2026-10', grossSalary: '2800.00', netPay: '2290.00' }
+
+function renderPayslip(data: Payslip[] = [payslip], mode: 'latest' | 'history' = 'latest') {
   const api = { getMyPayslips: vi.fn().mockResolvedValue(data) } as unknown as ReturnType<typeof createApiClient>
-  render(<PayslipView api={api} />)
+  render(<PayslipView api={api} mode={mode} />)
   return api
 }
 
@@ -105,4 +108,24 @@ it('makes no extra request to explain a payslip', async () => {
   const api = renderPayslip()
   await screen.findByText('Gross salary', { selector: '.line-label' })
   expect(Object.keys(api)).toEqual(['getMyPayslips'])
+})
+
+it('names the payslip after its month and compares it with the month before', async () => {
+  renderPayslip([payslip, october])
+  expect(await screen.findByRole('heading', { level: 2, name: 'November 2026' })).toBeTruthy()
+  expect(screen.getByText('160.00 TND more than in October 2026.')).toBeTruthy()
+})
+
+it('lets the employee switch between months in their history', async () => {
+  renderPayslip([payslip, october], 'history')
+  const user = userEvent.setup()
+  const months = await screen.findByRole('navigation', { name: 'Choose a month' })
+  expect(within(months).getAllByRole('button').map((button) => button.getAttribute('aria-pressed'))).toEqual([
+    'true',
+    'false',
+  ])
+
+  await user.click(within(months).getByRole('button', { name: /October 2026/ }))
+  expect(screen.getByRole('heading', { level: 2, name: 'October 2026' })).toBeTruthy()
+  expect(screen.queryByText(/than in/)).toBeNull()
 })

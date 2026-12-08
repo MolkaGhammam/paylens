@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
-import type { FormEvent, KeyboardEvent } from 'react'
+import { useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+import { CheckCircle2 } from 'lucide-react'
 import { ApiError, createApiClient } from '../api'
-import type { EmployeeOption, EmployeePage, PayrollRunPage } from '../api'
+import type { EmployeeOption, PayrollRunPage, PayslipPreview } from '../api'
+import { currentMonth, formatDay, formatMonth } from '../dates'
+import { formatMoney } from '../money'
+import EmployeePicker from './EmployeePicker'
 
 type Client = ReturnType<typeof createApiClient>
 
 const GROSS_SALARY_PATTERN = /^\d{1,17}(\.\d{1,2})?$/
+const PREVIEW_DELAY_MS = 300
 
 function errorMessage(error: unknown, creating = false) {
   if (error instanceof ApiError) {
-    if (error.status === 400) return error.message
+    if (error.status === 400 || error.status === 409) return error.message
     if (error.status === 403) return 'You do not have permission to manage payroll runs.'
     if (error.status === 404) {
       return creating
@@ -20,64 +25,230 @@ function errorMessage(error: unknown, creating = false) {
   return 'Could not complete the request. Please try again.'
 }
 
-type RunListProps = {
-  runs: PayrollRunPage | null
-  page: number
-  onPageChange: (page: number) => void
+function nameOf(employee: EmployeeOption) {
+  return employee.name || employee.email
 }
 
-function RunList({ runs, page, onPageChange }: RunListProps) {
+function PreviewPanel({ employee, preview }: { employee: EmployeeOption | null; preview: PayslipPreview }) {
+  return (
+    <div className="pay-preview-panel" aria-live="polite">
+      <p className="pay-preview-panel-title">
+        {employee ? `${nameOf(employee)} will receive` : 'This person will receive'}
+      </p>
+      <strong className="pay-preview-panel-net">{formatMoney(preview.netPay)}</strong>
+      <dl>
+        <div>
+          <dt>Gross salary</dt>
+          <dd>{formatMoney(preview.grossSalary)}</dd>
+        </div>
+        <div>
+          <dt>Contribution</dt>
+          <dd>− {formatMoney(preview.contribution)}</dd>
+        </div>
+        <div>
+          <dt>Income tax</dt>
+          <dd>− {formatMoney(preview.tax)}</dd>
+        </div>
+      </dl>
+    </div>
+  )
+}
+
+function PayForm({ api, onPaid }: { api: Client; onPaid: () => void }) {
+  const [period, setPeriod] = useState(currentMonth())
+  const [employee, setEmployee] = useState<EmployeeOption | null>(null)
+  const [search, setSearch] = useState('')
+  const [grossSalary, setGrossSalary] = useState('')
+  const [preview, setPreview] = useState<PayslipPreview | null>(null)
+  const [error, setError] = useState('')
+  const [done, setDone] = useState('')
+  const [saving, setSaving] = useState(false)
+  const salaryIsValid = GROSS_SALARY_PATTERN.test(grossSalary) && Number(grossSalary) > 0
+
+  useEffect(() => {
+    if (!salaryIsValid) return
+    let active = true
+    const timer = window.setTimeout(() => {
+      api
+        .previewPayslip(grossSalary)
+        .then((result) => {
+          if (active) setPreview(result)
+        })
+        .catch(() => {
+          if (active) setPreview(null)
+        })
+    }, PREVIEW_DELAY_MS)
+    return () => {
+      active = false
+      window.clearTimeout(timer)
+    }
+  }, [api, grossSalary, salaryIsValid])
+
+  function changeSearch(value: string) {
+    setEmployee(null)
+    setSearch(value)
+  }
+
+  function chooseEmployee(chosen: EmployeeOption) {
+    setEmployee(chosen)
+    setSearch(nameOf(chosen))
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setError('')
+    setDone('')
+    if (!period || !employee || !salaryIsValid) {
+      setError('Choose a month and an employee, then enter a gross salary above 0 with up to two decimal places.')
+      return
+    }
+    setSaving(true)
+    try {
+      await api.createPayrollRun(period, employee.id, grossSalary)
+      setDone(`${nameOf(employee)}'s payslip for ${formatMonth(period)} is ready. It is now visible in their account.`)
+      setEmployee(null)
+      setSearch('')
+      setGrossSalary('')
+      setPreview(null)
+      onPaid()
+    } catch (cause) {
+      setError(errorMessage(cause, true))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const buttonLabel = employee
+    ? `Create ${formatMonth(period)} payslip for ${nameOf(employee)}`
+    : 'Create payslip'
+
+  return (
+    <section className="hr-card" aria-labelledby="pay-heading">
+      <h2 id="pay-heading">Pay an employee</h2>
+      <p className="hr-card-intro">
+        PayLens calculates contributions and tax for you. Check the amount before you confirm.
+      </p>
+      <div className="pay-form-layout">
+        <form className="pay-form" onSubmit={submit}>
+          <div className="pay-form-step">
+            <span className="pay-form-number" aria-hidden="true">1</span>
+            <div>
+              <label htmlFor="pay-period">Which month are you paying?</label>
+              <input id="pay-period" type="month" value={period} onChange={(event) => setPeriod(event.target.value)} required />
+              <p className="form-note">Pick the month the salary is for. You can pay up to one month ahead.</p>
+            </div>
+          </div>
+          <div className="pay-form-step">
+            <span className="pay-form-number" aria-hidden="true">2</span>
+            <div>
+              <label htmlFor="employee-search">Who are you paying?</label>
+              <EmployeePicker
+                api={api}
+                search={search}
+                selected={employee}
+                onSearchChange={changeSearch}
+                onSelect={chooseEmployee}
+              />
+            </div>
+          </div>
+          <div className="pay-form-step">
+            <span className="pay-form-number" aria-hidden="true">3</span>
+            <div>
+              <label htmlFor="gross-salary">Gross salary for the month (TND)</label>
+              <input
+                id="gross-salary"
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                placeholder="e.g. 3000.00"
+                required
+                value={grossSalary}
+                onChange={(event) => setGrossSalary(event.target.value)}
+              />
+              <p className="form-note">The full salary before contributions and tax.</p>
+            </div>
+          </div>
+          <div className="error" role="alert">
+            {error}
+          </div>
+          {done && (
+            <p className="success-message" role="status">
+              <CheckCircle2 size={17} aria-hidden="true" /> {done}
+            </p>
+          )}
+          <button type="submit" className="primary-button" disabled={saving}>
+            {saving ? 'Creating payslip…' : buttonLabel}
+          </button>
+        </form>
+        {salaryIsValid && preview ? (
+          <PreviewPanel employee={employee} preview={preview} />
+        ) : (
+          <div className="pay-preview-panel is-empty">
+            <p>Enter a salary to see what the employee will receive.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+type HistoryProps = { runs: PayrollRunPage | null; page: number; onPageChange: (page: number) => void }
+
+function PayrollHistory({ runs, page, onPageChange }: HistoryProps) {
   return (
     <>
       {runs?.runs.length ? (
         <ul className="run-list">
           {runs.runs.map((run) => (
             <li key={run.id}>
-              <span>Run {run.id}</span>
-              <time dateTime={run.createdAt}>{run.createdAt}</time>
+              <div>
+                <strong>{formatMonth(run.period)}</strong>
+                <span>
+                  {run.payslipCount === 1 ? '1 person paid' : `${run.payslipCount} people paid`} · created{' '}
+                  {formatDay(run.createdAt)}
+                </span>
+              </div>
+              <div className="run-list-amount">
+                <strong>{formatMoney(run.totalNet)}</strong>
+                <span>paid out · ref. #{run.id}</span>
+              </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No payroll runs yet.</p>
+        <p>No payroll has been run yet.</p>
       )}
-      <div className="pagination">
-        <button type="button" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
-          Previous
-        </button>
-        <span>Page {page + 1}</span>
-        <button type="button" disabled={!runs || page + 1 >= runs.totalPages} onClick={() => onPageChange(page + 1)}>
-          Next
-        </button>
-      </div>
+      {runs && runs.totalPages > 1 && (
+        <div className="pagination">
+          <button type="button" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
+            Newer
+          </button>
+          <span>
+            Page {page + 1} of {runs.totalPages}
+          </span>
+          <button type="button" disabled={page + 1 >= runs.totalPages} onClick={() => onPageChange(page + 1)}>
+            Older
+          </button>
+        </div>
+      )}
     </>
   )
 }
 
-type EmployeePickerProps = {
-  api: Client
-  search: string
-  selected: EmployeeOption | null
-  onSearchChange: (search: string) => void
-  onSelect: (employee: EmployeeOption) => void
-}
-
-function EmployeePicker({ api, search, selected, onSearchChange, onSelect }: EmployeePickerProps) {
-  const [open, setOpen] = useState(false)
+export default function HrPayrollRuns({ api }: { api: Client }) {
   const [page, setPage] = useState(0)
-  const [results, setResults] = useState<EmployeePage | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [runs, setRuns] = useState<PayrollRunPage | null>(null)
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
-    if (!open) return
     let active = true
     api
-      .searchEmployees(search, page)
+      .getPayrollRuns(page)
       .then((result) => {
-        if (!active) return
-        setResults(result)
-        setError('')
+        if (active) setRuns(result)
       })
       .catch((cause: unknown) => {
         if (active) setError(errorMessage(cause))
@@ -88,207 +259,32 @@ function EmployeePicker({ api, search, selected, onSearchChange, onSelect }: Emp
     return () => {
       active = false
     }
-  }, [api, search, page, open])
-
-  function openResults() {
-    setOpen(true)
-    setLoading(true)
-  }
-
-  function changeSearch(value: string) {
-    onSearchChange(value)
-    setPage(0)
-    openResults()
-  }
+  }, [api, page, reload])
 
   function changePage(next: number) {
     setLoading(true)
+    setError('')
     setPage(next)
   }
 
-  function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === 'Escape') setOpen(false)
-    if (event.key === 'ArrowDown' && open) {
-      event.preventDefault()
-      document.getElementById('employee-option-0')?.focus()
-    }
-  }
-
-  function choose(employee: EmployeeOption) {
-    onSelect(employee)
-    setOpen(false)
-  }
-
-  const showResults = !loading && !error
-  const employees = results?.employees ?? []
-
-  return (
-    <div className="employee-picker">
-      <input
-        id="employee-search"
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls="employee-options"
-        autoComplete="off"
-        placeholder="Search by name or email"
-        value={search}
-        onFocus={openResults}
-        onChange={(event) => changeSearch(event.target.value)}
-        onKeyDown={handleKeyDown}
-      />
-      {open && (
-        <div className="employee-results">
-          {loading && <p role="status">Searching employees...</p>}
-          {error && <p role="alert">{error}</p>}
-          {showResults && !employees.length && <p>No employees found. Try another name or email.</p>}
-
-          <div id="employee-options" className="employee-options" role="listbox" aria-label="Matching employees">
-            {showResults &&
-              employees.map((employee, index) => (
-                <button
-                  type="button"
-                  id={`employee-option-${index}`}
-                  role="option"
-                  aria-selected={selected?.id === employee.id}
-                  key={employee.id}
-                  onClick={() => choose(employee)}
-                >
-                  <strong>{employee.name || 'Name not provided'}</strong>
-                  <span>{employee.email}</span>
-                </button>
-              ))}
-          </div>
-
-          {!loading && results && results.totalPages > 1 && (
-            <div className="employee-pages">
-              <button type="button" disabled={page === 0} onClick={() => changePage(page - 1)}>
-                Previous results
-              </button>
-              <span>Page {page + 1}</span>
-              <button type="button" disabled={page + 1 >= results.totalPages} onClick={() => changePage(page + 1)}>
-                More results
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-    </div>
-  )
-}
-
-export default function HrPayrollRuns({ api }: { api: Client }) {
-  const [page, setPage] = useState(0)
-  const [runs, setRuns] = useState<PayrollRunPage | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [listError, setListError] = useState('')
-  const [reload, setReload] = useState(0)
-
-  const [selectedEmployee, setSelectedEmployee] = useState<EmployeeOption | null>(null)
-  const [employeeSearch, setEmployeeSearch] = useState('')
-  const [grossSalary, setGrossSalary] = useState('')
-  const [formError, setFormError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  const load = useCallback((pageNumber: number) => api.getPayrollRuns(pageNumber), [api])
-
-  useEffect(() => {
-    let active = true
-    load(page)
-      .then((result) => {
-        if (active) setRuns(result)
-      })
-      .catch((cause: unknown) => {
-        if (active) setListError(errorMessage(cause))
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [load, page, reload])
-
-  function changePage(next: number) {
-    setLoading(true)
-    setListError('')
-    setPage(next)
-  }
-
-  function changeEmployeeSearch(search: string) {
-    setSelectedEmployee(null)
-    setEmployeeSearch(search)
-  }
-
-  function selectEmployee(employee: EmployeeOption) {
-    setSelectedEmployee(employee)
-    setEmployeeSearch(employee.name || employee.email)
-  }
-
-  async function createRun(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setFormError('')
-    if (!selectedEmployee || !GROSS_SALARY_PATTERN.test(grossSalary)) {
-      setFormError('Select an employee and enter a gross salary with up to two decimal places.')
-      return
-    }
-    setSaving(true)
-    try {
-      await api.createPayrollRun(selectedEmployee.id, grossSalary)
-      setSelectedEmployee(null)
-      setEmployeeSearch('')
-      setGrossSalary('')
-      changePage(0)
-      setReload((value) => value + 1)
-    } catch (cause) {
-      setFormError(errorMessage(cause, true))
-    } finally {
-      setSaving(false)
-    }
+  function refresh() {
+    changePage(0)
+    setReload((value) => value + 1)
   }
 
   return (
-    <section className="hr-section">
-      <h2>Payroll runs</h2>
-      {loading ? (
-        <p>Loading payroll runs…</p>
-      ) : listError ? (
-        <p role="alert">{listError}</p>
-      ) : (
-        <RunList runs={runs} page={page} onPageChange={changePage} />
-      )}
-
-      <h3>Create payroll run</h3>
-      <form onSubmit={createRun}>
-        <label htmlFor="employee-search">Employee</label>
-        <EmployeePicker
-          api={api}
-          search={employeeSearch}
-          selected={selectedEmployee}
-          onSearchChange={changeEmployeeSearch}
-          onSelect={selectEmployee}
-        />
-        {selectedEmployee && (
-          <p className="form-note">Selected: {selectedEmployee.name || selectedEmployee.email}</p>
+    <div className="hr-overview">
+      <PayForm api={api} onPaid={refresh} />
+      <section className="hr-card" aria-labelledby="history-heading">
+        <h2 id="history-heading">Payroll history</h2>
+        {loading ? (
+          <p>Loading payroll history…</p>
+        ) : error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          <PayrollHistory runs={runs} page={page} onPageChange={changePage} />
         )}
-
-        <label htmlFor="gross-salary">Gross salary</label>
-        <input
-          id="gross-salary"
-          type="number"
-          min="0"
-          step="0.01"
-          required
-          value={grossSalary}
-          onChange={(event) => setGrossSalary(event.target.value)}
-        />
-        <div className="error" role="alert">
-          {formError}
-        </div>
-        <button type="submit" disabled={saving}>
-          {saving ? 'Creating…' : 'Create payroll run'}
-        </button>
-      </form>
-    </section>
+      </section>
+    </div>
   )
 }

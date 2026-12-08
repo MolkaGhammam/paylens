@@ -5,6 +5,8 @@ import { useSession } from './auth/useSession'
 import AppShell from './components/AppShell'
 import type { WorkspacePage } from './components/AppShell'
 import Landing from './landing/Landing'
+import AdminAccounts from './workspace/AdminAccounts'
+import HrOverview from './workspace/HrOverview'
 import HrPayrollRuns from './workspace/HrPayrollRuns'
 import PayslipView from './workspace/PayslipView'
 import ProfileView from './workspace/ProfileView'
@@ -38,12 +40,17 @@ function PayLensRoutes() {
   const { session, api, message, signIn, signOut, endSession } = useSession()
   const [loginOpen, setLoginOpen] = useState(false)
   const [displayName, setDisplayName] = useState('')
+  const [demo, setDemo] = useState(false)
 
   useEffect(() => {
     if (!session) return
     let active = true
     api.getProfile()
-      .then((profile) => { if (active) setDisplayName(profile.name ?? '') })
+      .then((profile) => {
+        if (!active) return
+        setDisplayName(profile.name ?? '')
+        setDemo(profile.demo)
+      })
       .catch(() => {})
     return () => { active = false }
   }, [api, session])
@@ -63,6 +70,7 @@ function PayLensRoutes() {
     if (signedIn) {
       setLoginOpen(false)
       setDisplayName('')
+      setDemo(false)
     }
     return signedIn
   }
@@ -78,19 +86,23 @@ function PayLensRoutes() {
   if (session && page) {
     // The UI hides HR pages from other roles; the server enforces the same rule.
     if (page === 'payroll' && session.role !== 'HR') return <Navigate to="/app" replace />
-    const showsPayslips = page === 'overview' || page === 'payslips'
-    const showsPayroll = session.role === 'HR' && (page === 'overview' || page === 'payroll')
     return (
       <AppShell
         role={session.role}
         email={session.email}
         displayName={displayName}
+        demo={demo}
         page={page}
         onNavigate={(next) => navigate(pagePaths[next])}
         onSignOut={() => void signOut()}
       >
-        {showsPayslips && <PayslipView api={api} />}
-        {showsPayroll && <HrPayrollRuns api={api} />}
+        {page === 'overview' && session.role === 'EMPLOYEE' && <PayslipView api={api} mode="latest" />}
+        {page === 'overview' && session.role === 'HR' && (
+          <HrOverview api={api} onRunPayroll={() => navigate(pagePaths.payroll)} />
+        )}
+        {page === 'overview' && session.role === 'ADMIN' && <AdminAccounts api={api} />}
+        {page === 'payslips' && <PayslipView api={api} mode="history" />}
+        {page === 'payroll' && <HrPayrollRuns api={api} />}
         {page === 'profile' && (
           <ProfileView
             api={api}
