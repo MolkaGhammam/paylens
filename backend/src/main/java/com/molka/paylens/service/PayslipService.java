@@ -22,7 +22,7 @@ public class PayslipService {
     @Transactional(readOnly = true)
     public List<PayslipDto> getForEmployee(String employeeIdFromToken) {
         Long employeeId = Long.valueOf(employeeIdFromToken);
-        return payslipRepository.findByEmployeeId(employeeId)
+        return payslipRepository.findByEmployee_IdOrderByPeriodDesc(employeeId)
                 .stream()
                 .map(this::toDto)
                 .toList();
@@ -58,6 +58,7 @@ public class PayslipService {
                 payslip.getId(),
                 payslip.getEmployee().getId(),
                 payslip.getPayrollRun().getId(),
+                payslip.getPeriod(),
                 payslip.getGrossSalary(),
                 payslip.getContribution(),
                 payslip.getTax(),

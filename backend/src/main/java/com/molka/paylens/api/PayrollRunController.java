@@ -2,6 +2,8 @@ package com.molka.paylens.api;
 
 import com.molka.paylens.api.dto.CreatePayrollRunRequest;
 import com.molka.paylens.api.dto.PayrollRunPageDto;
+import com.molka.paylens.api.dto.PayslipPreviewDto;
+import com.molka.paylens.api.dto.PayslipPreviewRequest;
 import com.molka.paylens.persistence.dto.PayrollRunDto;
 import com.molka.paylens.service.PayrollRunService;
 import jakarta.validation.Valid;
@@ -34,6 +36,11 @@ public class PayrollRunController {
             @Valid @RequestBody CreatePayrollRunRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(payrollRunService.createPayrollRun(request));
+    }
+
+    @PostMapping("/preview")
+    public PayslipPreviewDto preview(@Valid @RequestBody PayslipPreviewRequest request) {
+        return payrollRunService.preview(request.grossSalary());
     }
 
     @GetMapping

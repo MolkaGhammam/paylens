@@ -29,6 +29,7 @@ public class AccountService {
     @Transactional
     public ProfileResponse updateProfile(long id, UpdateProfileRequest request) {
         Employee employee = locked(id);
+        rejectDemoChanges(employee);
         String firstName = request.getFirstName() == null ? employee.getFirstName() : request.getFirstName().trim();
         String lastName = request.getLastName() == null ? employee.getLastName() : request.getLastName().trim();
         String phone = request.isPhoneProvided() ? request.getPhone() : employee.getPhone();
@@ -39,7 +40,13 @@ public class AccountService {
     }
 
     @Transactional
-    public void logout(long id) { locked(id).revokeSessions(); }
+    public void logout(long id) {
+        Employee employee = locked(id);
+        // Everyone shares the demo accounts, so one visitor signing out must not sign out the others.
+        if (!employee.isDemoAccount()) {
+            employee.revokeSessions();
+        }
+    }
 
     @Transactional
     public void changePassword(long id, String current, String replacement, String confirmation) {
@@ -47,6 +54,7 @@ public class AccountService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password confirmation does not match");
         }
         Employee employee = locked(id);
+        rejectDemoChanges(employee);
         if (!passwords.matches(current, employee.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unable to change password");
         }
@@ -56,11 +64,18 @@ public class AccountService {
         employee.changePassword(passwords.encode(replacement));
     }
 
+    private static void rejectDemoChanges(Employee employee) {
+        if (employee.isDemoAccount()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "This is a shared demo account, so its details can't be changed.");
+        }
+    }
+
     private Employee locked(long id) {
         return employees.findByIdForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }
 
     private ProfileResponse toProfile(Employee employee) {
-        return new ProfileResponse(employee.getId(), employee.getDisplayName(), employee.getFirstName(), employee.getLastName(), employee.getPhone(), employee.getPreferredLanguage(), employee.getEmail(), employee.getRole().name());
+        return new ProfileResponse(employee.getId(), employee.getDisplayName(), employee.getFirstName(), employee.getLastName(), employee.getPhone(), employee.getPreferredLanguage(), employee.getEmail(), employee.getRole().name(), employee.isDemoAccount());
     }
 }

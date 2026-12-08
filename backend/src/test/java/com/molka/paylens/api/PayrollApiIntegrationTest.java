@@ -20,6 +20,7 @@ import com.molka.paylens.persistence.repository.PayslipRepository;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.time.Instant;
+import java.time.YearMonth;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
@@ -269,7 +270,8 @@ class PayrollApiIntegrationTest {
 
         Set<String> fields = new java.util.HashSet<>();
         runs.get(0).fieldNames().forEachRemaining(fields::add);
-        assertThat(fields).containsExactlyInAnyOrder("id", "createdAt");
+        assertThat(fields).containsExactlyInAnyOrder(
+                "id", "createdAt", "period", "payslipCount", "totalGross", "totalNet");
         assertThat(responseBody)
                 .doesNotContain("passwordHash")
                 .doesNotContain(employeePasswordHash)
@@ -342,9 +344,116 @@ class PayrollApiIntegrationTest {
     }
 
     @Test
+    void payslipsCarryTheirPayPeriodNewestFirst() throws Exception {
+        PayrollRun april = payrollRunRepository.saveAndFlush(
+                new PayrollRun(Instant.parse("2026-05-02T09:00:00Z"), YearMonth.of(2026, 4)));
+        savePayslip(employee, april);
+        String token = loginAndReadToken("alice@example.test", EMPLOYEE_PASSWORD);
+
+        mockMvc.perform(get("/payslips/me").header("Authorization", bearerToken(token)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].period").value("2026-04"))
+                .andExpect(jsonPath("$[1].period").value("2026-03"));
+    }
+
+    @Test
+    void payrollRunsReportTheirPeriodAndHowManyPeopleWerePaid() throws Exception {
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+
+        mockMvc.perform(get("/payroll-runs").header("Authorization", bearerToken(hrToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.runs[0].period").value("2026-03"))
+                .andExpect(jsonPath("$.runs[0].payslipCount").value(2))
+                .andExpect(jsonPath("$.runs[0].totalGross").value(2000.00))
+                .andExpect(jsonPath("$.runs[0].totalNet").value(1700.00));
+    }
+
+    @Test
+    void hrCanPreviewAPayslipWithoutSavingAnything() throws Exception {
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+        long payslipsBefore = payslipRepository.count();
+
+        mockMvc.perform(post("/payroll-runs/preview")
+                        .header("Authorization", bearerToken(hrToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"grossSalary\": 3000.00}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.contribution").value(300.00))
+                .andExpect(jsonPath("$.tax").value(250.00))
+                .andExpect(jsonPath("$.netPay").value(2450.00));
+        assertThat(payslipRepository.count()).isEqualTo(payslipsBefore);
+
+        String employeeToken = loginAndReadToken("alice@example.test", EMPLOYEE_PASSWORD);
+        mockMvc.perform(post("/payroll-runs/preview")
+                        .header("Authorization", bearerToken(employeeToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"grossSalary\": 3000.00}"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void onlyAdministratorsListAccountsAndTheySeeNoSalaries() throws Exception {
+        String adminToken = loginAndReadToken("admin-api@example.test", ADMIN_PASSWORD);
+        String body = mockMvc.perform(get("/admin/accounts").header("Authorization", bearerToken(adminToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalAccounts").value(4))
+                .andExpect(jsonPath("$.roleCounts.EMPLOYEE").value(2))
+                .andExpect(jsonPath("$.roleCounts.HR").value(1))
+                .andExpect(jsonPath("$.roleCounts.ADMIN").value(1))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(body).doesNotContain("gross", "netPay", "passwordHash");
+
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+        mockMvc.perform(get("/admin/accounts").header("Authorization", bearerToken(hrToken)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void anEmployeeCannotBePaidTwiceForTheSameMonth() throws Exception {
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+        employee.updatePersonalDetails("Alice", "Martin", null, "en");
+        employeeRepository.saveAndFlush(employee);
+        String request = objectMapper.writeValueAsString(Map.of(
+                "period", "2026-03",
+                "entries", List.of(Map.of("employeeId", employee.getId(), "grossSalary", "1500.00"))));
+        long runsBefore = payrollRunRepository.count();
+
+        mockMvc.perform(post("/payroll-runs")
+                        .header("Authorization", bearerToken(hrToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(request))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("conflict"))
+                .andExpect(jsonPath("$.message").value("Alice Martin already has a payslip for March 2026."));
+        assertThat(payrollRunRepository.count()).isEqualTo(runsBefore);
+    }
+
+    @Test
+    void payrollRunRejectsRepeatedEmployeesZeroSalaryAndFarFutureMonths() throws Exception {
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+        Map<String, Object> entry = Map.of("employeeId", employee.getId(), "grossSalary", "1500.00");
+        String repeated = objectMapper.writeValueAsString(Map.of("period", "2026-04", "entries", List.of(entry, entry)));
+        String zero = objectMapper.writeValueAsString(Map.of("period", "2026-04",
+                "entries", List.of(Map.of("employeeId", employee.getId(), "grossSalary", "0.00"))));
+        String farAhead = objectMapper.writeValueAsString(Map.of("period", YearMonth.now().plusMonths(3).toString(),
+                "entries", List.of(entry)));
+        String noPeriod = objectMapper.writeValueAsString(Map.of("entries", List.of(entry)));
+
+        for (String request : List.of(repeated, zero, farAhead, noPeriod)) {
+            mockMvc.perform(post("/payroll-runs")
+                            .header("Authorization", bearerToken(hrToken))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(request))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("invalid_request"));
+        }
+    }
+
+    @Test
     void payrollRunRejectsInvalidInput() throws Exception {
         String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
         String request = objectMapper.writeValueAsString(Map.of(
+                "period", "2026-04",
                 "entries",
                 List.of(Map.of(
                         "employeeId", employee.getId(),
@@ -443,6 +552,7 @@ class PayrollApiIntegrationTest {
                 "SELECT COUNT(*) FROM payslip_lines",
                 Long.class);
         String request = objectMapper.writeValueAsString(Map.of(
+                "period", "2026-04",
                 "entries",
                 List.of(
                         Map.of(
@@ -592,6 +702,7 @@ class PayrollApiIntegrationTest {
 
     private String validPayrollRunRequest(Long employeeId) throws Exception {
         return objectMapper.writeValueAsString(Map.of(
+                "period", "2026-04",
                 "entries",
                 List.of(Map.of(
                         "employeeId", employeeId,

@@ -50,6 +50,9 @@ public class Employee {
     @Column(nullable = false, length = 16)
     private EmployeeRole role;
 
+    @Column(name = "demo_account", nullable = false)
+    private boolean demoAccount;
+
     protected Employee() {
     }
 
@@ -97,6 +100,14 @@ public class Employee {
 
     public String getPasswordHash() {
         return passwordHash;
+    }
+
+    public boolean isDemoAccount() {
+        return demoAccount;
+    }
+
+    public void markAsDemoAccount() {
+        this.demoAccount = true;
     }
 
     public EmployeeRole getRole() {

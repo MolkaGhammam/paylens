@@ -58,9 +58,12 @@ public class AuthService {
             throw new InvalidCredentialsException();
         }
 
+        return issueToken(employee.orElseThrow());
+    }
+
+    private LoginResponse issueToken(Employee authenticatedEmployee) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(tokenLifetime);
-        Employee authenticatedEmployee = employee.orElseThrow();
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(issuer)
                 .subject(authenticatedEmployee.getId().toString())

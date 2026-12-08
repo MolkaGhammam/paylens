@@ -8,6 +8,6 @@ import java.math.BigDecimal;
 
 public record PayrollEntryRequest(
         @NotNull @Positive Long employeeId,
-        @NotNull @DecimalMin("0.00") @Digits(integer = 17, fraction = 2)
+        @NotNull @DecimalMin(value = "0.00", inclusive = false) @Digits(integer = 17, fraction = 2)
         BigDecimal grossSalary) {
 }

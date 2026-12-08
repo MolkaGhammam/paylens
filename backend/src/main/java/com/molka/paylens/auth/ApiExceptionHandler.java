@@ -46,6 +46,7 @@ public class ApiExceptionHandler {
             case UNAUTHORIZED -> "unauthorized";
             case FORBIDDEN -> "forbidden";
             case NOT_FOUND -> "not_found";
+            case CONFLICT -> "conflict";
             default -> "error";
         };
         String message = exception.getReason() != null

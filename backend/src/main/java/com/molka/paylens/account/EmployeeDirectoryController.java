@@ -14,6 +14,13 @@ public class EmployeeDirectoryController {
     private final EmployeeDirectoryService directory;
     public EmployeeDirectoryController(EmployeeDirectoryService directory) { this.directory = directory; }
 
+    @GetMapping("/admin/accounts")
+    public EmployeeDirectoryService.AccountsPage accounts(@RequestParam(defaultValue = "") String search,
+            @PageableDefault(size = 20) Pageable pageable) {
+        if (search.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search is too long");
+        return directory.accounts(search.trim(), PageRequest.of(pageable.getPageNumber(), Math.min(pageable.getPageSize(), 50)));
+    }
+
     @GetMapping("/employees")
     public EmployeeDirectoryService.DirectoryPage search(@RequestParam(defaultValue = "") String search,
             @PageableDefault(size = 20) Pageable pageable) {

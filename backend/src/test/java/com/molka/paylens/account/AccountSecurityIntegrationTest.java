@@ -207,7 +207,7 @@ class AccountSecurityIntegrationTest {
         long beforePayslips = payslips.count();
         mvc.perform(post("/payroll-runs").header("Authorization", "Bearer " + loginAs("fictional.hr@example.com", hrPassword))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(json.writeValueAsString(Map.of("entries", java.util.List.of(Map.of("employeeId", 421243, "grossSalary", 2500))))))
+                .content(json.writeValueAsString(Map.of("period", "2026-04", "entries", java.util.List.of(Map.of("employeeId", 421243, "grossSalary", 2500))))))
                 .andExpect(status().isNotFound());
         assertThat(runs.count()).isEqualTo(beforeRuns);
         assertThat(payslips.count()).isEqualTo(beforePayslips);
