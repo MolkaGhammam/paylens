@@ -34,7 +34,7 @@ PayLens is evolving around a navy and royal-blue visual identity, with a respons
 
 ## Product showcase
 
-The application has a login screen, an employee payslip view with per-line **Why?** panels, and an HR payroll-run view. The screenshots below show the preserved v1 baseline; Phase 1 visuals have changed and need fresh review screenshots.
+The application has a login screen, an employee payslip view that walks from gross salary to take-home pay with a plain-language explanation for each step, and an HR payroll-run view. The screenshots below show the preserved v1 baseline; Phase 1 visuals have changed and need fresh review screenshots.
 
 <details>
 <summary>View the preserved v1 screenshots (fictional data)</summary>
@@ -93,12 +93,12 @@ With the checked-in fictional configuration and a gross salary of **3,000.00**:
 
 | Calculation | Result |
 | --- | ---: |
-| Contribution: 3,000.00 ? 10% | 300.00 |
-| Bracket 1: 1,000.00 ? 5% | 50.00 |
-| Bracket 2: 2,000.00 ? 10% | 200.00 |
-| Bracket 3: 0.00 ? 15% | 0.00 |
+| Contribution: 3,000.00 × 10% | 300.00 |
+| Bracket 1: 1,000.00 × 5% | 50.00 |
+| Bracket 2: 2,000.00 × 10% | 200.00 |
+| Bracket 3: 0.00 × 15% | 0.00 |
 | Total tax | 250.00 |
-| Net: 3,000.00 ? 300.00 ? 250.00 | **2,450.00** |
+| Net: 3,000.00 − 300.00 − 250.00 | **2,450.00** |
 
 ```mermaid
 sequenceDiagram
@@ -247,12 +247,18 @@ With Gitleaks on your PATH, run `git config core.hooksPath scripts/hooks` from t
 ```text
 backend/
   src/main/java/com/molka/paylens/
-    api/ auth/ payroll/ persistence/ service/ seed/
-  src/main/resources/db/migration/
+    account/ api/ auth/ payroll/ persistence/ service/ seed/
+  src/main/resources/db/migration/   # Flyway V1-V3
   src/test/
   mvnw  mvnw.cmd  .mvn/wrapper/
 frontend/
-  src/                    # React views, API client and tests
+  src/
+    App.tsx               # Routes only
+    auth/                 # Session hook, token parsing, login dialog
+    landing/              # Public landing page sections
+    workspace/            # Payslips, HR payroll runs, account
+    components/           # App shell and logo
+    test/
   .env.example
 scripts/hooks/             # Optional local Gitleaks hooks
 docs/
@@ -260,7 +266,7 @@ docs/
 README.md  LICENSE
 ```
 
-The calculation logic lives in `backend/src/main/java/com/molka/paylens/payroll/`; services connect it to persistence and API operations.
+The calculation logic lives in `backend/src/main/java/com/molka/paylens/payroll/`; services connect it to persistence and API operations. `PayrollRule` is the single place that defines each rule's ID, label, kind and plain-language explanation.
 
 ## Roadmap
 

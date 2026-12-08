@@ -6,6 +6,8 @@ PayLens is a single Spring Boot application with a separate React frontend. The 
 
 `PayrollRulesEngine` accepts a gross salary and an immutable rule configuration. It applies a contribution and progressive tax brackets, rounding monetary amounts to two decimal places with `HALF_UP`. The engine returns totals and ordered rule lines containing identifiers, amounts and inputs. `PayrollRunService` persists the run, payslip and lines in a transaction. `PayslipExplanationService` formats the persisted lines; it does not call an AI model or recalculate them.
 
+`PayrollRule` is the single source for rule IDs, the labels stored with new lines, each line's kind and its plain-language explanation. Explanations are written at read time from the inputs stored with each line, so they describe the calculation that was persisted; clients group lines by kind and need no knowledge of rule IDs.
+
 ## Boundaries and trade-offs
 
 - Role authorization for payroll creation and listing is enforced in the service; payslip reads check the current user's identity and role.

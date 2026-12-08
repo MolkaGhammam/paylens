@@ -16,6 +16,8 @@ All endpoints except `POST /auth/login` require `Authorization: Bearer <JWT>`. A
 | POST | `/payroll-runs` | HR only; accepts an `entries` array of objects with `employeeId` and `grossSalary`, and returns the created run. Creation is transactional. |
 | GET | `/payroll-runs` | HR only; accepts `page` and `size`, defaults to 20 items, caps size at 100, and orders by `createdAt` descending then ID descending. |
 
+Each payslip line contains `ruleId`, `label`, `amount`, `inputs`, `kind` (`GROSS`, `CONTRIBUTION`, `TAX`, `NET` or `OTHER`) and `explanation`, a plain-language sentence the server writes from the stored inputs (`null` for a rule PayLens no longer recognises). The employee view renders these directly and does not call the explanation endpoint.
+
 The list response contains `runs`, `page`, `pageSize`, `totalRuns` and `totalPages`. The frontend creation form sends one employee entry, although the backend accepts multiple entries.
 
 ```http
