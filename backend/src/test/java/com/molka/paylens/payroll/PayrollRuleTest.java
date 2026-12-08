@@ -69,6 +69,14 @@ class PayrollRuleTest {
     }
 
     @Test
+    void showsTaxedAmountsWithCentsEvenWhenBandLimitsHaveNone() {
+        assertThat(PayrollRule.explain("TAX_BRACKET_1", Map.of(
+                "lowerBound", BigDecimal.ZERO, "upperBound", new BigDecimal("1000"),
+                "taxableAmount", new BigDecimal("1000"), "rate", new BigDecimal("0.05"))))
+                .isEqualTo("The part of your salary between 0 and 1,000 (1,000.00) is taxed at 5%.");
+    }
+
+    @Test
     void explainsNetPayFromItsComponents() {
         assertThat(PayrollRule.explain("NET_PAY_TOTAL", Map.of(
                 "grossSalary", GROSS, "contribution", new BigDecimal("300.00"),

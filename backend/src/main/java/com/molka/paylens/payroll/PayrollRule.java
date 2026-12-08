@@ -72,7 +72,7 @@ public enum PayrollRule {
                 String reach = upper == null ? band : "from " + money(lower) + " to " + money(upper);
                 return "Your salary does not reach this band (" + reach + "), so no tax is due here.";
             }
-            return "The part of your salary " + band + " (" + money(taxable)
+            return "The part of your salary " + band + " (" + money(atLeastCents(taxable))
                     + ") is taxed at " + percent(rate) + ".";
         }
     },
@@ -150,6 +150,11 @@ public enum PayrollRule {
         format.setMinimumFractionDigits(scale);
         format.setMaximumFractionDigits(scale);
         return format.format(amount);
+    }
+
+    // The taxed amount takes its scale from the configured band limits, which may have no decimals.
+    private static BigDecimal atLeastCents(BigDecimal amount) {
+        return amount.scale() < 2 ? amount.setScale(2) : amount;
     }
 
     private static String percent(BigDecimal rate) {
