@@ -263,6 +263,7 @@ describe('payslip and explanations', () => {
     expect(gross.querySelector('.line-amount')!.textContent).toBe('3,000 TND')
     expect(within(gross).getByText(/before anything is taken out/)).toBeTruthy()
     expect(screen.getByText('Take-home pay', { selector: '.line-label' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Hello, Fictional' })).toBeTruthy()
   })
 
   it('preserves money values from the server without rounding or losing decimal places', async () => {
@@ -273,7 +274,7 @@ describe('payslip and explanations', () => {
     const amounts = Array.from(document.querySelectorAll('.line-amount, .take-home strong')).map((node) => node.textContent)
     expect(amounts).toContain('9,007,199,254,740,993.10 TND')
     expect(amounts).toContain('9,007,199,254,740,992.90 TND')
-    expect(screen.getAllByText('0.20 TND').length).toBeGreaterThan(0)
+    expect(amounts).toContain('minus 0.20 TND')
   })
 
   it.each([403, 404])('shows a clear error when payslips return %s', async (status) => {

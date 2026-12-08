@@ -36,12 +36,18 @@ function initialsOf(displayName: string, email: string) {
   return source.toUpperCase() || 'P'
 }
 
+function greeting(displayName: string) {
+  const firstName = displayName.trim().split(/\s+/)[0]
+  return firstName ? `Hello, ${firstName}` : 'Hello'
+}
+
 export default function AppShell({ role, email, displayName, page, onNavigate, onSignOut, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
   const initials = initialsOf(displayName, email)
   const roleLabel = roleLabels[role]
   const isEmployeePayView = role === 'EMPLOYEE' && (page === 'overview' || page === 'payslips')
+  const isEmployeeHome = role === 'EMPLOYEE' && page === 'overview'
 
   function navigate(next: WorkspacePage) {
     setMenuOpen(false)
@@ -120,6 +126,9 @@ export default function AppShell({ role, email, displayName, page, onNavigate, o
           >
             <Menu size={21} />
           </button>
+          <span className="topbar-brand">
+            <Logo />
+          </span>
           <div className="breadcrumb">
             <span>Workspace</span>
             <span aria-hidden="true">/</span>
@@ -153,11 +162,13 @@ export default function AppShell({ role, email, displayName, page, onNavigate, o
           <div className="page-heading">
             <div>
               <p className="eyebrow">{roleLabel}</p>
-              <h1>{pageLabels[page]}</h1>
+              <h1>{isEmployeeHome ? greeting(displayName) : pageLabels[page]}</h1>
               <p className="page-subtitle">
-                {isEmployeePayView
-                  ? 'Understand your pay, one clear step at a time.'
-                  : 'Your payroll information, clear and easy to explore.'}
+                {isEmployeeHome
+                  ? 'Here is your latest payslip, explained in plain words.'
+                  : isEmployeePayView
+                    ? 'Understand your pay, one clear step at a time.'
+                    : 'Your payroll information, clear and easy to explore.'}
               </p>
             </div>
             <span className="session-label">
