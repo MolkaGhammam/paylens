@@ -18,6 +18,8 @@ All endpoints except `POST /auth/login` require `Authorization: Bearer <JWT>`. A
 | POST | `/payroll-runs/preview` | HR only; accepts `grossSalary` and returns the calculated contribution, tax and net pay without saving anything. |
 | GET | `/payroll-runs` | HR only; accepts `page` and `size`, defaults to 20 items, caps size at 100, and orders by `createdAt` descending then ID descending. |
 
+Payslip line labels and explanations follow the `Accept-Language` header (`en`, `fr` or `ar`; anything else falls back to English, never to the server's own locale). The interface always sends the reader's current language. `preferredLanguage` in `/auth/me` accepts `en`, `fr` and `ar`.
+
 Each payslip line contains `ruleId`, `label`, `amount`, `inputs`, `kind` (`GROSS`, `CONTRIBUTION`, `TAX`, `NET` or `OTHER`) and `explanation`, a plain-language sentence the server writes from the stored inputs (`null` for a rule PayLens no longer recognises). The employee view renders these directly and does not call the explanation endpoint.
 
 The list response contains `runs`, `page`, `pageSize`, `totalRuns` and `totalPages`. Each run has `id`, `createdAt`, `period`, `payslipCount`, `totalGross` and `totalNet`. Payslips include their `period`. The frontend creation form sends one employee entry, although the backend accepts multiple entries.

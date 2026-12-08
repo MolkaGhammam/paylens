@@ -277,6 +277,7 @@ This is the second version of PayLens, and it is still being improved. Version 2
 - **Payslips explained step by step.** Gross salary, each deduction with what it is and how it was calculated, and take-home pay, written for people reading their first payslips.
 - **Pay months.** Every payslip belongs to a month, employees can browse their history, and an employee cannot be paid twice for the same month.
 - **Guided payroll for HR.** Choose a month, an employee and a salary, and see what the person will receive before confirming.
+- **English, French and Arabic.** The whole interface, including the payslip explanations written by the server, switches language; Arabic is laid out right to left, amounts keep Western digits, and the French payroll term is shown next to English and Arabic terms.
 - **A fictional demo company.** Nine people paid over six months, calculated by the engine and rebuilt every night.
 
 Next: paying the whole team for a month in one step, a draft and review stage before payslips are published, verified and versioned payroll rules, and better testing and deployment tooling. Later ideas include simulation, PDF export and localization.
