@@ -1,0 +1,452 @@
+{
+  "language": {
+    "label": "Language"
+  },
+  "money": {
+    "currency": "TND"
+  },
+  "session": {
+    "ended": "Your session has ended. Please sign in again.",
+    "invalid": "Your session is invalid or expired. Please sign in again.",
+    "failed": "Unable to sign in. Please check your details and try again.",
+    "signedOutLocally": "Signed out on this device. The server could not confirm session invalidation.",
+    "passwordChanged": "Password changed. Please sign in again."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page is not available.",
+    "back": "Return to PayLens"
+  },
+  "landing": {
+    "skip": "Skip to content",
+    "about": "About PayLens",
+    "nav": {
+      "label": "Landing page",
+      "howItWorks": "How it works",
+      "forYou": "For you",
+      "about": "About"
+    },
+    "login": "Log in",
+    "kicker": "A CLEARER VIEW OF YOUR PAY",
+    "headlineFirst": "Your pay,",
+    "headlineSecond": "made clear.",
+    "intro": "Every payslip tells a story. Get a clearer picture of the numbers behind yours.",
+    "exploreExample": "Explore an example",
+    "footer": {
+      "brand": "PAYLENS · BEYOND THE NUMBERS",
+      "note": "Portfolio project. All data is fictional. Not payroll or legal advice."
+    },
+    "hero": {
+      "label": "Fictional payroll example",
+      "eyebrow": "YOUR PAY AT A GLANCE",
+      "title": "Monthly payslip",
+      "takeHome": "Take-home pay",
+      "afterDeductions": "After deductions",
+      "distribution": "Pay distribution",
+      "deductions": "Deductions",
+      "beforeDeductions": "Before deductions",
+      "fictional": "Fictional demo data",
+      "tooltipNet": "Take-home pay: {amount}",
+      "tooltipDeductions": "Deductions: {amount}"
+    },
+    "walkthrough": {
+      "eyebrow": "A LITTLE CLARITY GOES A LONG WAY",
+      "title": "See your pay come together.",
+      "intro": "Curious about the numbers? Tap through this example to see what each part means.",
+      "rulesNote": "Illustrative rules, not Tunisian tax law.",
+      "stepsLabel": "Explore the payslip example",
+      "steps": {
+        "gross": {
+          "title": "Gross salary",
+          "subtitle": "Your starting point",
+          "description": "This is the amount earned before anything is taken out."
+        },
+        "deductions": {
+          "title": "Deductions",
+          "subtitle": "What is taken out",
+          "description": "Contributions and tax are taken from your gross salary. In this example, they add up to {amount}."
+        },
+        "net": {
+          "title": "Take-home pay",
+          "subtitle": "What you take home",
+          "description": "After deductions, this is the amount left from your salary."
+        }
+      },
+      "exampleTop": "EXAMPLE PAYSLIP",
+      "fictionalTop": "FICTIONAL DATA",
+      "contribution": "Contribution",
+      "tax": "Tax",
+      "totalDeductions": "Total deductions",
+      "whyTax": "Why this tax?",
+      "brackets": "Tax brackets",
+      "bracketsIntro": "Each rate applies only to the part of your salary in that range.",
+      "above": "Above {amount}",
+      "range": "{from} to {to}",
+      "notReached": "Your income did not reach this bracket",
+      "inBracket": "{amount} of income in this bracket",
+      "mathLabel": "Gross salary {gross} minus deductions {deductions} equals take-home pay {net}",
+      "math": {
+        "gross": "Gross salary",
+        "deductions": "Deductions",
+        "net": "Take-home"
+      },
+      "caption": "Amounts shown in TND · A fictional example",
+      "footer": "Every number has a story. Now you can see it.",
+      "exploreNext": "Explore next",
+      "exploreAgain": "Explore again"
+    },
+    "audience": {
+      "eyebrow": "A CLEARER WAY TO WORK",
+      "title": "A better view for everyone.",
+      "intro": "Explore how PayLens brings clarity to employees and payroll teams.",
+      "tabs": "Explore PayLens",
+      "fictional": "Fictional demo data",
+      "employee": {
+        "tab": "For employees",
+        "heading": "Your pay, without the guesswork.",
+        "body": "See your take-home pay, explore deductions, and find your payslips in one clear view.",
+        "pill": "EMPLOYEE"
+      },
+      "hr": {
+        "tab": "For HR",
+        "heading": "Payroll, all in one place.",
+        "body": "Find an employee and review a payroll preview alongside recent runs.",
+        "pill": "HR WORKSPACE"
+      },
+      "mock": {
+        "yourPay": "YOUR PAY",
+        "payOverview": "Pay overview",
+        "takeHome": "Take-home pay",
+        "afterDeductions": "After deductions",
+        "beforeDeductions": "Before deductions",
+        "barLabel": "Take-home pay and deductions",
+        "deductions": "Deductions",
+        "recentPayslips": "Recent payslips",
+        "example": "Example",
+        "payroll": "PAYROLL",
+        "payrollOverview": "Payroll overview",
+        "employeeSearch": "Employee search",
+        "demoEmployee": "Demo employee",
+        "illustrative": "Illustrative preview",
+        "payrollPreview": "Payroll preview",
+        "grossSalary": "Gross salary",
+        "recentRuns": "Recent runs",
+        "preview": "Preview",
+        "month": "Month {number}",
+        "run": "Run {number}"
+      }
+    },
+    "trust": {
+      "eyebrow": "BUILT WITH CARE",
+      "title": "How PayLens is built",
+      "intro": "A clear look at the safeguards and practices in this project.",
+      "tokens": {
+        "title": "Signed sign-in tokens",
+        "description": "Sign-in tokens are signed and checked using a fixed algorithm."
+      },
+      "passwords": {
+        "title": "Passwords are stored as hashes",
+        "description": "Passwords are hashed using BCrypt before they are stored."
+      },
+      "roles": {
+        "title": "Access follows your role",
+        "description": "Employees can view their own payslips; payroll management is restricted to HR."
+      },
+      "migrations": {
+        "title": "Versioned database migrations",
+        "description": "Database changes are tracked as versioned migrations."
+      },
+      "tests": {
+        "title": "Automated tests",
+        "description": "Automated tests are included in the project."
+      },
+      "secrets": {
+        "title": "Secret-scanning hooks",
+        "description": "Secret-scanning hooks are included in the repository."
+      }
+    }
+  },
+  "login": {
+    "close": "Close login",
+    "eyebrow": "YOUR PAYROLL WORKSPACE",
+    "title": "Welcome back.",
+    "description": "Sign in to see the full picture of your pay.",
+    "email": "Email address",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "pending": "Signing in...",
+    "protected": "Your information stays protected."
+  },
+  "shell": {
+    "roles": {
+      "EMPLOYEE": "Employee workspace",
+      "HR": "HR workspace",
+      "ADMIN": "Administrator workspace"
+    },
+    "nav": {
+      "myPay": "My pay",
+      "myPayslips": "My payslips",
+      "payrollOverview": "Payroll overview",
+      "runPayroll": "Run payroll",
+      "peopleAccess": "People & access"
+    },
+    "subtitles": {
+      "EMPLOYEE": "Here is your latest payslip, explained in plain words.",
+      "HR": "Here is where payroll stands, and what to do next.",
+      "ADMIN": "See who can use PayLens and what each role is allowed to see."
+    },
+    "pages": {
+      "payslips": {
+        "title": "My payslips",
+        "subtitle": "Every payslip you have received, month by month."
+      },
+      "payroll": {
+        "title": "Run payroll",
+        "subtitle": "Pay an employee for a month, and look back at past payroll."
+      },
+      "profile": {
+        "title": "My account",
+        "subtitle": "Your personal details, password and language."
+      }
+    },
+    "hello": "Hello, {name}",
+    "helloAnonymous": "Hello",
+    "tagline": "PAYROLL, EXPLAINED",
+    "workspace": "WORKSPACE",
+    "mainNavigation": "Main navigation",
+    "workspaceNavigation": "Workspace",
+    "openNavigation": "Open navigation",
+    "closeNavigation": "Close navigation",
+    "accountMenu": "Account menu",
+    "myAccount": "My account",
+    "signOut": "Sign out",
+    "signedIn": "Signed in",
+    "demoBanner": "You are exploring a demo company with fictional people and pay. Anything you change is reset every night."
+  },
+  "payslip": {
+    "errors": {
+      "forbidden": "You do not have permission to view this payslip.",
+      "notFound": "Payslip not found.",
+      "generic": "Could not load payslip information. Please try again."
+    },
+    "loading": "Loading your payslips...",
+    "emptyTitle": "No payslips yet",
+    "emptyBody": "Your payslips will appear here when they are available.",
+    "overline": "YOUR PAYSLIP",
+    "reference": "Reference #{id}",
+    "takeHome": "Your take-home pay",
+    "takeHomeNote": "This is the amount paid into your bank account.",
+    "same": "The same as in {month}.",
+    "more": "{amount} more than in {month}.",
+    "less": "{amount} less than in {month}.",
+    "split": {
+      "title": "Out of every 100 {currency} you earn",
+      "keep": "you keep",
+      "contribution": "go to contributions",
+      "tax": "go to income tax"
+    },
+    "calculation": "How your pay is calculated",
+    "calculationTitle": "How we get to {amount}",
+    "onPayslip": "On your payslip:",
+    "minus": "minus",
+    "earn": {
+      "title": "You earn",
+      "term": "Gross salary",
+      "meaning": "Your full salary, before anything is taken out."
+    },
+    "takenOut": {
+      "title": "Some is taken out",
+      "term": "Deductions",
+      "meaning": "These are paid for you before your salary reaches you. You do not need to pay them yourself."
+    },
+    "receive": {
+      "title": "You receive",
+      "term": "Take-home pay",
+      "meaning": "What is left after deductions."
+    },
+    "whatIsIt": "What is it?",
+    "howCalculated": "How is it calculated?",
+    "meaning": {
+      "contribution": "Money set aside for social protection, such as health care and retirement.",
+      "tax": "Money paid to the state to fund public services."
+    },
+    "incomeTax": "Income tax",
+    "taxHow": "Your salary is split into bands. Each band has its own rate, and only the part of your salary inside a band is taxed at that rate.",
+    "showBands": "Show tax bands",
+    "hideBands": "Hide tax bands",
+    "bands": "Tax bands",
+    "tipLabel": "Good to know:",
+    "tip": "a raise never lowers your take-home pay. Only the part of your salary above a band limit is taxed at the higher rate.",
+    "rulesNote": "Calculated with PayLens demo rules. Illustrative rules, not Tunisian tax law.",
+    "chooseMonth": "Choose a month"
+  },
+  "hr": {
+    "overview": {
+      "loadError": "Payroll information could not be loaded. Please try again.",
+      "loading": "Loading payroll…",
+      "latest": "LATEST PAYROLL",
+      "peoplePaidLabel": "People paid",
+      "totalGross": "Total salaries (gross)",
+      "takenOut": "Taken out for contributions and tax",
+      "paidNet": "Paid into bank accounts (net)",
+      "due": "{month} has not been paid yet",
+      "upToDate": "Payroll is up to date",
+      "dueBody": "Pay your team for this month. You will see what each person receives before you confirm.",
+      "upToDateBody": "Everyone has been paid up to {month}.",
+      "runPayroll": "Run payroll",
+      "emptyTitle": "No payroll yet",
+      "emptyBody": "Once you pay someone, a summary of the month appears here.",
+      "earlier": "Earlier months",
+      "paidOut": "{amount} paid out"
+    },
+    "peoplePaid": {
+      "one": "{count} person paid",
+      "other": "{count} people paid"
+    },
+    "errors": {
+      "forbidden": "You do not have permission to manage payroll runs.",
+      "employeeGone": "The selected employee no longer exists. Refresh the page and select another employee.",
+      "notFound": "Payroll information not found.",
+      "invalid": "This payroll entry is not valid. Check the month, the employee and the salary.",
+      "alreadyPaid": "{name} already has a payslip for {month}.",
+      "generic": "Could not complete the request. Please try again."
+    },
+    "pay": {
+      "title": "Pay an employee",
+      "intro": "PayLens calculates contributions and tax for you. Check the amount before you confirm.",
+      "monthLabel": "Which month are you paying?",
+      "monthHint": "Pick the month the salary is for. You can pay up to one month ahead.",
+      "whoLabel": "Who are you paying?",
+      "salaryLabel": "Gross salary for the month ({currency})",
+      "salaryPlaceholder": "e.g. 3000.00",
+      "salaryHint": "The full salary before contributions and tax.",
+      "validation": "Choose a month and an employee, then enter a gross salary above 0 with up to two decimal places.",
+      "done": "{name}'s payslip for {month} is ready. It is now visible in their account.",
+      "creating": "Creating payslip…",
+      "create": "Create payslip",
+      "createFor": "Create {month} payslip for {name}",
+      "willReceive": "{name} will receive",
+      "someoneWillReceive": "This person will receive",
+      "previewEmpty": "Enter a salary to see what the employee will receive.",
+      "previewGross": "Gross salary",
+      "previewContribution": "Contribution",
+      "previewTax": "Income tax"
+    },
+    "history": {
+      "title": "Payroll history",
+      "loading": "Loading payroll history…",
+      "empty": "No payroll has been run yet.",
+      "created": "created {date}",
+      "paidOut": "paid out · ref. #{id}",
+      "newer": "Newer",
+      "older": "Older",
+      "pageOf": "Page {page} of {total}"
+    },
+    "picker": {
+      "placeholder": "Search by name or email",
+      "searching": "Searching employees...",
+      "error": "Employees could not be loaded. Please try again.",
+      "none": "No employees found. Try another name or email.",
+      "label": "Matching employees",
+      "noName": "Name not provided",
+      "previous": "Previous results",
+      "more": "More results",
+      "page": "Page {page}"
+    }
+  },
+  "admin": {
+    "rolesTitle": "Who can see what",
+    "roles": {
+      "EMPLOYEE": {
+        "one": "{count} Employee",
+        "other": "{count} Employees"
+      },
+      "HR": {
+        "one": "{count} HR manager",
+        "other": "{count} HR managers"
+      },
+      "ADMIN": {
+        "one": "{count} Administrator",
+        "other": "{count} Administrators"
+      }
+    },
+    "access": {
+      "EMPLOYEE": "See only their own payslips.",
+      "HR": "Run payroll and read any payslip.",
+      "ADMIN": "Manage accounts. They cannot see anyone else’s pay."
+    },
+    "roleNames": {
+      "EMPLOYEE": "Employee",
+      "HR": "HR",
+      "ADMIN": "Administrator"
+    },
+    "accounts": "Accounts",
+    "search": "Search accounts",
+    "searchPlaceholder": "Search by name or email",
+    "loadError": "Accounts could not be loaded. Please try again.",
+    "loading": "Loading accounts…",
+    "noMatch": "No account matches “{search}”.",
+    "noName": "Name not provided",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {total}"
+  },
+  "profile": {
+    "loading": "Loading your account…",
+    "loadError": "Unable to load your account. Please try again.",
+    "loadErrorShort": "Unable to load your account.",
+    "summary": "Account summary",
+    "roleBadge": {
+      "EMPLOYEE": "EMPLOYEE",
+      "HR": "HR",
+      "ADMIN": "ADMINISTRATOR"
+    },
+    "demoNote": "This is a shared demo account, so its details are locked. Sign in with your own account to edit them.",
+    "personal": {
+      "title": "Personal information",
+      "description": "Your name and contact details.",
+      "legacyNote": "Your existing display name is preserved until you save your first and last name.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email address",
+      "emailReadOnly": "Email is read-only.",
+      "phone": "Phone number",
+      "optional": "(optional)",
+      "cancelLabel": "Cancel personal changes",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "save": "Save changes",
+      "namesRequired": "Enter your first and last name.",
+      "phoneInvalid": "Enter a valid phone number using digits and +, spaces or hyphens.",
+      "saveFailed": "Unable to save your information. Please check the fields and try again.",
+      "saved": "Personal information saved."
+    },
+    "security": {
+      "title": "Security",
+      "description": "Changing your password signs out all active sessions.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Confirm new password",
+      "rule": "Use at least 12 characters and at most 72 UTF-8 bytes.",
+      "mismatch": "New passwords do not match.",
+      "failed": "Unable to change your password. Check your current password and try again.",
+      "clear": "Clear",
+      "update": "Update password"
+    },
+    "language": {
+      "title": "Language preferences",
+      "description": "Choose your preferred language for your account.",
+      "label": "Preferred language",
+      "note": "The interface switches to this language as soon as you save it.",
+      "demoNote": "On this shared demo account, your language is kept in this browser only.",
+      "cancelLabel": "Cancel language changes",
+      "cancel": "Cancel",
+      "save": "Save language",
+      "saved": "Language preference saved.",
+      "savedLocally": "Language changed for this browser.",
+      "failed": "Unable to save your language preference. Please try again."
+    }
+  }
+}

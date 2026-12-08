@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import { Banknote, FileText, LayoutDashboard, LogOut, Menu, Sparkles, UsersRound, X } from 'lucide-react'
+import { useI18n } from '../i18n'
 import Logo from './Logo'
 
 export type WorkspacePage = 'overview' | 'payslips' | 'payroll' | 'profile'
@@ -20,38 +21,20 @@ type Props = {
 
 type NavItem = { page: WorkspacePage; label: string; icon: LucideIcon }
 
-const roleLabels: Record<Role, string> = {
-  EMPLOYEE: 'Employee workspace',
-  HR: 'HR workspace',
-  ADMIN: 'Administrator workspace',
-}
-
 const navigation: Record<Role, NavItem[]> = {
   EMPLOYEE: [
-    { page: 'overview', label: 'My pay', icon: LayoutDashboard },
-    { page: 'payslips', label: 'My payslips', icon: FileText },
+    { page: 'overview', label: 'shell.nav.myPay', icon: LayoutDashboard },
+    { page: 'payslips', label: 'shell.nav.myPayslips', icon: FileText },
   ],
   HR: [
-    { page: 'overview', label: 'Payroll overview', icon: LayoutDashboard },
-    { page: 'payroll', label: 'Run payroll', icon: Banknote },
-    { page: 'payslips', label: 'My payslips', icon: FileText },
+    { page: 'overview', label: 'shell.nav.payrollOverview', icon: LayoutDashboard },
+    { page: 'payroll', label: 'shell.nav.runPayroll', icon: Banknote },
+    { page: 'payslips', label: 'shell.nav.myPayslips', icon: FileText },
   ],
   ADMIN: [
-    { page: 'overview', label: 'People & access', icon: UsersRound },
-    { page: 'payslips', label: 'My payslips', icon: FileText },
+    { page: 'overview', label: 'shell.nav.peopleAccess', icon: UsersRound },
+    { page: 'payslips', label: 'shell.nav.myPayslips', icon: FileText },
   ],
-}
-
-const subtitles: Record<Role, string> = {
-  EMPLOYEE: 'Here is your latest payslip, explained in plain words.',
-  HR: 'Here is where payroll stands, and what to do next.',
-  ADMIN: 'See who can use PayLens and what each role is allowed to see.',
-}
-
-const pageCopy: Record<Exclude<WorkspacePage, 'overview'>, { title: string; subtitle: string }> = {
-  payslips: { title: 'My payslips', subtitle: 'Every payslip you have received, month by month.' },
-  payroll: { title: 'Run payroll', subtitle: 'Pay an employee for a month, and look back at past payroll.' },
-  profile: { title: 'My account', subtitle: 'Your personal details, password and language.' },
 }
 
 function initialsOf(displayName: string, email: string) {
@@ -61,20 +44,18 @@ function initialsOf(displayName: string, email: string) {
   return source.toUpperCase() || 'P'
 }
 
-function greeting(displayName: string) {
-  const firstName = displayName.trim().split(/\s+/)[0]
-  return firstName ? `Hello, ${firstName}` : 'Hello'
-}
-
 export default function AppShell({ role, email, displayName, demo, page, onNavigate, onSignOut, children }: Props) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
+  const { t } = useI18n()
   const initials = initialsOf(displayName, email)
-  const roleLabel = roleLabels[role]
+  const roleLabel = t(`shell.roles.${role}`)
   const items = navigation[role]
-  const pageLabel = items.find((item) => item.page === page)?.label ?? 'My account'
-  const title = page === 'overview' ? greeting(displayName) : pageCopy[page].title
-  const subtitle = page === 'overview' ? subtitles[role] : pageCopy[page].subtitle
+  const pageLabel = t(items.find((item) => item.page === page)?.label ?? 'shell.myAccount')
+  const firstName = displayName.trim().split(/\s+/)[0]
+  const greeting = firstName ? t('shell.hello', { name: firstName }) : t('shell.helloAnonymous')
+  const title = page === 'overview' ? greeting : t(`shell.pages.${page}.title`)
+  const subtitle = page === 'overview' ? t(`shell.subtitles.${role}`) : t(`shell.pages.${page}.subtitle`)
 
   function navigate(next: WorkspacePage) {
     setMenuOpen(false)
@@ -85,20 +66,20 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
   return (
     <div className={`app-shell ${role === 'EMPLOYEE' ? 'employee-shell' : ''}`}>
       {menuOpen && (
-        <button className="mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />
+        <button className="mobile-backdrop" aria-label={t('shell.closeNavigation')} onClick={() => setMenuOpen(false)} />
       )}
 
-      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label="Main navigation">
+      <aside className={`sidebar ${menuOpen ? 'sidebar-open' : ''}`} aria-label={t('shell.mainNavigation')}>
         <div className="sidebar-brand">
           <Logo markOnly />
           <span>
             Pay<span className="brand-accent">Lens</span>
-            <small>PAYROLL, EXPLAINED</small>
+            <small>{t('shell.tagline')}</small>
           </span>
           <button
             className="mobile-close icon-button"
             type="button"
-            aria-label="Close navigation"
+            aria-label={t('shell.closeNavigation')}
             onClick={() => setMenuOpen(false)}
           >
             <X size={20} />
@@ -106,10 +87,10 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
         </div>
 
         <div className="workspace-label">
-          WORKSPACE <span>{roleLabel}</span>
+          {t('shell.workspace')} <span>{roleLabel}</span>
         </div>
 
-        <nav className="side-nav" aria-label="Workspace">
+        <nav className="side-nav" aria-label={t('shell.workspaceNavigation')}>
           {items.map(({ page: target, label, icon: Icon }) => (
             <button
               key={target}
@@ -118,7 +99,7 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
               onClick={() => navigate(target)}
             >
               <Icon size={19} />
-              {label}
+              {t(label)}
             </button>
           ))}
         </nav>
@@ -132,7 +113,7 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
             </span>
           </div>
           <button className="signout" type="button" onClick={onSignOut}>
-            <LogOut size={18} /> Sign out
+            <LogOut size={18} /> {t('shell.signOut')}
           </button>
         </div>
       </aside>
@@ -142,7 +123,7 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
           <button
             className="mobile-menu icon-button"
             type="button"
-            aria-label="Open navigation"
+            aria-label={t('shell.openNavigation')}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(true)}
           >
@@ -160,7 +141,7 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
             <button
               type="button"
               className="topbar-user"
-              aria-label="Account menu"
+              aria-label={t('shell.accountMenu')}
               aria-expanded={accountOpen}
               onClick={() => setAccountOpen((open) => !open)}
             >
@@ -170,10 +151,10 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
             {accountOpen && (
               <div className="account-dropdown">
                 <button type="button" onClick={() => navigate('profile')}>
-                  My account
+                  {t('shell.myAccount')}
                 </button>
                 <button type="button" onClick={onSignOut}>
-                  Sign out
+                  {t('shell.signOut')}
                 </button>
               </div>
             )}
@@ -184,8 +165,7 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
           {demo && (
             <p className="demo-banner">
               <Sparkles size={16} aria-hidden="true" />
-              You are exploring a demo company with fictional people and pay. Anything you change is reset every
-              night.
+              {t('shell.demoBanner')}
             </p>
           )}
           <div className="page-heading">
@@ -195,7 +175,7 @@ export default function AppShell({ role, email, displayName, demo, page, onNavig
               <p className="page-subtitle">{subtitle}</p>
             </div>
             <span className="session-label">
-              <span /> Signed in
+              <span /> {t('shell.signedIn')}
             </span>
           </div>
           {children}

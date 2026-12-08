@@ -3,6 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event'
 import App from '../App'
 import { currentMonth } from '../dates'
+import { setLanguage } from '../i18n'
 import { openLogin } from './openLogin'
 
 type Role = 'EMPLOYEE' | 'HR' | 'ADMIN'
@@ -27,11 +28,11 @@ function json(data: unknown, status = 200) {
   })
 }
 
-type Options = { role?: Role;createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; legacyProfile?: boolean; token?: string; demoProfile?: boolean; existingRun?: boolean }
+type Options = { role?: Role;createStatus?: number; loginStatus?: number; payslipStatus?: number; payslipRaw?: string; directoryEmpty?: boolean; legacyProfile?: boolean; token?: string; demoProfile?: boolean; existingRun?: boolean; preferredLanguage?: 'en' | 'fr' | 'ar' }
 function mockApi(options: Options = {}) {
   let created = false
   const run = (id: number, period: string) => ({ id, createdAt: '2026-12-03T12:00:00Z', period, payslipCount: 9, totalGross: 31000, totalNet: 25780.5 })
-  let profile = { demo: options.demoProfile ?? false, id: 7, name: 'Fictional User', firstName: options.legacyProfile ? null : 'Fictional', lastName: options.legacyProfile ? null : 'User', phone: null as string | null, preferredLanguage: 'en', email: 'fictional@example.com', role: options.role ?? 'EMPLOYEE' }
+  let profile = { demo: options.demoProfile ?? false, id: 7, name: 'Fictional User', firstName: options.legacyProfile ? null : 'Fictional', lastName: options.legacyProfile ? null : 'User', phone: null as string | null, preferredLanguage: options.preferredLanguage ?? 'en', email: 'fictional@example.com', role: options.role ?? 'EMPLOYEE' }
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input)
     const method = init?.method ?? 'GET'
@@ -79,7 +80,7 @@ async function signIn() {
 }
 
 beforeEach(() => mockApi())
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); setLanguage('en'); localStorage.clear() })
 
 describe('login', () => {
   it('submits the login form and shows the signed-in state', async () => {
@@ -187,7 +188,8 @@ describe('login', () => {
     await user.type(first, 'Amina')
     await user.selectOptions(screen.getByLabelText(/preferred language/i), 'fr')
     await user.click(screen.getByRole('button', { name: /save language/i }))
-    expect(await screen.findByText(/language preference saved/i)).toBeTruthy()
+    expect(await screen.findByText('Langue enregistrée.')).toBeTruthy()
+    expect(document.documentElement.lang).toBe('fr')
     expect(first.value).toBe('Amina')
   })
 
@@ -374,7 +376,7 @@ describe('HR payroll creation', () => {
     const user = await signIn()
     await fillPayForm(user)
     await user.click(screen.getByRole('button', { name: /create .* payslip for/i }))
-    expect(await screen.findByText(/invalid payroll entry/i)).toBeTruthy()
+    expect(await screen.findByText(/payroll entry is not valid/i)).toBeTruthy()
   })
 })
 
@@ -400,8 +402,61 @@ describe('shared demo accounts', () => {
     expect(await screen.findByText(/exploring a demo company/i)).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /account menu/i }))
     await user.click(screen.getByRole('button', { name: 'My account' }))
-    expect(await screen.findByText(/shared demo account/i)).toBeTruthy()
+    expect(await screen.findByText(/its details are locked/i)).toBeTruthy()
     expect(screen.getByLabelText('First name').matches(':disabled')).toBe(true)
     expect(screen.getByLabelText('Current password').matches(':disabled')).toBe(true)
+  })
+})
+
+describe('languages', () => {
+  it('switches the landing page to Arabic, right to left, and remembers the choice', async () => {
+    render(<App />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'العربية' }))
+
+    expect(screen.getByRole('heading', { level: 1, name: /راتبك/ })).toBeTruthy()
+    expect(document.documentElement.dir).toBe('rtl')
+    expect(document.documentElement.lang).toBe('ar')
+    expect(screen.getByRole('button', { name: 'العربية' }).getAttribute('aria-pressed')).toBe('true')
+    expect(localStorage.getItem('paylens.language')).toBe('ar')
+
+    await user.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByRole('heading', { level: 1, name: /your pay,\s*made clear/i })).toBeTruthy()
+    expect(document.documentElement.dir).toBe('ltr')
+  })
+
+  it('asks the server for text in the chosen language, then in the profile language', async () => {
+    const fetchMock = mockApi({ preferredLanguage: 'ar' })
+    render(<App />)
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Français' }))
+    await user.click(screen.getByRole('button', { name: /^se connecter/i }))
+    await user.type(screen.getByLabelText(/adresse e-mail/i), 'fictional@example.com')
+    await user.type(screen.getByLabelText(/mot de passe/i, { selector: 'input' }), crypto.randomUUID())
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: /^se connecter$/i }))
+
+    const language = (path: string) =>
+      fetchMock.mock.calls
+        .filter(([url]) => String(url).includes(path))
+        .map(([, init]) => new Headers(init?.headers).get('Accept-Language'))
+    expect(language('/auth/login')).toEqual(['fr'])
+    await waitFor(() => expect(language('/payslips/me').at(-1)).toBe('ar'))
+    expect(document.documentElement.dir).toBe('rtl')
+  })
+
+  it('applies the language saved in the profile after sign-in', async () => {
+    mockApi({ preferredLanguage: 'fr' })
+    render(<App />)
+    await signIn()
+    expect(await screen.findByRole('button', { name: 'Mon salaire' })).toBeTruthy()
+    expect(document.documentElement.lang).toBe('fr')
+  })
+
+  it('keeps the visitor’s own language on a shared demo account', async () => {
+    mockApi({ demoProfile: true, preferredLanguage: 'fr' })
+    render(<App />)
+    await signIn()
+    expect(await screen.findByText(/exploring a demo company/i)).toBeTruthy()
+    expect(document.documentElement.lang).toBe('en')
   })
 })

@@ -3,8 +3,8 @@ import type { FormEvent } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { ApiError, createApiClient } from '../api'
 import type { EmployeeOption, PayrollRunPage, PayslipPreview } from '../api'
-import { currentMonth, formatDay, formatMonth } from '../dates'
-import { formatMoney } from '../money'
+import { currentMonth } from '../dates'
+import { useI18n } from '../i18n'
 import EmployeePicker from './EmployeePicker'
 
 type Client = ReturnType<typeof createApiClient>
@@ -12,17 +12,14 @@ type Client = ReturnType<typeof createApiClient>
 const GROSS_SALARY_PATTERN = /^\d{1,17}(\.\d{1,2})?$/
 const PREVIEW_DELAY_MS = 300
 
-function errorMessage(error: unknown, creating = false) {
+function errorKey(error: unknown, creating = false) {
   if (error instanceof ApiError) {
-    if (error.status === 400 || error.status === 409) return error.message
-    if (error.status === 403) return 'You do not have permission to manage payroll runs.'
-    if (error.status === 404) {
-      return creating
-        ? 'The selected employee no longer exists. Refresh the page and select another employee.'
-        : 'Payroll information not found.'
-    }
+    if (error.status === 400) return 'hr.errors.invalid'
+    if (error.status === 409) return 'hr.errors.alreadyPaid'
+    if (error.status === 403) return 'hr.errors.forbidden'
+    if (error.status === 404) return creating ? 'hr.errors.employeeGone' : 'hr.errors.notFound'
   }
-  return 'Could not complete the request. Please try again.'
+  return 'hr.errors.generic'
 }
 
 function nameOf(employee: EmployeeOption) {
@@ -30,24 +27,25 @@ function nameOf(employee: EmployeeOption) {
 }
 
 function PreviewPanel({ employee, preview }: { employee: EmployeeOption | null; preview: PayslipPreview }) {
+  const { t, money } = useI18n()
   return (
     <div className="pay-preview-panel" aria-live="polite">
       <p className="pay-preview-panel-title">
-        {employee ? `${nameOf(employee)} will receive` : 'This person will receive'}
+        {employee ? t('hr.pay.willReceive', { name: nameOf(employee) }) : t('hr.pay.someoneWillReceive')}
       </p>
-      <strong className="pay-preview-panel-net">{formatMoney(preview.netPay)}</strong>
+      <strong className="pay-preview-panel-net">{money(preview.netPay)}</strong>
       <dl>
         <div>
-          <dt>Gross salary</dt>
-          <dd>{formatMoney(preview.grossSalary)}</dd>
+          <dt>{t('hr.pay.previewGross')}</dt>
+          <dd>{money(preview.grossSalary)}</dd>
         </div>
         <div>
-          <dt>Contribution</dt>
-          <dd>− {formatMoney(preview.contribution)}</dd>
+          <dt>{t('hr.pay.previewContribution')}</dt>
+          <dd>− {money(preview.contribution)}</dd>
         </div>
         <div>
-          <dt>Income tax</dt>
-          <dd>− {formatMoney(preview.tax)}</dd>
+          <dt>{t('hr.pay.previewTax')}</dt>
+          <dd>− {money(preview.tax)}</dd>
         </div>
       </dl>
     </div>
@@ -55,6 +53,7 @@ function PreviewPanel({ employee, preview }: { employee: EmployeeOption | null; 
 }
 
 function PayForm({ api, onPaid }: { api: Client; onPaid: () => void }) {
+  const { t, month } = useI18n()
   const [period, setPeriod] = useState(currentMonth())
   const [employee, setEmployee] = useState<EmployeeOption | null>(null)
   const [search, setSearch] = useState('')
@@ -99,49 +98,47 @@ function PayForm({ api, onPaid }: { api: Client; onPaid: () => void }) {
     setError('')
     setDone('')
     if (!period || !employee || !salaryIsValid) {
-      setError('Choose a month and an employee, then enter a gross salary above 0 with up to two decimal places.')
+      setError(t('hr.pay.validation'))
       return
     }
     setSaving(true)
     try {
       await api.createPayrollRun(period, employee.id, grossSalary)
-      setDone(`${nameOf(employee)}'s payslip for ${formatMonth(period)} is ready. It is now visible in their account.`)
+      setDone(t('hr.pay.done', { name: nameOf(employee), month: month(period) }))
       setEmployee(null)
       setSearch('')
       setGrossSalary('')
       setPreview(null)
       onPaid()
     } catch (cause) {
-      setError(errorMessage(cause, true))
+      setError(t(errorKey(cause, true), { name: nameOf(employee), month: month(period) }))
     } finally {
       setSaving(false)
     }
   }
 
   const buttonLabel = employee
-    ? `Create ${formatMonth(period)} payslip for ${nameOf(employee)}`
-    : 'Create payslip'
+    ? t('hr.pay.createFor', { month: month(period), name: nameOf(employee) })
+    : t('hr.pay.create')
 
   return (
     <section className="hr-card" aria-labelledby="pay-heading">
-      <h2 id="pay-heading">Pay an employee</h2>
-      <p className="hr-card-intro">
-        PayLens calculates contributions and tax for you. Check the amount before you confirm.
-      </p>
+      <h2 id="pay-heading">{t('hr.pay.title')}</h2>
+      <p className="hr-card-intro">{t('hr.pay.intro')}</p>
       <div className="pay-form-layout">
         <form className="pay-form" onSubmit={submit}>
           <div className="pay-form-step">
             <span className="pay-form-number" aria-hidden="true">1</span>
             <div>
-              <label htmlFor="pay-period">Which month are you paying?</label>
+              <label htmlFor="pay-period">{t('hr.pay.monthLabel')}</label>
               <input id="pay-period" type="month" value={period} onChange={(event) => setPeriod(event.target.value)} required />
-              <p className="form-note">Pick the month the salary is for. You can pay up to one month ahead.</p>
+              <p className="form-note">{t('hr.pay.monthHint')}</p>
             </div>
           </div>
           <div className="pay-form-step">
             <span className="pay-form-number" aria-hidden="true">2</span>
             <div>
-              <label htmlFor="employee-search">Who are you paying?</label>
+              <label htmlFor="employee-search">{t('hr.pay.whoLabel')}</label>
               <EmployeePicker
                 api={api}
                 search={search}
@@ -154,19 +151,20 @@ function PayForm({ api, onPaid }: { api: Client; onPaid: () => void }) {
           <div className="pay-form-step">
             <span className="pay-form-number" aria-hidden="true">3</span>
             <div>
-              <label htmlFor="gross-salary">Gross salary for the month (TND)</label>
+              <label htmlFor="gross-salary">{t('hr.pay.salaryLabel', { currency: t('money.currency') })}</label>
               <input
                 id="gross-salary"
                 type="number"
                 min="0.01"
                 step="0.01"
                 inputMode="decimal"
-                placeholder="e.g. 3000.00"
+                dir="ltr"
+                placeholder={t('hr.pay.salaryPlaceholder')}
                 required
                 value={grossSalary}
                 onChange={(event) => setGrossSalary(event.target.value)}
               />
-              <p className="form-note">The full salary before contributions and tax.</p>
+              <p className="form-note">{t('hr.pay.salaryHint')}</p>
             </div>
           </div>
           <div className="error" role="alert">
@@ -178,14 +176,14 @@ function PayForm({ api, onPaid }: { api: Client; onPaid: () => void }) {
             </p>
           )}
           <button type="submit" className="primary-button" disabled={saving}>
-            {saving ? 'Creating payslip…' : buttonLabel}
+            {saving ? t('hr.pay.creating') : buttonLabel}
           </button>
         </form>
         {salaryIsValid && preview ? (
           <PreviewPanel employee={employee} preview={preview} />
         ) : (
           <div className="pay-preview-panel is-empty">
-            <p>Enter a salary to see what the employee will receive.</p>
+            <p>{t('hr.pay.previewEmpty')}</p>
           </div>
         )}
       </div>
@@ -196,6 +194,7 @@ function PayForm({ api, onPaid }: { api: Client; onPaid: () => void }) {
 type HistoryProps = { runs: PayrollRunPage | null; page: number; onPageChange: (page: number) => void }
 
 function PayrollHistory({ runs, page, onPageChange }: HistoryProps) {
+  const { t, money, month, day } = useI18n()
   return (
     <>
       {runs?.runs.length ? (
@@ -203,32 +202,30 @@ function PayrollHistory({ runs, page, onPageChange }: HistoryProps) {
           {runs.runs.map((run) => (
             <li key={run.id}>
               <div>
-                <strong>{formatMonth(run.period)}</strong>
+                <strong>{month(run.period)}</strong>
                 <span>
-                  {run.payslipCount === 1 ? '1 person paid' : `${run.payslipCount} people paid`} · created{' '}
-                  {formatDay(run.createdAt)}
+                  {t('hr.peoplePaid', { count: run.payslipCount })} ·{' '}
+                  {t('hr.history.created', { date: day(run.createdAt) })}
                 </span>
               </div>
               <div className="run-list-amount">
-                <strong>{formatMoney(run.totalNet)}</strong>
-                <span>paid out · ref. #{run.id}</span>
+                <strong>{money(run.totalNet)}</strong>
+                <span>{t('hr.history.paidOut', { id: run.id })}</span>
               </div>
             </li>
           ))}
         </ul>
       ) : (
-        <p>No payroll has been run yet.</p>
+        <p>{t('hr.history.empty')}</p>
       )}
       {runs && runs.totalPages > 1 && (
         <div className="pagination">
           <button type="button" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
-            Newer
+            {t('hr.history.newer')}
           </button>
-          <span>
-            Page {page + 1} of {runs.totalPages}
-          </span>
+          <span>{t('hr.history.pageOf', { page: page + 1, total: runs.totalPages })}</span>
           <button type="button" disabled={page + 1 >= runs.totalPages} onClick={() => onPageChange(page + 1)}>
-            Older
+            {t('hr.history.older')}
           </button>
         </div>
       )}
@@ -237,6 +234,7 @@ function PayrollHistory({ runs, page, onPageChange }: HistoryProps) {
 }
 
 export default function HrPayrollRuns({ api }: { api: Client }) {
+  const { t } = useI18n()
   const [page, setPage] = useState(0)
   const [runs, setRuns] = useState<PayrollRunPage | null>(null)
   const [loading, setLoading] = useState(true)
@@ -251,7 +249,7 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
         if (active) setRuns(result)
       })
       .catch((cause: unknown) => {
-        if (active) setError(errorMessage(cause))
+        if (active) setError(errorKey(cause))
       })
       .finally(() => {
         if (active) setLoading(false)
@@ -276,11 +274,11 @@ export default function HrPayrollRuns({ api }: { api: Client }) {
     <div className="hr-overview">
       <PayForm api={api} onPaid={refresh} />
       <section className="hr-card" aria-labelledby="history-heading">
-        <h2 id="history-heading">Payroll history</h2>
+        <h2 id="history-heading">{t('hr.history.title')}</h2>
         {loading ? (
-          <p>Loading payroll history…</p>
+          <p>{t('hr.history.loading')}</p>
         ) : error ? (
-          <p role="alert">{error}</p>
+          <p role="alert">{t(error)}</p>
         ) : (
           <PayrollHistory runs={runs} page={page} onPageChange={changePage} />
         )}

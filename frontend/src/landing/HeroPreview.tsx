@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChartNoAxesCombined, Sparkles } from 'lucide-react'
 import { demoPay, formatDemoAmount } from '../demoPay'
+import { useI18n } from '../i18n'
 
 const COUNT_UP_MS = 1200
 const netShare = `${demoPay.net * 100 / demoPay.gross}%`
@@ -11,6 +12,7 @@ function prefersReducedMotion() {
 }
 
 function HeroPayAmount() {
+  const { moneyStyle } = useI18n()
   const [amount, setAmount] = useState(() => (prefersReducedMotion() ? demoPay.net : 0))
 
   useEffect(() => {
@@ -43,13 +45,14 @@ function HeroPayAmount() {
   }, [])
 
   return (
-    <strong data-testid="hero-net-amount" aria-label={formatDemoAmount(demoPay.net)}>
-      {formatDemoAmount(amount)}
+    <strong data-testid="hero-net-amount" aria-label={formatDemoAmount(demoPay.net, moneyStyle)}>
+      {formatDemoAmount(amount, moneyStyle)}
     </strong>
   )
 }
 
 function HeroPayBar() {
+  const { t, moneyStyle } = useI18n()
   const [active, setActive] = useState<'net' | 'deductions' | null>(null)
   const segment = (part: 'net' | 'deductions') => ({
     'aria-describedby': active === part ? 'hero-pay-tooltip' : undefined,
@@ -61,15 +64,15 @@ function HeroPayBar() {
 
   return (
     <div className="hero-bar-wrap">
-      <div className="pay-preview-bar" aria-label="Pay distribution">
-        <button type="button" aria-label="Take-home pay" style={{ width: netShare }} {...segment('net')} />
-        <button type="button" aria-label="Deductions" {...segment('deductions')} />
+      <div className="pay-preview-bar" aria-label={t('landing.hero.distribution')}>
+        <button type="button" aria-label={t('landing.hero.takeHome')} style={{ width: netShare }} {...segment('net')} />
+        <button type="button" aria-label={t('landing.hero.deductions')} {...segment('deductions')} />
       </div>
       {active && (
         <span className="hero-bar-tooltip" id="hero-pay-tooltip" role="tooltip">
           {active === 'net'
-            ? `Take-home pay: ${formatDemoAmount(demoPay.net)}`
-            : `Deductions: ${formatDemoAmount(demoPay.deductions)}`}
+            ? t('landing.hero.tooltipNet', { amount: formatDemoAmount(demoPay.net, moneyStyle) })
+            : t('landing.hero.tooltipDeductions', { amount: formatDemoAmount(demoPay.deductions, moneyStyle) })}
         </span>
       )}
     </div>
@@ -77,26 +80,33 @@ function HeroPayBar() {
 }
 
 export default function HeroPreview() {
+  const { t, moneyStyle } = useI18n()
   return (
-    <div className="pay-preview" aria-label="Fictional payroll example">
+    <div className="pay-preview" aria-label={t('landing.hero.label')}>
       <div className="pay-preview-top">
         <div>
-          <span className="preview-label">YOUR PAY AT A GLANCE</span>
-          <strong>Monthly payslip</strong>
+          <span className="preview-label">{t('landing.hero.eyebrow')}</span>
+          <strong>{t('landing.hero.title')}</strong>
         </div>
         <span className="preview-icon" aria-hidden="true"><ChartNoAxesCombined size={20} /></span>
       </div>
       <div className="pay-preview-net">
-        <span>Take-home pay</span>
+        <span>{t('landing.hero.takeHome')}</span>
         <HeroPayAmount />
-        <small>After deductions</small>
+        <small>{t('landing.hero.afterDeductions')}</small>
       </div>
       <HeroPayBar />
       <div className="pay-preview-breakdown">
-        <div><span>Before deductions</span><strong>{formatDemoAmount(demoPay.gross)}</strong></div>
-        <div><span>Deductions</span><strong>{formatDemoAmount(demoPay.deductions)}</strong></div>
+        <div>
+          <span>{t('landing.hero.beforeDeductions')}</span>
+          <strong>{formatDemoAmount(demoPay.gross, moneyStyle)}</strong>
+        </div>
+        <div>
+          <span>{t('landing.hero.deductions')}</span>
+          <strong>{formatDemoAmount(demoPay.deductions, moneyStyle)}</strong>
+        </div>
       </div>
-      <div className="pay-preview-footer"><Sparkles size={14} aria-hidden="true" /> Fictional demo data</div>
+      <div className="pay-preview-footer"><Sparkles size={14} aria-hidden="true" /> {t('landing.hero.fictional')}</div>
     </div>
   )
 }

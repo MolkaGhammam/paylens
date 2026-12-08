@@ -3,30 +3,24 @@ import { BriefcaseBusiness, Search, ShieldCheck, UserRound } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { createApiClient } from '../api'
 import type { AccountsPage } from '../api'
+import { useI18n } from '../i18n'
 
 type Client = ReturnType<typeof createApiClient>
 
 const SEARCH_DELAY_MS = 250
 
-const roles: { role: string; one: string; many: string; access: string; icon: LucideIcon }[] = [
-  { role: 'EMPLOYEE', one: 'Employee', many: 'Employees', access: 'See only their own payslips.', icon: UserRound },
-  { role: 'HR', one: 'HR manager', many: 'HR managers', access: 'Run payroll and read any payslip.', icon: BriefcaseBusiness },
-  {
-    role: 'ADMIN',
-    one: 'Administrator',
-    many: 'Administrators',
-    access: 'Manage accounts. They cannot see anyone else’s pay.',
-    icon: ShieldCheck,
-  },
+const roles: { role: string; icon: LucideIcon }[] = [
+  { role: 'EMPLOYEE', icon: UserRound },
+  { role: 'HR', icon: BriefcaseBusiness },
+  { role: 'ADMIN', icon: ShieldCheck },
 ]
 
-const roleNames: Record<string, string> = { EMPLOYEE: 'Employee', HR: 'HR', ADMIN: 'Administrator' }
-
 export default function AdminAccounts({ api }: { api: Client }) {
+  const { t } = useI18n()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(0)
   const [result, setResult] = useState<AccountsPage | null>(null)
-  const [error, setError] = useState('')
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -36,10 +30,10 @@ export default function AdminAccounts({ api }: { api: Client }) {
         .then((accounts) => {
           if (!active) return
           setResult(accounts)
-          setError('')
+          setFailed(false)
         })
         .catch(() => {
-          if (active) setError('Accounts could not be loaded. Please try again.')
+          if (active) setFailed(true)
         })
     }, SEARCH_DELAY_MS)
     return () => {
@@ -51,15 +45,13 @@ export default function AdminAccounts({ api }: { api: Client }) {
   return (
     <div className="hr-overview">
       <section className="hr-card" aria-labelledby="roles-heading">
-        <h2 id="roles-heading">Who can see what</h2>
+        <h2 id="roles-heading">{t('admin.rolesTitle')}</h2>
         <ul className="role-summary">
-          {roles.map(({ role, one, many, access, icon: Icon }) => (
+          {roles.map(({ role, icon: Icon }) => (
             <li key={role}>
               <Icon size={20} aria-hidden="true" />
-              <strong>
-                {result?.roleCounts[role] ?? '–'} {result?.roleCounts[role] === 1 ? one : many}
-              </strong>
-              <span>{access}</span>
+              <strong>{result ? t(`admin.roles.${role}`, { count: result.roleCounts[role] ?? 0 }) : '–'}</strong>
+              <span>{t(`admin.access.${role}`)}</span>
             </li>
           ))}
         </ul>
@@ -67,13 +59,13 @@ export default function AdminAccounts({ api }: { api: Client }) {
 
       <section className="hr-card" aria-labelledby="accounts-heading">
         <div className="accounts-header">
-          <h2 id="accounts-heading">Accounts</h2>
+          <h2 id="accounts-heading">{t('admin.accounts')}</h2>
           <label className="accounts-search">
             <Search size={16} aria-hidden="true" />
-            <span className="visually-hidden">Search accounts</span>
+            <span className="visually-hidden">{t('admin.search')}</span>
             <input
               type="search"
-              placeholder="Search by name or email"
+              placeholder={t('admin.searchPlaceholder')}
               value={search}
               onChange={(event) => {
                 setSearch(event.target.value)
@@ -83,9 +75,9 @@ export default function AdminAccounts({ api }: { api: Client }) {
           </label>
         </div>
 
-        {error && <p role="alert">{error}</p>}
-        {!error && !result && <p>Loading accounts…</p>}
-        {result && !result.accounts.length && <p>No account matches “{search}”.</p>}
+        {failed && <p role="alert">{t('admin.loadError')}</p>}
+        {!failed && !result && <p>{t('admin.loading')}</p>}
+        {result && !result.accounts.length && <p>{t('admin.noMatch', { search })}</p>}
         {result && result.accounts.length > 0 && (
           <ul className="account-list">
             {result.accounts.map((account) => (
@@ -94,11 +86,11 @@ export default function AdminAccounts({ api }: { api: Client }) {
                   {(account.name || account.email).slice(0, 1).toUpperCase()}
                 </span>
                 <div>
-                  <strong>{account.name || 'Name not provided'}</strong>
+                  <strong>{account.name || t('admin.noName')}</strong>
                   <span>{account.email}</span>
                 </div>
                 <span className={`role-pill role-pill--${account.role.toLowerCase()}`}>
-                  {roleNames[account.role] ?? account.role}
+                  {t(`admin.roleNames.${account.role}`)}
                 </span>
               </li>
             ))}
@@ -107,13 +99,11 @@ export default function AdminAccounts({ api }: { api: Client }) {
         {result && result.totalPages > 1 && (
           <div className="pagination">
             <button type="button" disabled={page === 0} onClick={() => setPage(page - 1)}>
-              Previous
+              {t('admin.previous')}
             </button>
-            <span>
-              Page {page + 1} of {result.totalPages}
-            </span>
+            <span>{t('admin.pageOf', { page: page + 1, total: result.totalPages })}</span>
             <button type="button" disabled={page + 1 >= result.totalPages} onClick={() => setPage(page + 1)}>
-              Next
+              {t('admin.next')}
             </button>
           </div>
         )}

@@ -9,7 +9,7 @@ export type UserProfile = {
   firstName: string | null
   lastName: string | null
   phone: string | null
-  preferredLanguage: 'en' | 'fr'
+  preferredLanguage: 'en' | 'fr' | 'ar'
   email: string
   role: string
   demo: boolean
@@ -92,7 +92,11 @@ function parsePreservingDecimals<T>(text: string): T {
   }) as T
 }
 
-export function createApiClient(getToken: () => string | null, onUnauthorized: () => void) {
+export function createApiClient(
+  getToken: () => string | null,
+  onUnauthorized: () => void,
+  getLanguage: () => string = () => 'en',
+) {
   const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 
   async function request<T>(path: string, options: RequestInit = {}, preserveDecimals = false): Promise<T> {
@@ -100,6 +104,7 @@ export function createApiClient(getToken: () => string | null, onUnauthorized: (
     const token = getToken()
     if (token) headers.set('Authorization', `Bearer ${token}`)
     if (options.body) headers.set('Content-Type', 'application/json')
+    headers.set('Accept-Language', getLanguage())
 
     const response = await fetch(`${baseUrl}${path}`, { ...options, headers })
     if (!response.ok) {

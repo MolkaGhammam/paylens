@@ -1,9 +1,14 @@
+export type MoneyStyle = { group: string; decimal: string; currency: string }
+
+export const DEFAULT_MONEY_STYLE: MoneyStyle = { group: ',', decimal: '.', currency: 'TND' }
+
 // Works on the decimal string directly so large amounts never lose digits through a float.
-export function formatMoney(value: string): string {
-  const match = /^(-?)(\d+)(\.\d+)?$/.exec(value.trim())
+export function formatMoney(value: string, style: MoneyStyle = DEFAULT_MONEY_STYLE): string {
+  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value.trim())
   if (!match) return value
-  const [, sign, whole, fraction = ''] = match
-  return `${sign}${whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}${fraction} TND`
+  const [, sign, whole, fraction] = match
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, style.group)
+  return `${sign}${grouped}${fraction ? style.decimal + fraction : ''} ${style.currency}`
 }
 
 function decimalsOf(value: string) {

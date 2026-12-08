@@ -1,0 +1,452 @@
+{
+  "language": {
+    "label": "Langue"
+  },
+  "money": {
+    "currency": "DT"
+  },
+  "session": {
+    "ended": "Votre session est terminée. Veuillez vous reconnecter.",
+    "invalid": "Votre session est invalide ou expirée. Veuillez vous reconnecter.",
+    "failed": "Connexion impossible. Vérifiez vos informations et réessayez.",
+    "signedOutLocally": "Déconnecté sur cet appareil. Le serveur n’a pas pu confirmer la fin de la session.",
+    "passwordChanged": "Mot de passe modifié. Veuillez vous reconnecter."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n’est pas disponible.",
+    "back": "Retour à PayLens"
+  },
+  "landing": {
+    "skip": "Aller au contenu",
+    "about": "À propos de PayLens",
+    "nav": {
+      "label": "Page d’accueil",
+      "howItWorks": "Comment ça marche",
+      "forYou": "Pour vous",
+      "about": "À propos"
+    },
+    "login": "Se connecter",
+    "kicker": "UNE VUE PLUS CLAIRE DE VOTRE SALAIRE",
+    "headlineFirst": "Votre salaire,",
+    "headlineSecond": "enfin clair.",
+    "intro": "Chaque bulletin de paie raconte une histoire. Comprenez mieux les chiffres derrière le vôtre.",
+    "exploreExample": "Voir un exemple",
+    "footer": {
+      "brand": "PAYLENS · AU-DELÀ DES CHIFFRES",
+      "note": "Projet de portfolio. Toutes les données sont fictives. Ce n’est pas un conseil en paie ni un conseil juridique."
+    },
+    "hero": {
+      "label": "Exemple de paie fictif",
+      "eyebrow": "VOTRE SALAIRE EN UN COUP D’ŒIL",
+      "title": "Bulletin mensuel",
+      "takeHome": "Salaire net",
+      "afterDeductions": "Après retenues",
+      "distribution": "Répartition du salaire",
+      "deductions": "Retenues",
+      "beforeDeductions": "Avant retenues",
+      "fictional": "Données de démonstration fictives",
+      "tooltipNet": "Salaire net : {amount}",
+      "tooltipDeductions": "Retenues : {amount}"
+    },
+    "walkthrough": {
+      "eyebrow": "UN PEU DE CLARTÉ CHANGE TOUT",
+      "title": "Voyez votre salaire se construire.",
+      "intro": "Curieux de comprendre les chiffres ? Parcourez cet exemple pour voir à quoi correspond chaque partie.",
+      "rulesNote": "Règles illustratives, pas la législation fiscale tunisienne.",
+      "stepsLabel": "Parcourir l’exemple de bulletin",
+      "steps": {
+        "gross": {
+          "title": "Salaire brut",
+          "subtitle": "Votre point de départ",
+          "description": "C’est le montant gagné avant toute retenue."
+        },
+        "deductions": {
+          "title": "Retenues",
+          "subtitle": "Ce qui est prélevé",
+          "description": "Les cotisations et l’impôt sont prélevés sur votre salaire brut. Dans cet exemple, ils s’élèvent à {amount}."
+        },
+        "net": {
+          "title": "Salaire net",
+          "subtitle": "Ce que vous touchez",
+          "description": "Après les retenues, c’est ce qui reste de votre salaire."
+        }
+      },
+      "exampleTop": "EXEMPLE DE BULLETIN",
+      "fictionalTop": "DONNÉES FICTIVES",
+      "contribution": "Cotisation",
+      "tax": "Impôt",
+      "totalDeductions": "Total des retenues",
+      "whyTax": "Pourquoi cet impôt ?",
+      "brackets": "Tranches d’imposition",
+      "bracketsIntro": "Chaque taux ne s’applique qu’à la part de votre salaire comprise dans sa tranche.",
+      "above": "Au-delà de {amount}",
+      "range": "De {from} à {to}",
+      "notReached": "Votre revenu n’atteint pas cette tranche",
+      "inBracket": "{amount} de revenu dans cette tranche",
+      "mathLabel": "Salaire brut {gross} moins retenues {deductions} égale salaire net {net}",
+      "math": {
+        "gross": "Salaire brut",
+        "deductions": "Retenues",
+        "net": "Net"
+      },
+      "caption": "Montants en dinars (DT) · Un exemple fictif",
+      "footer": "Chaque chiffre a une histoire. Maintenant, vous pouvez la voir.",
+      "exploreNext": "Étape suivante",
+      "exploreAgain": "Recommencer"
+    },
+    "audience": {
+      "eyebrow": "UNE FAÇON PLUS CLAIRE DE TRAVAILLER",
+      "title": "Une meilleure vue pour chacun.",
+      "intro": "Découvrez comment PayLens apporte de la clarté aux salariés et aux équipes paie.",
+      "tabs": "Découvrir PayLens",
+      "fictional": "Données de démonstration fictives",
+      "employee": {
+        "tab": "Pour les salariés",
+        "heading": "Votre salaire, sans devinette.",
+        "body": "Consultez votre salaire net, comprenez vos retenues et retrouvez vos bulletins au même endroit.",
+        "pill": "SALARIÉ"
+      },
+      "hr": {
+        "tab": "Pour les RH",
+        "heading": "La paie, réunie en un seul endroit.",
+        "body": "Trouvez un salarié et vérifiez un aperçu de paie à côté des paies récentes.",
+        "pill": "ESPACE RH"
+      },
+      "mock": {
+        "yourPay": "VOTRE SALAIRE",
+        "payOverview": "Vue d’ensemble",
+        "takeHome": "Salaire net",
+        "afterDeductions": "Après retenues",
+        "beforeDeductions": "Avant retenues",
+        "barLabel": "Salaire net et retenues",
+        "deductions": "Retenues",
+        "recentPayslips": "Bulletins récents",
+        "example": "Exemple",
+        "payroll": "PAIE",
+        "payrollOverview": "Vue d’ensemble de la paie",
+        "employeeSearch": "Recherche de salarié",
+        "demoEmployee": "Salarié de démonstration",
+        "illustrative": "Aperçu illustratif",
+        "payrollPreview": "Aperçu de paie",
+        "grossSalary": "Salaire brut",
+        "recentRuns": "Paies récentes",
+        "preview": "Aperçu",
+        "month": "Mois {number}",
+        "run": "Paie {number}"
+      }
+    },
+    "trust": {
+      "eyebrow": "CONSTRUIT AVEC SOIN",
+      "title": "Comment PayLens est construit",
+      "intro": "Un regard clair sur les protections et les pratiques de ce projet.",
+      "tokens": {
+        "title": "Jetons de connexion signés",
+        "description": "Les jetons de connexion sont signés et vérifiés avec un algorithme fixe."
+      },
+      "passwords": {
+        "title": "Mots de passe stockés sous forme de hachage",
+        "description": "Les mots de passe sont hachés avec BCrypt avant d’être enregistrés."
+      },
+      "roles": {
+        "title": "L’accès dépend de votre rôle",
+        "description": "Les salariés voient leurs propres bulletins ; la gestion de la paie est réservée aux RH."
+      },
+      "migrations": {
+        "title": "Migrations de base de données versionnées",
+        "description": "Les changements de la base de données sont suivis par des migrations versionnées."
+      },
+      "tests": {
+        "title": "Tests automatisés",
+        "description": "Le projet contient des tests automatisés."
+      },
+      "secrets": {
+        "title": "Détection des secrets",
+        "description": "Le dépôt inclut des contrôles qui détectent les secrets avant l’envoi."
+      }
+    }
+  },
+  "login": {
+    "close": "Fermer la connexion",
+    "eyebrow": "VOTRE ESPACE PAIE",
+    "title": "Bon retour.",
+    "description": "Connectez-vous pour voir le détail complet de votre salaire.",
+    "email": "Adresse e-mail",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "submit": "Se connecter",
+    "pending": "Connexion…",
+    "protected": "Vos informations restent protégées."
+  },
+  "shell": {
+    "roles": {
+      "EMPLOYEE": "Espace salarié",
+      "HR": "Espace RH",
+      "ADMIN": "Espace administrateur"
+    },
+    "nav": {
+      "myPay": "Mon salaire",
+      "myPayslips": "Mes bulletins",
+      "payrollOverview": "Vue d’ensemble de la paie",
+      "runPayroll": "Lancer la paie",
+      "peopleAccess": "Comptes et accès"
+    },
+    "subtitles": {
+      "EMPLOYEE": "Voici votre dernier bulletin, expliqué simplement.",
+      "HR": "Voici où en est la paie, et ce qu’il reste à faire.",
+      "ADMIN": "Voyez qui peut utiliser PayLens et ce que chaque rôle peut consulter."
+    },
+    "pages": {
+      "payslips": {
+        "title": "Mes bulletins",
+        "subtitle": "Tous vos bulletins de paie, mois par mois."
+      },
+      "payroll": {
+        "title": "Lancer la paie",
+        "subtitle": "Payez un salarié pour un mois et consultez les paies passées."
+      },
+      "profile": {
+        "title": "Mon compte",
+        "subtitle": "Vos informations personnelles, votre mot de passe et votre langue."
+      }
+    },
+    "hello": "Bonjour, {name}",
+    "helloAnonymous": "Bonjour",
+    "tagline": "LA PAIE, EXPLIQUÉE",
+    "workspace": "ESPACE",
+    "mainNavigation": "Navigation principale",
+    "workspaceNavigation": "Espace de travail",
+    "openNavigation": "Ouvrir le menu",
+    "closeNavigation": "Fermer le menu",
+    "accountMenu": "Menu du compte",
+    "myAccount": "Mon compte",
+    "signOut": "Se déconnecter",
+    "signedIn": "Connecté",
+    "demoBanner": "Vous explorez une entreprise de démonstration, avec des personnes et des salaires fictifs. Toute modification est effacée chaque nuit."
+  },
+  "payslip": {
+    "errors": {
+      "forbidden": "Vous n’avez pas l’autorisation de consulter ce bulletin.",
+      "notFound": "Bulletin introuvable.",
+      "generic": "Impossible de charger le bulletin. Veuillez réessayer."
+    },
+    "loading": "Chargement de vos bulletins…",
+    "emptyTitle": "Aucun bulletin pour l’instant",
+    "emptyBody": "Vos bulletins apparaîtront ici dès qu’ils seront disponibles.",
+    "overline": "VOTRE BULLETIN",
+    "reference": "Référence n° {id}",
+    "takeHome": "Votre salaire net",
+    "takeHomeNote": "C’est le montant versé sur votre compte bancaire.",
+    "same": "Le même qu’en {month}.",
+    "more": "{amount} de plus qu’en {month}.",
+    "less": "{amount} de moins qu’en {month}.",
+    "split": {
+      "title": "Sur chaque tranche de 100 {currency} gagnés",
+      "keep": "vous reviennent",
+      "contribution": "vont aux cotisations",
+      "tax": "vont à l’impôt sur le revenu"
+    },
+    "calculation": "Comment votre salaire est calculé",
+    "calculationTitle": "Comment on arrive à {amount}",
+    "onPayslip": "Sur votre bulletin :",
+    "minus": "moins",
+    "earn": {
+      "title": "Vous gagnez",
+      "term": "Salaire brut",
+      "meaning": "Votre salaire complet, avant toute retenue."
+    },
+    "takenOut": {
+      "title": "Une partie est retenue",
+      "term": "Retenues",
+      "meaning": "Elles sont payées pour vous avant que votre salaire vous soit versé. Vous n’avez pas à les payer vous-même."
+    },
+    "receive": {
+      "title": "Vous recevez",
+      "term": "Salaire net",
+      "meaning": "Ce qui reste après les retenues."
+    },
+    "whatIsIt": "De quoi s’agit-il ?",
+    "howCalculated": "Comment est-ce calculé ?",
+    "meaning": {
+      "contribution": "Une somme mise de côté pour la protection sociale, comme la santé et la retraite.",
+      "tax": "Une somme versée à l’État pour financer les services publics."
+    },
+    "incomeTax": "Impôt sur le revenu",
+    "taxHow": "Votre salaire est découpé en tranches. Chaque tranche a son propre taux, et seule la part de votre salaire comprise dans une tranche est imposée à ce taux.",
+    "showBands": "Voir les tranches",
+    "hideBands": "Masquer les tranches",
+    "bands": "Tranches d’imposition",
+    "tipLabel": "Bon à savoir :",
+    "tip": "une augmentation ne fait jamais baisser votre salaire net. Seule la part de votre salaire au-dessus d’une limite de tranche est imposée au taux supérieur.",
+    "rulesNote": "Calculé avec les règles de démonstration de PayLens. Règles illustratives, pas la législation fiscale tunisienne.",
+    "chooseMonth": "Choisir un mois"
+  },
+  "hr": {
+    "overview": {
+      "loadError": "Impossible de charger les données de paie. Veuillez réessayer.",
+      "loading": "Chargement de la paie…",
+      "latest": "DERNIÈRE PAIE",
+      "peoplePaidLabel": "Personnes payées",
+      "totalGross": "Total des salaires (brut)",
+      "takenOut": "Retenu pour les cotisations et l’impôt",
+      "paidNet": "Versé sur les comptes (net)",
+      "due": "{month} n’a pas encore été payé",
+      "upToDate": "La paie est à jour",
+      "dueBody": "Payez votre équipe pour ce mois. Vous verrez ce que chaque personne reçoit avant de confirmer.",
+      "upToDateBody": "Tout le monde a été payé jusqu’en {month}.",
+      "runPayroll": "Lancer la paie",
+      "emptyTitle": "Pas encore de paie",
+      "emptyBody": "Dès que vous payez quelqu’un, le résumé du mois s’affiche ici.",
+      "earlier": "Mois précédents",
+      "paidOut": "{amount} versés"
+    },
+    "peoplePaid": {
+      "one": "{count} personne payée",
+      "other": "{count} personnes payées"
+    },
+    "errors": {
+      "forbidden": "Vous n’avez pas l’autorisation de gérer la paie.",
+      "employeeGone": "Ce salarié n’existe plus. Actualisez la page et choisissez un autre salarié.",
+      "notFound": "Données de paie introuvables.",
+      "invalid": "Cette saisie de paie n’est pas valide. Vérifiez le mois, le salarié et le salaire.",
+      "alreadyPaid": "{name} a déjà un bulletin pour {month}.",
+      "generic": "L’opération n’a pas abouti. Veuillez réessayer."
+    },
+    "pay": {
+      "title": "Payer un salarié",
+      "intro": "PayLens calcule les cotisations et l’impôt pour vous. Vérifiez le montant avant de confirmer.",
+      "monthLabel": "Quel mois payez-vous ?",
+      "monthHint": "Choisissez le mois concerné par le salaire. Vous pouvez payer au plus un mois à l’avance.",
+      "whoLabel": "Qui payez-vous ?",
+      "salaryLabel": "Salaire brut du mois ({currency})",
+      "salaryPlaceholder": "ex. 3000.00",
+      "salaryHint": "Le salaire complet, avant cotisations et impôt.",
+      "validation": "Choisissez un mois et un salarié, puis saisissez un salaire brut supérieur à 0 avec au plus deux décimales.",
+      "done": "Le bulletin de {name} pour {month} est prêt. Il est maintenant visible dans son espace.",
+      "creating": "Création du bulletin…",
+      "create": "Créer le bulletin",
+      "createFor": "Créer le bulletin de {month} pour {name}",
+      "willReceive": "{name} recevra",
+      "someoneWillReceive": "Cette personne recevra",
+      "previewEmpty": "Saisissez un salaire pour voir ce que le salarié recevra.",
+      "previewGross": "Salaire brut",
+      "previewContribution": "Cotisation",
+      "previewTax": "Impôt sur le revenu"
+    },
+    "history": {
+      "title": "Historique de la paie",
+      "loading": "Chargement de l’historique…",
+      "empty": "Aucune paie n’a encore été lancée.",
+      "created": "créée le {date}",
+      "paidOut": "versés · réf. n° {id}",
+      "newer": "Plus récentes",
+      "older": "Plus anciennes",
+      "pageOf": "Page {page} sur {total}"
+    },
+    "picker": {
+      "placeholder": "Rechercher par nom ou e-mail",
+      "searching": "Recherche en cours…",
+      "error": "Impossible de charger les salariés. Veuillez réessayer.",
+      "none": "Aucun salarié trouvé. Essayez un autre nom ou e-mail.",
+      "label": "Salariés correspondants",
+      "noName": "Nom non renseigné",
+      "previous": "Résultats précédents",
+      "more": "Plus de résultats",
+      "page": "Page {page}"
+    }
+  },
+  "admin": {
+    "rolesTitle": "Qui peut voir quoi",
+    "roles": {
+      "EMPLOYEE": {
+        "one": "{count} salarié",
+        "other": "{count} salariés"
+      },
+      "HR": {
+        "one": "{count} responsable RH",
+        "other": "{count} responsables RH"
+      },
+      "ADMIN": {
+        "one": "{count} administrateur",
+        "other": "{count} administrateurs"
+      }
+    },
+    "access": {
+      "EMPLOYEE": "Voient uniquement leurs propres bulletins.",
+      "HR": "Lancent la paie et consultent tous les bulletins.",
+      "ADMIN": "Gèrent les comptes. Ils ne voient le salaire de personne."
+    },
+    "roleNames": {
+      "EMPLOYEE": "Salarié",
+      "HR": "RH",
+      "ADMIN": "Administrateur"
+    },
+    "accounts": "Comptes",
+    "search": "Rechercher des comptes",
+    "searchPlaceholder": "Rechercher par nom ou e-mail",
+    "loadError": "Impossible de charger les comptes. Veuillez réessayer.",
+    "loading": "Chargement des comptes…",
+    "noMatch": "Aucun compte ne correspond à « {search} ».",
+    "noName": "Nom non renseigné",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "pageOf": "Page {page} sur {total}"
+  },
+  "profile": {
+    "loading": "Chargement de votre compte…",
+    "loadError": "Impossible de charger votre compte. Veuillez réessayer.",
+    "loadErrorShort": "Impossible de charger votre compte.",
+    "summary": "Résumé du compte",
+    "roleBadge": {
+      "EMPLOYEE": "SALARIÉ",
+      "HR": "RH",
+      "ADMIN": "ADMINISTRATEUR"
+    },
+    "demoNote": "Ce compte de démonstration est partagé : ses informations sont verrouillées. Connectez-vous avec votre propre compte pour les modifier.",
+    "personal": {
+      "title": "Informations personnelles",
+      "description": "Votre nom et vos coordonnées.",
+      "legacyNote": "Votre nom d’affichage actuel est conservé jusqu’à ce que vous enregistriez votre prénom et votre nom.",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "Adresse e-mail",
+      "emailReadOnly": "L’adresse e-mail ne peut pas être modifiée.",
+      "phone": "Téléphone",
+      "optional": "(facultatif)",
+      "cancelLabel": "Annuler les modifications personnelles",
+      "cancel": "Annuler",
+      "saving": "Enregistrement…",
+      "save": "Enregistrer",
+      "namesRequired": "Saisissez votre prénom et votre nom.",
+      "phoneInvalid": "Saisissez un numéro valide avec des chiffres et +, des espaces ou des tirets.",
+      "saveFailed": "Impossible d’enregistrer vos informations. Vérifiez les champs et réessayez.",
+      "saved": "Informations personnelles enregistrées."
+    },
+    "security": {
+      "title": "Sécurité",
+      "description": "Changer de mot de passe déconnecte toutes les sessions actives.",
+      "current": "Mot de passe actuel",
+      "new": "Nouveau mot de passe",
+      "confirm": "Confirmer le nouveau mot de passe",
+      "rule": "Au moins 12 caractères et au plus 72 octets UTF-8.",
+      "mismatch": "Les nouveaux mots de passe ne correspondent pas.",
+      "failed": "Impossible de changer votre mot de passe. Vérifiez votre mot de passe actuel et réessayez.",
+      "clear": "Effacer",
+      "update": "Changer le mot de passe"
+    },
+    "language": {
+      "title": "Langue",
+      "description": "Choisissez la langue de votre compte.",
+      "label": "Langue préférée",
+      "note": "L’interface passe à cette langue dès que vous l’enregistrez.",
+      "demoNote": "Sur ce compte de démonstration partagé, votre langue est conservée uniquement dans ce navigateur.",
+      "cancelLabel": "Annuler le changement de langue",
+      "cancel": "Annuler",
+      "save": "Enregistrer la langue",
+      "saved": "Langue enregistrée.",
+      "savedLocally": "Langue changée pour ce navigateur.",
+      "failed": "Impossible d’enregistrer votre langue. Veuillez réessayer."
+    }
+  }
+}

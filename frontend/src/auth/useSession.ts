@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { createApiClient } from '../api'
+import { useI18n } from '../i18n'
 import { readSession } from './session'
 import type { Session } from './session'
 
-const SESSION_ENDED = 'Your session has ended. Please sign in again.'
+const SESSION_ENDED = 'session.ended'
 const MAX_TIMEOUT_MS = 2_147_483_647
 
 // The token is kept in memory only, so reloading the page signs the user out.
+// Messages are dictionary keys, so they follow a change of language.
 export function useSession() {
   const navigate = useNavigate()
+  const { getLanguage } = useI18n()
   const [session, setSession] = useState<Session | null>(null)
   const [message, setMessage] = useState('')
 
@@ -20,8 +23,8 @@ export function useSession() {
   }, [navigate])
 
   const api = useMemo(
-    () => createApiClient(() => session?.token ?? null, () => endSession()),
-    [session, endSession],
+    () => createApiClient(() => session?.token ?? null, () => endSession(), getLanguage),
+    [session, endSession, getLanguage],
   )
 
   useEffect(() => {
@@ -38,7 +41,7 @@ export function useSession() {
       const next = readSession(response.token, email)
       if (!next) {
         setSession(null)
-        setMessage('Your session is invalid or expired. Please sign in again.')
+        setMessage('session.invalid')
         return false
       }
       setSession(next)
@@ -46,7 +49,7 @@ export function useSession() {
       return true
     } catch {
       setSession(null)
-      setMessage('Unable to sign in. Please check your details and try again.')
+      setMessage('session.failed')
       return false
     }
   }
@@ -56,7 +59,7 @@ export function useSession() {
       await api.logout()
       endSession()
     } catch {
-      endSession('Signed out on this device. The server could not confirm session invalidation.')
+      endSession('session.signedOutLocally')
     }
   }
 

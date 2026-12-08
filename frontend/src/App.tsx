@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Navigate, useLocation, useNavigate } from 'react-router'
 import LoginDialog from './auth/LoginDialog'
 import { useSession } from './auth/useSession'
 import AppShell from './components/AppShell'
+import { I18nProvider, isLanguage, useI18n } from './i18n'
 import type { WorkspacePage } from './components/AppShell'
 import Landing from './landing/Landing'
 import AdminAccounts from './workspace/AdminAccounts'
@@ -25,11 +26,12 @@ function pageFor(path: string): WorkspacePage | null {
 }
 
 function NotFound() {
+  const { t } = useI18n()
   return (
     <main className="route-not-found">
-      <h1>Page not found</h1>
-      <p>This page is not available.</p>
-      <a href="/">Return to PayLens</a>
+      <h1>{t('notFound.title')}</h1>
+      <p>{t('notFound.body')}</p>
+      <a href="/">{t('notFound.back')}</a>
     </main>
   )
 }
@@ -38,6 +40,8 @@ function PayLensRoutes() {
   const location = useLocation()
   const navigate = useNavigate()
   const { session, api, message, signIn, signOut, endSession } = useSession()
+  const { t, setLanguage } = useI18n()
+  const appliedLanguageFor = useRef<string | null>(null)
   const [loginOpen, setLoginOpen] = useState(false)
   const [displayName, setDisplayName] = useState('')
   const [demo, setDemo] = useState(false)
@@ -50,10 +54,15 @@ function PayLensRoutes() {
         if (!active) return
         setDisplayName(profile.name ?? '')
         setDemo(profile.demo)
+        // The saved language wins once per sign-in; shared demo accounts keep the visitor's choice.
+        if (appliedLanguageFor.current !== session.token && !profile.demo && isLanguage(profile.preferredLanguage)) {
+          setLanguage(profile.preferredLanguage)
+        }
+        appliedLanguageFor.current = session.token
       })
       .catch(() => {})
     return () => { active = false }
-  }, [api, session])
+  }, [api, session, setLanguage])
 
   const openLogin = useCallback(() => {
     setLoginOpen(true)
@@ -107,7 +116,7 @@ function PayLensRoutes() {
           <ProfileView
             api={api}
             onUpdated={(profile) => setDisplayName(profile.name ?? '')}
-            onPasswordChanged={() => endSession('Password changed. Please sign in again.')}
+            onPasswordChanged={() => endSession('session.passwordChanged')}
           />
         )}
       </AppShell>
@@ -116,15 +125,21 @@ function PayLensRoutes() {
 
   return (
     <main className="auth-layout">
-      <a className="skip-link" href="#landing-content">Skip to content</a>
-      <Landing notice={loginOpen ? '' : message} onLogin={openLogin} />
+      <a className="skip-link" href="#landing-content">{t('landing.skip')}</a>
+      <Landing notice={loginOpen || !message ? '' : t(message)} onLogin={openLogin} />
       {path === '/login' && loginOpen && (
-        <LoginDialog error={message} onSubmit={submitLogin} onClose={closeLogin} />
+        <LoginDialog error={message ? t(message) : ''} onSubmit={submitLogin} onClose={closeLogin} />
       )}
     </main>
   )
 }
 
 export default function App() {
-  return <BrowserRouter><PayLensRoutes /></BrowserRouter>
+  return (
+    <I18nProvider>
+      <BrowserRouter>
+        <PayLensRoutes />
+      </BrowserRouter>
+    </I18nProvider>
+  )
 }

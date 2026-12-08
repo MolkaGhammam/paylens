@@ -1,27 +1,32 @@
 import { Database, KeyRound, ListChecks, LockKeyhole, ScanSearch, UserRoundCheck } from 'lucide-react'
+import { useI18n } from '../i18n'
 
 const items = [
-  { icon: KeyRound, title: 'Signed sign-in tokens', description: 'Sign-in tokens are signed and checked using a fixed algorithm.' },
-  { icon: LockKeyhole, title: 'Passwords are stored as hashes', description: 'Passwords are hashed using BCrypt before they are stored.' },
-  { icon: UserRoundCheck, title: 'Access follows your role', description: 'Employees can view their own payslips; payroll management is restricted to HR.' },
-  { icon: Database, title: 'Versioned database migrations', description: 'Database changes are tracked as versioned migrations.' },
-  { icon: ListChecks, title: 'Automated tests', description: 'Automated tests are included in the project.' },
-  { icon: ScanSearch, title: 'Secret-scanning hooks', description: 'Secret-scanning hooks are included in the repository.' },
+  { id: 'tokens', icon: KeyRound },
+  { id: 'passwords', icon: LockKeyhole },
+  { id: 'roles', icon: UserRoundCheck },
+  { id: 'migrations', icon: Database },
+  { id: 'tests', icon: ListChecks },
+  { id: 'secrets', icon: ScanSearch },
 ]
 
 export default function TrustStrip() {
+  const { t } = useI18n()
   return (
     <section className="trust-section" id="trust" aria-labelledby="trust-heading">
       <div className="trust-heading">
-        <span className="how-eyebrow">BUILT WITH CARE</span>
-        <h2 id="trust-heading">How PayLens is built</h2>
-        <p>A clear look at the safeguards and practices in this project.</p>
+        <span className="how-eyebrow">{t('landing.trust.eyebrow')}</span>
+        <h2 id="trust-heading">{t('landing.trust.title')}</h2>
+        <p>{t('landing.trust.intro')}</p>
       </div>
       <ul className="trust-list">
-        {items.map(({ icon: Icon, title, description }) => (
-          <li key={title}>
+        {items.map(({ id, icon: Icon }) => (
+          <li key={id}>
             <span className="trust-icon"><Icon size={19} aria-hidden="true" /></span>
-            <div><h3>{title}</h3><p>{description}</p></div>
+            <div>
+              <h3>{t(`landing.trust.${id}.title`)}</h3>
+              <p>{t(`landing.trust.${id}.description`)}</p>
+            </div>
           </li>
         ))}
       </ul>
