@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import PayslipView from '../PayslipView'
+import PayslipView from '../workspace/PayslipView'
 import type { createApiClient } from '../api'
 
 afterEach(cleanup)

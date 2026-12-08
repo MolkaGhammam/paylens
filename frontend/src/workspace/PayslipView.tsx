@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, CircleHelp, FileText, WalletCards } from 'lucide-react'
-import type { Payslip, PayslipLine } from './api'
-import { ApiError, createApiClient } from './api'
+import type { Payslip, PayslipLine } from '../api'
+import { ApiError, createApiClient } from '../api'
 
 type Client = ReturnType<typeof createApiClient>
 
