@@ -127,6 +127,16 @@ class AccountSecurityIntegrationTest {
     }
 
     @Test
+    void arabicCanBeSavedAsThePreferredLanguage() throws Exception {
+        String response = mvc.perform(patch("/auth/me").header("Authorization", "Bearer " + login(PASSWORD))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("preferredLanguage", "ar"))))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertThat(json.readTree(response).path("preferredLanguage").asText()).isEqualTo("ar");
+        assertThat(employees.findByEmail(EMAIL).orElseThrow().getPreferredLanguage()).isEqualTo("ar");
+    }
+
+    @Test
     void logoutRevokesPreviouslyIssuedToken() throws Exception {
         String token = login(PASSWORD);
         String secondToken = login(PASSWORD);

@@ -5,6 +5,7 @@ import com.molka.paylens.persistence.dto.PayslipDto;
 import com.molka.paylens.service.PayslipExplanationService;
 import com.molka.paylens.service.PayslipService;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,18 +28,20 @@ public class PayslipController {
     }
 
     @GetMapping("/me")
-    public List<PayslipDto> getMyPayslips(@AuthenticationPrincipal Jwt jwt) {
-        return payslipService.getForEmployee(jwt.getSubject());
+    public List<PayslipDto> getMyPayslips(@AuthenticationPrincipal Jwt jwt, Locale locale) {
+        return payslipService.getForEmployee(jwt.getSubject(), locale);
     }
 
     @GetMapping("/{id}")
     public PayslipDto getPayslip(
             @PathVariable Long id,
-            @AuthenticationPrincipal Jwt jwt) {
+            @AuthenticationPrincipal Jwt jwt,
+            Locale locale) {
         return payslipService.getReadablePayslip(
                 id,
                 jwt.getSubject(),
-                jwt.getClaimAsString("role"));
+                jwt.getClaimAsString("role"),
+                locale);
     }
 
     @GetMapping("/{id}/explanation")

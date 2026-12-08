@@ -7,6 +7,7 @@ import com.molka.paylens.persistence.dto.PayslipLineDto;
 import com.molka.paylens.persistence.entity.Payslip;
 import com.molka.paylens.persistence.repository.PayslipRepository;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +22,15 @@ public class PayslipService {
 
     @Transactional(readOnly = true)
     public List<PayslipDto> getForEmployee(String employeeIdFromToken) {
+        return getForEmployee(employeeIdFromToken, Locale.ENGLISH);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PayslipDto> getForEmployee(String employeeIdFromToken, Locale locale) {
         Long employeeId = Long.valueOf(employeeIdFromToken);
         return payslipRepository.findByEmployee_IdOrderByPeriodDesc(employeeId)
                 .stream()
-                .map(this::toDto)
+                .map(payslip -> toDto(payslip, locale))
                 .toList();
     }
 
@@ -33,6 +39,15 @@ public class PayslipService {
             Long payslipId,
             String employeeIdFromToken,
             String roleFromToken) {
+        return getReadablePayslip(payslipId, employeeIdFromToken, roleFromToken, Locale.ENGLISH);
+    }
+
+    @Transactional(readOnly = true)
+    public PayslipDto getReadablePayslip(
+            Long payslipId,
+            String employeeIdFromToken,
+            String roleFromToken,
+            Locale locale) {
         Long employeeId = Long.valueOf(employeeIdFromToken);
         boolean canReadAnyPayslip = "HR".equals(roleFromToken);
         Payslip payslip = canReadAnyPayslip
@@ -40,19 +55,19 @@ public class PayslipService {
                         ResourceNotFoundException::new)
                 : payslipRepository.findByIdAndEmployee_Id(payslipId, employeeId)
                         .orElseThrow(ResourceNotFoundException::new);
-        return toDto(payslip);
+        return toDto(payslip, locale);
     }
 
-    private PayslipDto toDto(Payslip payslip) {
+    private PayslipDto toDto(Payslip payslip, Locale locale) {
         List<PayslipLineDto> lines = payslip.getLines()
                 .stream()
                 .map(line -> new PayslipLineDto(
                         line.getRuleId(),
-                        line.getLabel(),
+                        PayrollRule.labelFor(line.getRuleId(), locale).orElse(line.getLabel()),
                         line.getAmount(),
                         line.getInputs(),
                         PayrollRule.kindOf(line.getRuleId()),
-                        PayrollRule.explain(line.getRuleId(), line.getInputs())))
+                        PayrollRule.explain(line.getRuleId(), line.getInputs(), locale)))
                 .toList();
         return new PayslipDto(
                 payslip.getId(),

@@ -12,7 +12,7 @@ public class UpdateProfileRequest {
     private String lastName;
     @Size(max = 30) @Pattern(regexp = "^$|^(?=.*[0-9])[+0-9 ()-]+$")
     private String phone;
-    @Pattern(regexp = "en|fr")
+    @Pattern(regexp = "en|fr|ar")
     private String preferredLanguage;
     @JsonIgnore private boolean phoneProvided;
 

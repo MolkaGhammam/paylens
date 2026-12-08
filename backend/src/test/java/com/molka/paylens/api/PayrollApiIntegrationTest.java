@@ -344,6 +344,25 @@ class PayrollApiIntegrationTest {
     }
 
     @Test
+    void payslipLinesFollowTheReadersLanguage() throws Exception {
+        String token = loginAndReadToken("alice@example.test", EMPLOYEE_PASSWORD);
+
+        mockMvc.perform(get("/payslips/me").header("Authorization", bearerToken(token))
+                        .header("Accept-Language", "fr-FR,fr;q=0.9"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lines[0].label").value("Salaire brut"))
+                .andExpect(jsonPath("$[0].lines[3].label").value("Salaire net"));
+        mockMvc.perform(get("/payslips/{id}", employeePayslip.getId()).header("Authorization", bearerToken(token))
+                        .header("Accept-Language", "ar"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[1].explanation").value("يُدفع 10% من راتبك الخام (1,000.00) كمساهمة."));
+        mockMvc.perform(get("/payslips/me").header("Authorization", bearerToken(token))
+                        .header("Accept-Language", "de"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].lines[0].label").value("Gross salary"));
+    }
+
+    @Test
     void payslipsCarryTheirPayPeriodNewestFirst() throws Exception {
         PayrollRun april = payrollRunRepository.saveAndFlush(
                 new PayrollRun(Instant.parse("2026-05-02T09:00:00Z"), YearMonth.of(2026, 4)));

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -89,5 +90,45 @@ class PayrollRuleTest {
         assertThat(PayrollRule.explain("FLAT_CONTRIBUTION", Map.of()))
                 .isEqualTo("A contribution deducted from your gross salary.");
         assertThat(PayrollRule.explain("LEGACY_RULE", Map.of())).isNull();
+    }
+
+    @Test
+    void explainsInFrenchWithFrenchNumberFormatting() {
+        Locale french = Locale.FRENCH;
+        assertThat(PayrollRule.explain("FLAT_CONTRIBUTION",
+                Map.of("grossSalary", GROSS, "rate", new BigDecimal("0.10")), french))
+                .isEqualTo("10 % de votre salaire brut (3 000,00) est versé en cotisation.");
+        assertThat(PayrollRule.explain("TAX_BRACKET_3", Map.of(
+                "lowerBound", new BigDecimal("5000"),
+                "taxableAmount", new BigDecimal("0.00"), "rate", new BigDecimal("0.15")), french))
+                .isEqualTo("Votre salaire n'atteint pas cette tranche (au-delà de 5 000) : aucun impôt n'est dû ici.");
+        assertThat(PayrollRule.labelFor("TAX_BRACKET_2", french)).contains("Tranche d'imposition 2");
+        assertThat(PayrollRule.labelFor("GROSS_SALARY_INPUT", french)).contains("Salaire brut");
+    }
+
+    @Test
+    void explainsInArabicWithWesternDigits() {
+        Locale arabic = Locale.forLanguageTag("ar");
+        assertThat(PayrollRule.explain("FLAT_CONTRIBUTION",
+                Map.of("grossSalary", GROSS, "rate", new BigDecimal("0.10")), arabic))
+                .isEqualTo("يُدفع 10% من راتبك الخام (3,000.00) كمساهمة.");
+        assertThat(PayrollRule.explain("NET_PAY_TOTAL", Map.of(
+                "grossSalary", GROSS, "contribution", new BigDecimal("300.00"),
+                "tax", new BigDecimal("250.00")), arabic))
+                .isEqualTo("راتبك الخام (3,000.00) ناقص مساهمتك (300.00) والضريبة (250.00).");
+        assertThat(PayrollRule.labelFor("NET_PAY_TOTAL", arabic)).contains("الراتب الصافي");
+    }
+
+    @Test
+    void fallsBackToEnglishForOtherLanguagesAndNeverToTheServerLocale() {
+        Locale previous = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.FRENCH);
+            assertThat(PayrollRule.explain("GROSS_SALARY_INPUT", Map.of(), Locale.GERMAN))
+                    .isEqualTo("Your salary for this period, before anything is taken out.");
+            assertThat(PayrollRule.labelFor("GROSS_SALARY_INPUT", Locale.ENGLISH)).contains("Gross salary");
+        } finally {
+            Locale.setDefault(previous);
+        }
     }
 }
