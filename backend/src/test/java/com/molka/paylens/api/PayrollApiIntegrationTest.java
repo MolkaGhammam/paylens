@@ -168,6 +168,21 @@ class PayrollApiIntegrationTest {
     }
 
     @Test
+    void payslipLinesCarryTheirKindAndAPlainLanguageExplanation() throws Exception {
+        String hrToken = loginAndReadToken("hr-api@example.test", HR_PASSWORD);
+
+        mockMvc.perform(get("/payslips/{id}", otherEmployeePayslip.getId())
+                        .header("Authorization", bearerToken(hrToken)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lines[0].kind").value("GROSS"))
+                .andExpect(jsonPath("$.lines[1].kind").value("CONTRIBUTION"))
+                .andExpect(jsonPath("$.lines[1].explanation")
+                        .value("10% of your gross salary (1,000.00) is paid as a contribution."))
+                .andExpect(jsonPath("$.lines[2].kind").value("TAX"))
+                .andExpect(jsonPath("$.lines[3].kind").value("NET"));
+    }
+
+    @Test
     void administratorCannotReadAnotherEmployeesPayslipOrExplanation() throws Exception {
         String adminToken = loginAndReadToken("admin-api@example.test", ADMIN_PASSWORD);
         MvcResult hidden = mockMvc.perform(get("/payslips/{id}", otherEmployeePayslip.getId())

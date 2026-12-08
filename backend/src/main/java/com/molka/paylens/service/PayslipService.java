@@ -1,6 +1,7 @@
 package com.molka.paylens.service;
 
 import com.molka.paylens.api.ResourceNotFoundException;
+import com.molka.paylens.payroll.PayrollRule;
 import com.molka.paylens.persistence.dto.PayslipDto;
 import com.molka.paylens.persistence.dto.PayslipLineDto;
 import com.molka.paylens.persistence.entity.Payslip;
@@ -49,7 +50,9 @@ public class PayslipService {
                         line.getRuleId(),
                         line.getLabel(),
                         line.getAmount(),
-                        line.getInputs()))
+                        line.getInputs(),
+                        PayrollRule.kindOf(line.getRuleId()),
+                        PayrollRule.explain(line.getRuleId(), line.getInputs())))
                 .toList();
         return new PayslipDto(
                 payslip.getId(),

@@ -17,10 +17,6 @@ public final class PayrollRulesEngine {
     private static final int FIRST_BRACKET_NUMBER = 1;
     private static final RoundingMode MONEY_ROUNDING_MODE = RoundingMode.HALF_UP;
     private static final BigDecimal ZERO = new BigDecimal("0.00");
-    private static final String GROSS_SALARY_RULE_ID = "GROSS_SALARY_INPUT";
-    private static final String CONTRIBUTION_RULE_ID = "FLAT_CONTRIBUTION";
-    private static final String TAX_BRACKET_RULE_ID_PREFIX = "TAX_BRACKET_";
-    private static final String NET_PAY_RULE_ID = "NET_PAY_TOTAL";
 
     private final PayrollRulesConfig configuration;
 
@@ -56,11 +52,11 @@ public final class PayrollRulesEngine {
             BigDecimal contribution) {
         List<PayrollLine> lines = new ArrayList<>();
         lines.add(new PayrollLine(
-                GROSS_SALARY_RULE_ID,
+                PayrollRule.GROSS_SALARY.ruleId(),
                 grossSalary,
                 Map.of("grossSalary", grossSalary)));
         lines.add(new PayrollLine(
-                CONTRIBUTION_RULE_ID,
+                PayrollRule.FLAT_CONTRIBUTION.ruleId(),
                 contribution,
                 Map.of(
                         "grossSalary", grossSalary,
@@ -103,7 +99,7 @@ public final class PayrollRulesEngine {
         }
 
         return new PayrollLine(
-                TAX_BRACKET_RULE_ID_PREFIX + bracketNumber,
+                PayrollRule.taxBracketId(bracketNumber),
                 taxAmount,
                 inputs);
     }
@@ -130,7 +126,7 @@ public final class PayrollRulesEngine {
             BigDecimal tax,
             BigDecimal netPay) {
         return new PayrollLine(
-                NET_PAY_RULE_ID,
+                PayrollRule.NET_PAY.ruleId(),
                 netPay,
                 Map.of(
                         "grossSalary", grossSalary,

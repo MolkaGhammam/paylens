@@ -1,5 +1,6 @@
 package com.molka.paylens.seed;
 
+import com.molka.paylens.payroll.PayrollRule;
 import com.molka.paylens.payroll.PayrollRulesEngine;
 import com.molka.paylens.payroll.PayslipResult;
 import com.molka.paylens.persistence.entity.Employee;
@@ -66,7 +67,7 @@ public class DemoDataSeeder implements ApplicationRunner {
         Payslip payslip = new Payslip(employee, run, result.grossSalary(),
                 result.contribution(), result.tax(), result.netPay());
         result.lines().forEach(line -> payslip.addLine(new PayslipLine(
-                line.ruleId(), labelFor(line.ruleId()), line.amount(), line.inputs())));
+                line.ruleId(), PayrollRule.labelFor(line.ruleId()), line.amount(), line.inputs())));
         payslips.save(payslip);
     }
 
@@ -77,13 +78,5 @@ public class DemoDataSeeder implements ApplicationRunner {
             employee.updateProfile(name, employee.getEmail());
         }
         return employee;
-    }
-
-    private String labelFor(String ruleId) {
-        if (ruleId.equals("GROSS_SALARY_INPUT")) return "Gross salary";
-        if (ruleId.equals("FLAT_CONTRIBUTION")) return "Flat contribution";
-        if (ruleId.startsWith("TAX_BRACKET_")) return "Tax bracket " + ruleId.substring("TAX_BRACKET_".length());
-        if (ruleId.equals("NET_PAY_TOTAL")) return "Net pay";
-        throw new IllegalArgumentException("Unrecognized payroll rule: " + ruleId);
     }
 }
