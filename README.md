@@ -10,6 +10,7 @@ An independently developed portfolio project that turns fictional salary calcula
 
 ![Status](https://img.shields.io/badge/Status-Active%20development-2563EB?style=for-the-badge)
 ![Stage](https://img.shields.io/badge/Stage-Early%20MVP-0B1736?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-2.0%20in%20progress-2563EB?style=for-the-badge)
 
 [The idea](#the-problem) &nbsp; | &nbsp; [Features](#core-features) &nbsp; | &nbsp; [Architecture](#system-architecture) &nbsp; | &nbsp; [Getting started](#getting-started) &nbsp; | &nbsp; [Roadmap](#roadmap)
 
@@ -270,7 +271,15 @@ The calculation logic lives in `backend/src/main/java/com/molka/paylens/payroll/
 
 ## Roadmap
 
-PayLens is at the beginning of its V2 development. Current work focuses on the interface, account experience and making payroll explanations easier to understand. Planned areas include period-aware payroll workflows, richer employee views, verified and versioned payroll rules, and better testing and deployment tooling. Later ideas include simulation, PDF export and localization.
+This is the second version of PayLens, and it is still being improved. Version 2 so far brings:
+
+- **Separate workspaces per role.** Employees see their own pay, HR runs payroll, and administrators manage accounts and access without seeing anyone's salary.
+- **Payslips explained step by step.** Gross salary, each deduction with what it is and how it was calculated, and take-home pay, written for people reading their first payslips.
+- **Pay months.** Every payslip belongs to a month, employees can browse their history, and an employee cannot be paid twice for the same month.
+- **Guided payroll for HR.** Choose a month, an employee and a salary, and see what the person will receive before confirming.
+- **A fictional demo company.** Nine people paid over six months, calculated by the engine and rebuilt every night.
+
+Next: paying the whole team for a month in one step, a draft and review stage before payslips are published, verified and versioned payroll rules, and better testing and deployment tooling. Later ideas include simulation, PDF export and localization.
 
 These are plans, not completed features. See the [V2 roadmap](docs/PAYLENS_V2_ROADMAP.md) and [product gap audit](docs/PRODUCT_GAPS.md) for details and limitations.
 

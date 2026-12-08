@@ -6,19 +6,21 @@ All endpoints except `POST /auth/login` require `Authorization: Bearer <JWT>`. A
 | --- | --- | --- |
 | POST | `/auth/login` | Public; accepts `email` and `password`, returns `token`, `tokenType` and `expiresAt`. Invalid credentials receive a generic 401. |
 | GET | `/auth/me` | Authenticated; returns the current user's ID, display name, first and last name, optional phone, preferred language, email and role; it never returns the password hash. |
-| PATCH | `/auth/me` | Authenticated; updates only first name, last name, optional phone and preferred language. Email and role are read-only. |
-| POST | `/auth/logout` | Authenticated; revokes all existing sessions for the current account. |
+| PATCH | `/auth/me` | Authenticated; updates only first name, last name, optional phone and preferred language. Email and role are read-only. Shared demo accounts receive 403 here and on password change. |
+| POST | `/auth/logout` | Authenticated; revokes all existing sessions for the current account. On a shared fictional demo account it ends only the caller's session in the browser, so other visitors stay signed in. |
 | POST | `/auth/change-password` | Authenticated; requires the current password, new password and confirmation, and revokes existing sessions after a successful change. |
 | GET | `/employees` | HR only; search by stored name or email and page through DTOs. |
-| GET | `/payslips/me` | Authenticated; returns the current user's payslips. |
+| GET | `/admin/accounts` | Administrators only; search accounts and see each role, with counts per role. Returns no salary data. |
+| GET | `/payslips/me` | Authenticated; returns the current user's payslips, newest pay month first. |
 | GET | `/payslips/{id}` | Owner or HR. A non-HR user receives the same 404 for a missing or another employee's payslip. |
 | GET | `/payslips/{id}/explanation` | Same access rule as the payslip; returns the stored lines formatted as a single newline-separated string. |
-| POST | `/payroll-runs` | HR only; accepts an `entries` array of objects with `employeeId` and `grossSalary`, and returns the created run. Creation is transactional. |
+| POST | `/payroll-runs` | HR only; accepts a `period` (`YYYY-MM`, at most one month ahead) and an `entries` array of objects with `employeeId` and a `grossSalary` above 0. An employee may appear once per run and be paid once per month: a second payslip for the same month returns 409. Creation is transactional. |
+| POST | `/payroll-runs/preview` | HR only; accepts `grossSalary` and returns the calculated contribution, tax and net pay without saving anything. |
 | GET | `/payroll-runs` | HR only; accepts `page` and `size`, defaults to 20 items, caps size at 100, and orders by `createdAt` descending then ID descending. |
 
 Each payslip line contains `ruleId`, `label`, `amount`, `inputs`, `kind` (`GROSS`, `CONTRIBUTION`, `TAX`, `NET` or `OTHER`) and `explanation`, a plain-language sentence the server writes from the stored inputs (`null` for a rule PayLens no longer recognises). The employee view renders these directly and does not call the explanation endpoint.
 
-The list response contains `runs`, `page`, `pageSize`, `totalRuns` and `totalPages`. The frontend creation form sends one employee entry, although the backend accepts multiple entries.
+The list response contains `runs`, `page`, `pageSize`, `totalRuns` and `totalPages`. Each run has `id`, `createdAt`, `period`, `payslipCount`, `totalGross` and `totalNet`. Payslips include their `period`. The frontend creation form sends one employee entry, although the backend accepts multiple entries.
 
 ```http
 GET /payslips/42/explanation HTTP/1.1
