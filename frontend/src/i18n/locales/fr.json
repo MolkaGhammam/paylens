@@ -1,0 +1,20 @@
+{
+  "brand": "Paylens",
+  "language": {
+    "label": "Langue",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "currency": "TND",
+  "hello": {
+    "title": "Bonjour, {{company}}",
+    "source": "Ce nom a été lu dans la base de données.",
+    "amountLabel": "Montant d'exemple",
+    "error": "Le serveur est inaccessible.",
+    "loading": "Chargement"
+  },
+  "api": {
+    "HELLO": "Tout est connecté."
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "brand": "Paylens",
+  "language": {
+    "label": "اللغة",
+    "en": "English",
+    "fr": "Français",
+    "ar": "العربية"
+  },
+  "currency": "د.ت",
+  "hello": {
+    "title": "مرحباً، {{company}}",
+    "source": "تمت قراءة هذا الاسم من قاعدة البيانات.",
+    "amountLabel": "مبلغ تجريبي",
+    "error": "تعذّر الاتصال بالخادم.",
+    "loading": "جارٍ التحميل"
+  },
+  "api": {
+    "HELLO": "كل شيء متصل."
+  }
+}
