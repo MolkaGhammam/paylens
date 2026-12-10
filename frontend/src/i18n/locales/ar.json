@@ -106,5 +106,57 @@
     "dayMonth": "{{day}} {{month}}",
     "dayMonthTime": "{{day}} {{month}}، {{time}}",
     "full": "{{day}} {{month}} {{year}}"
+  },
+  "home": {
+    "hello": "مرحباً، <strong>{{name}}</strong>",
+    "latest": "آخر كشف أجر لك هو كشف {{month}}. تلقيت <more><amount/> زيادة</more> مقارنة ب{{previous}}.",
+    "listTitle": "كشوف أجري · الأجر الصافي بالدينار",
+    "afterApproval": "بعد اعتماد الأجور",
+    "notReady": "غير جاهز بعد",
+    "vs": "<diff/> مقابل {{month}}",
+    "sameAs": "مثل {{month}}",
+    "open": "فتح"
+  },
+  "payslip": {
+    "steps": {
+      "GROSS": "الأجر الخام",
+      "CNSS_EMPLOYEE": "الضمان الاجتماعي",
+      "TAXES": "الضرائب المقتطعة"
+    },
+    "official": {
+      "GROSS": "salaire brut",
+      "CNSS_EMPLOYEE": "CNSS",
+      "TAXES": "IRPP + CSS"
+    },
+    "doorTop": "أجرك الصافي، {{currency}}",
+    "paid": "دُفع يوم {{date}}",
+    "notReadyDoor": "غير جاهز",
+    "waiting": "في انتظار الاعتماد",
+    "notReadyTitle": "غير جاهز بعد",
+    "notReadyText": "يظهر كشف أجر {{month}} هنا بعد أن يعتمده قسم الأجور، عادةً في آخر يوم عمل.",
+    "compare": {
+      "SALARY_RAISE": "<diff/> مقارنة ب{{month}}: ارتفع أجرك من <from/> إلى <to/> منذ {{since}}.",
+      "SAME_AS_PREVIOUS": "مثل {{month}}."
+    },
+    "comparePhone": {
+      "SALARY_RAISE": "<diff/> مقارنة ب{{month}}: زيادتك منذ {{since}}."
+    },
+    "rule": "قواعد {{version}} · احتُسب يوم {{date}} على الساعة {{time}} · محفوظ ولا يُعاد احتسابه",
+    "tapHint": "المس خطوة لعرض التفاصيل · قواعد {{version}}",
+    "details": "سبب هذه المبالغ",
+    "months": "الشهر",
+    "doorTopPhone": "{{period}} · الأجر الصافي، {{currency}}"
+  },
+  "why": {
+    "MONTHLY_SALARY": "الأجر الشهري في عقدك",
+    "DAYS_WORKED": "أيام العمل",
+    "CNSS_CALC": "<base/> × <rate/>٪",
+    "CNSS_COVERS": "التقاعد، الصحة، البطالة",
+    "IRPP": "الضريبة على الدخل",
+    "CSS": "المساهمة الاجتماعية التضامنية",
+    "ANNUAL_TAXABLE": "على دخل سنوي خاضع للضريبة قدره",
+    "value": {
+      "FULL_MONTH": "شهر كامل"
+    }
   }
 }

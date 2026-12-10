@@ -7,6 +7,7 @@ export interface Person {
   /** Arabic spelling of the name, used only in the header when the interface is in Arabic. */
   fullNameAr: string
   firstName: string
+  firstNameAr: string
   role: Role
   email: string
 }
@@ -17,6 +18,7 @@ export const PEOPLE: readonly Person[] = [
     fullName: 'Amira Ben Salah',
     fullNameAr: 'أميرة بن صالح',
     firstName: 'Amira',
+    firstNameAr: 'أميرة',
     role: 'EMPLOYEE',
     email: 'amira@medina-co.tn',
   },
@@ -25,6 +27,7 @@ export const PEOPLE: readonly Person[] = [
     fullName: 'Karim Haddad',
     fullNameAr: 'كريم حداد',
     firstName: 'Karim',
+    firstNameAr: 'كريم',
     role: 'HR',
     email: 'karim@medina-co.tn',
   },
@@ -33,6 +36,7 @@ export const PEOPLE: readonly Person[] = [
     fullName: 'Leila Trabelsi',
     fullNameAr: 'ليلى الطرابلسي',
     firstName: 'Leila',
+    firstNameAr: 'ليلى',
     role: 'PAYROLL',
     email: 'leila@medina-co.tn',
   },
@@ -41,6 +45,7 @@ export const PEOPLE: readonly Person[] = [
     fullName: 'Sami Mansour',
     fullNameAr: 'سامي المنصور',
     firstName: 'Sami',
+    firstNameAr: 'سامي',
     role: 'ADMIN',
     email: 'sami@medina-co.tn',
   },

@@ -106,5 +106,57 @@
     "dayMonth": "{{day}} {{month}}",
     "dayMonthTime": "{{day}} {{month}}, {{time}}",
     "full": "{{day}} {{month}} {{year}}"
+  },
+  "home": {
+    "hello": "Hello, <strong>{{name}}</strong>",
+    "latest": "Your latest payslip is {{month}}. You received <more><amount/> more</more> than in {{previous}}.",
+    "listTitle": "My payslips · net pay in TND",
+    "afterApproval": "after payroll approval",
+    "notReady": "Not ready yet",
+    "vs": "<diff/> vs {{month}}",
+    "sameAs": "same as {{month}}",
+    "open": "Open"
+  },
+  "payslip": {
+    "steps": {
+      "GROSS": "Gross salary",
+      "CNSS_EMPLOYEE": "Social security",
+      "TAXES": "Taxes withheld"
+    },
+    "official": {
+      "GROSS": "salaire brut",
+      "CNSS_EMPLOYEE": "CNSS",
+      "TAXES": "retenue IRPP + CSS"
+    },
+    "doorTop": "Your net pay, {{currency}}",
+    "paid": "Paid {{date}}",
+    "notReadyDoor": "Not ready",
+    "waiting": "waiting for approval",
+    "notReadyTitle": "Not ready yet",
+    "notReadyText": "Your {{month}} payslip appears here once payroll approves it, usually on the last working day.",
+    "compare": {
+      "SALARY_RAISE": "<diff/> compared with {{month}}: your salary went from <from/> to <to/> on {{since}}.",
+      "SAME_AS_PREVIOUS": "Same as {{month}}."
+    },
+    "comparePhone": {
+      "SALARY_RAISE": "<diff/> compared with {{month}}: your raise from {{since}}."
+    },
+    "rule": "Rules {{version}} · calculated {{date}} at {{time}} · saved, never recalculated",
+    "tapHint": "Tap a step for details · rules {{version}}",
+    "details": "Why these amounts",
+    "months": "Month",
+    "doorTopPhone": "{{period}} · net pay, {{currency}}"
+  },
+  "why": {
+    "MONTHLY_SALARY": "Monthly salary in your contract",
+    "DAYS_WORKED": "Days worked",
+    "CNSS_CALC": "<base/> × <rate/>%",
+    "CNSS_COVERS": "Pension, health, unemployment",
+    "IRPP": "Income tax, IRPP",
+    "CSS": "Solidarity contribution, CSS",
+    "ANNUAL_TAXABLE": "On yearly taxable income of",
+    "value": {
+      "FULL_MONTH": "Full month"
+    }
   }
 }

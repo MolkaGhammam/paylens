@@ -58,3 +58,9 @@ export function formatDayMonthTime(t: TFunction, iso: string): string {
   const p = partsOf(iso)
   return t('date.dayMonthTime', { day: p.day, month: t(`month.short.${p.month}`), time: p.time })
 }
+
+/** "1 November", "30 novembre": day and full month name. */
+export function formatDayLongMonth(t: TFunction, iso: string): string {
+  const p = partsOf(iso)
+  return t('date.dayMonth', { day: p.day, month: t(`month.long.${p.month}`) })
+}

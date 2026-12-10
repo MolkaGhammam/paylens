@@ -106,5 +106,57 @@
     "dayMonth": "{{day}} {{month}}",
     "dayMonthTime": "{{day}} {{month}}, {{time}}",
     "full": "{{day}} {{month}} {{year}}"
+  },
+  "home": {
+    "hello": "Bonjour, <strong>{{name}}</strong>",
+    "latest": "Votre dernier bulletin est celui de {{month}}. Vous avez reçu <more><amount/> de plus</more> qu'en {{previous}}.",
+    "listTitle": "Mes bulletins · net à payer en TND",
+    "afterApproval": "après approbation de la paie",
+    "notReady": "Pas encore prêt",
+    "vs": "<diff/> vs {{month}}",
+    "sameAs": "identique à {{month}}",
+    "open": "Ouvrir"
+  },
+  "payslip": {
+    "steps": {
+      "GROSS": "Salaire brut",
+      "CNSS_EMPLOYEE": "Sécurité sociale",
+      "TAXES": "Impôts retenus"
+    },
+    "official": {
+      "GROSS": "salaire brut",
+      "CNSS_EMPLOYEE": "CNSS",
+      "TAXES": "retenue à la source"
+    },
+    "doorTop": "Votre net à payer, {{currency}}",
+    "paid": "Payé le {{date}}",
+    "notReadyDoor": "Pas prêt",
+    "waiting": "en attente d'approbation",
+    "notReadyTitle": "Pas encore prêt",
+    "notReadyText": "Votre bulletin de {{month}} apparaît ici dès que la paie l'approuve, en général le dernier jour ouvré.",
+    "compare": {
+      "SALARY_RAISE": "<diff/> par rapport à {{month}} : votre salaire est passé de <from/> à <to/> le {{since}}.",
+      "SAME_AS_PREVIOUS": "Identique à {{month}}."
+    },
+    "comparePhone": {
+      "SALARY_RAISE": "<diff/> par rapport à {{month}} : votre augmentation du {{since}}."
+    },
+    "rule": "Règles {{version}} · calculé le {{date}} à {{time}} · enregistré, jamais recalculé",
+    "tapHint": "Touchez une étape pour les détails · règles {{version}}",
+    "details": "Pourquoi ces montants",
+    "months": "Mois",
+    "doorTopPhone": "{{period}} · net à payer, {{currency}}"
+  },
+  "why": {
+    "MONTHLY_SALARY": "Salaire mensuel de votre contrat",
+    "DAYS_WORKED": "Jours travaillés",
+    "CNSS_CALC": "<base/> × <rate/> %",
+    "CNSS_COVERS": "Retraite, santé, chômage",
+    "IRPP": "Impôt sur le revenu, IRPP",
+    "CSS": "Contribution sociale de solidarité, CSS",
+    "ANNUAL_TAXABLE": "Sur un revenu annuel imposable de",
+    "value": {
+      "FULL_MONTH": "Mois complet"
+    }
   }
 }
