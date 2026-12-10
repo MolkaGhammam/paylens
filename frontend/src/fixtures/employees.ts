@@ -6,6 +6,8 @@ export interface Employee {
   number: string
   fullName: string
   hireDate: string
+  /** A job code such as ACCOUNTANT; the frontend owns the words. */
+  job?: string
   /** Null means HR has not entered it yet, which blocks the run. */
   familySituation: FamilySituation | null
   children: number | null
@@ -49,6 +51,7 @@ export const EMPLOYEES: Employee[] = [
     number: '0042',
     fullName: 'Amira Ben Salah',
     hireDate: '2024-03-01',
+    job: 'ACCOUNTANT',
     familySituation: 'SINGLE',
     children: 0,
     salary: { gross: '3000.000', since: '2026-11-01', previousGross: '2800.000' },

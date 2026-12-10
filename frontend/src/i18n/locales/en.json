@@ -288,5 +288,56 @@
     "APPROVED": "Approved",
     "BACK_TO_DRAFT": "Back to draft: {{name}} salary <from/> to <to/>",
     "list": "Changes"
+  },
+  "myDetails": {
+    "title": "My <strong>details</strong>",
+    "me": "Me",
+    "job": "Job",
+    "jobSince": "{{job}}, since {{date}}",
+    "since": "since {{date}}",
+    "paidOn": "Paid on",
+    "paidOnValue": "last working day of the month",
+    "note": "Family situation changed? It can lower your tax. Tell HR ({{name}}).",
+    "jobs": {
+      "ACCOUNTANT": "Accountant"
+    }
+  },
+  "rules": {
+    "title": "Payroll <strong>rules</strong>",
+    "inForce": "Version <strong>{{version}}</strong>, in force from {{from}} to {{to}}.",
+    "source": "Source: Loi de finances 2026 (JORT) and CNSS rates. Version {{next}} starts {{date}}, with CSS at {{cssRate}}%.",
+    "label": {
+      "CNSS_EMPLOYEE": "CNSS, employee",
+      "CNSS_EMPLOYER": "CNSS, employer",
+      "PROFESSIONAL_EXPENSES": "Professional expenses",
+      "FAMILY_DEDUCTIONS": "Family deductions",
+      "IRPP": "Income tax, IRPP",
+      "CSS": "Solidarity, CSS"
+    },
+    "value": {
+      "RATE": "{{rate}}%",
+      "PROFESSIONAL_EXPENSES": "{{rate}}%, max <cap/> a year",
+      "FAMILY_DEDUCTIONS": "<head/> head of household, <child/> per child (max {{max}})",
+      "IRPP": "{{brackets}} brackets, {{from}}% to {{to}}%",
+      "CSS": "{{rate}}% if yearly income above <threshold/>"
+    }
+  },
+  "users": {
+    "title": "{{count}} <strong>people</strong>",
+    "showMore": "Show {{count}} more",
+    "note": "One role per person. HR edits salaries, Payroll approves them: never the same person.",
+    "role": {
+      "ADMIN": "Admin",
+      "PAYROLL": "Payroll",
+      "HR": "HR",
+      "EMPLOYEE": "Employee"
+    }
+  },
+  "company": {
+    "title": "Company <strong>settings</strong>",
+    "name": "Company name",
+    "cnss": "CNSS employer no.",
+    "taxId": "Tax ID (matricule fiscal)",
+    "language": "Default language for new users"
   }
 }

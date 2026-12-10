@@ -316,5 +316,56 @@
     "APPROVED": "اعتُمدت",
     "BACK_TO_DRAFT": "عودة إلى المسودة: أجر {{name}} من <from/> إلى <to/>",
     "list": "التغييرات"
+  },
+  "myDetails": {
+    "title": "<strong>معطياتي</strong>",
+    "me": "أنا",
+    "job": "الوظيفة",
+    "jobSince": "{{job}}، منذ {{date}}",
+    "since": "منذ {{date}}",
+    "paidOn": "يُدفع في",
+    "paidOnValue": "آخر يوم عمل من الشهر",
+    "note": "تغيّرت وضعيتك العائلية؟ قد يخفّض ذلك ضريبتك. أعلم الموارد البشرية ({{name}}).",
+    "jobs": {
+      "ACCOUNTANT": "محاسبة"
+    }
+  },
+  "rules": {
+    "title": "قواعد <strong>الأجور</strong>",
+    "inForce": "الإصدار <strong>{{version}}</strong>، ساري المفعول من {{from}} إلى {{to}}.",
+    "source": "المصدر: قانون المالية 2026 (الرائد الرسمي) ونسب الصندوق الوطني للضمان الاجتماعي. يبدأ الإصدار {{next}} في {{date}}، مع المساهمة التضامنية بنسبة {{cssRate}}٪.",
+    "label": {
+      "CNSS_EMPLOYEE": "CNSS، الأجير",
+      "CNSS_EMPLOYER": "CNSS، المؤجّر",
+      "PROFESSIONAL_EXPENSES": "المصاريف المهنية",
+      "FAMILY_DEDUCTIONS": "الطرح العائلي",
+      "IRPP": "الضريبة على الدخل",
+      "CSS": "التضامن، CSS"
+    },
+    "value": {
+      "RATE": "{{rate}}٪",
+      "PROFESSIONAL_EXPENSES": "{{rate}}٪، بحد أقصى <cap/> في السنة",
+      "FAMILY_DEDUCTIONS": "<head/> رب أسرة، <child/> لكل طفل (حتى {{max}})",
+      "IRPP": "{{brackets}} شرائح، من {{from}}٪ إلى {{to}}٪",
+      "CSS": "{{rate}}٪ إذا تجاوز الدخل السنوي <threshold/>"
+    }
+  },
+  "users": {
+    "title": "{{count}} <strong>أشخاص</strong>",
+    "showMore": "عرض {{count}} أخرى",
+    "note": "دور واحد لكل شخص. الموارد البشرية تعدّل الأجور والأجور تعتمدها: ليس الشخص نفسه أبداً.",
+    "role": {
+      "ADMIN": "مدير",
+      "PAYROLL": "الأجور",
+      "HR": "موارد بشرية",
+      "EMPLOYEE": "موظف"
+    }
+  },
+  "company": {
+    "title": "إعدادات <strong>الشركة</strong>",
+    "name": "اسم الشركة",
+    "cnss": "رقم المؤجّر في CNSS",
+    "taxId": "المعرّف الجبائي (matricule fiscal)",
+    "language": "اللغة الافتراضية للمستخدمين الجدد"
   }
 }

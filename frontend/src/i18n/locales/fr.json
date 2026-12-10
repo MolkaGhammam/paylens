@@ -295,5 +295,56 @@
     "APPROVED": "Approuvée",
     "BACK_TO_DRAFT": "Retour en brouillon : salaire de {{name}} de <from/> à <to/>",
     "list": "Changements"
+  },
+  "myDetails": {
+    "title": "Mes <strong>informations</strong>",
+    "me": "Moi",
+    "job": "Poste",
+    "jobSince": "{{job}}, depuis le {{date}}",
+    "since": "depuis le {{date}}",
+    "paidOn": "Payé le",
+    "paidOnValue": "dernier jour ouvré du mois",
+    "note": "Votre situation familiale a changé ? Cela peut baisser votre impôt. Prévenez les RH ({{name}}).",
+    "jobs": {
+      "ACCOUNTANT": "Comptable"
+    }
+  },
+  "rules": {
+    "title": "Règles de <strong>paie</strong>",
+    "inForce": "Version <strong>{{version}}</strong>, en vigueur du {{from}} au {{to}}.",
+    "source": "Source : Loi de finances 2026 (JORT) et taux CNSS. La version {{next}} commence le {{date}}, avec la CSS à {{cssRate}} %.",
+    "label": {
+      "CNSS_EMPLOYEE": "CNSS, salarié",
+      "CNSS_EMPLOYER": "CNSS, employeur",
+      "PROFESSIONAL_EXPENSES": "Frais professionnels",
+      "FAMILY_DEDUCTIONS": "Déductions familiales",
+      "IRPP": "Impôt sur le revenu, IRPP",
+      "CSS": "Solidarité, CSS"
+    },
+    "value": {
+      "RATE": "{{rate}} %",
+      "PROFESSIONAL_EXPENSES": "{{rate}} %, plafonné à <cap/> par an",
+      "FAMILY_DEDUCTIONS": "<head/> chef de famille, <child/> par enfant (max {{max}})",
+      "IRPP": "{{brackets}} tranches, de {{from}} % à {{to}} %",
+      "CSS": "{{rate}} % si le revenu annuel dépasse <threshold/>"
+    }
+  },
+  "users": {
+    "title": "{{count}} <strong>personnes</strong>",
+    "showMore": "Afficher {{count}} de plus",
+    "note": "Un rôle par personne. Les RH modifient les salaires, la Paie les approuve : jamais la même personne.",
+    "role": {
+      "ADMIN": "Admin",
+      "PAYROLL": "Paie",
+      "HR": "RH",
+      "EMPLOYEE": "Employé"
+    }
+  },
+  "company": {
+    "title": "Paramètres de la <strong>société</strong>",
+    "name": "Nom de la société",
+    "cnss": "N° employeur CNSS",
+    "taxId": "Identifiant fiscal (matricule fiscal)",
+    "language": "Langue par défaut des nouveaux utilisateurs"
   }
 }
