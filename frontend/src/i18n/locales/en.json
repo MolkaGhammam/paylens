@@ -59,7 +59,8 @@
     "email": "Email",
     "password": "Password",
     "submit": "Sign in",
-    "unknown": "Use one of the demo people below.",
+    "invalid": "Wrong email or password.",
+    "failed": "The server cannot be reached.",
     "demo": "Demo: sign in as",
     "people": {
       "amira": "Amira",

@@ -59,7 +59,8 @@
     "email": "E-mail",
     "password": "Mot de passe",
     "submit": "Se connecter",
-    "unknown": "Utilisez l'une des personnes de démonstration ci-dessous.",
+    "invalid": "E-mail ou mot de passe incorrect.",
+    "failed": "Le serveur est inaccessible.",
     "demo": "Démo : se connecter en tant que",
     "people": {
       "amira": "Amira",

@@ -5,31 +5,34 @@ import { Button } from '../components/Button'
 import { Door } from '../components/Door'
 import { Field } from '../components/Field'
 import { LanguageSwitch } from '../components/LanguageSwitch'
-import { HOME_BY_ROLE, PEOPLE, type Person } from '../fixtures/people'
+import { ApiError } from '../api'
 import { useSession } from '../session/SessionContext'
+import { HOME_BY_ROLE } from '../session/types'
 import './SignInPage.css'
 
-/**
- * Phase 0 sign-in: no password is checked. The email picks one of four demo people and the
- * role is kept in memory. Real sign-in is US-01 in Phase 1.
- */
+const DEMO_PEOPLE = ['amira', 'karim', 'leila', 'sami']
+const DEMO_PASSWORD = 'password'
+
 export function SignInPage() {
   const { t } = useTranslation()
   const { signIn } = useSession()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('amira@medina-co.tn')
-  const [unknown, setUnknown] = useState(false)
+  const [username, setUsername] = useState('amira@medina-co.tn')
+  const [password, setPassword] = useState(DEMO_PASSWORD)
+  const [error, setError] = useState<string>()
 
-  function enter(person: Person) {
-    signIn(person)
-    navigate(HOME_BY_ROLE[person.role])
+  async function enter(name: string, secret: string) {
+    try {
+      const person = await signIn(name, secret)
+      navigate(HOME_BY_ROLE[person.role])
+    } catch (e) {
+      setError(t(e instanceof ApiError && e.code === 'INVALID_CREDENTIALS' ? 'signIn.invalid' : 'signIn.failed'))
+    }
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    const person = PEOPLE.find((p) => p.email === email.trim().toLowerCase())
-    if (person) enter(person)
-    else setUnknown(true)
+    void enter(username, password)
   }
 
   return (
@@ -51,11 +54,11 @@ export function SignInPage() {
             type="email"
             dir="ltr"
             autoComplete="username"
-            value={email}
-            error={unknown ? t('signIn.unknown') : undefined}
+            value={username}
+            error={error}
             onChange={(event) => {
-              setEmail(event.target.value)
-              setUnknown(false)
+              setUsername(event.target.value)
+              setError(undefined)
             }}
           />
           <Field
@@ -64,7 +67,8 @@ export function SignInPage() {
             type="password"
             dir="ltr"
             autoComplete="current-password"
-            defaultValue="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
           />
         </div>
         <div className="signin__actions">
@@ -72,11 +76,11 @@ export function SignInPage() {
         </div>
         <div className="signin__demo">
           {t('signIn.demo')}{' '}
-          {PEOPLE.map((person, index) => (
-            <span key={person.id}>
+          {DEMO_PEOPLE.map((id, index) => (
+            <span key={id}>
               {index > 0 && ' · '}
-              <button type="button" className="signin__demo-link" onClick={() => enter(person)}>
-                {t(`signIn.people.${person.id}`)}
+              <button type="button" className="signin__demo-link" onClick={() => void enter(`${id}@medina-co.tn`, DEMO_PASSWORD)}>
+                {t(`signIn.people.${id}`)}
               </button>
             </span>
           ))}

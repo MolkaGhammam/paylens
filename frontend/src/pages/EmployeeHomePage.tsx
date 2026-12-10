@@ -35,7 +35,7 @@ export function EmployeeHomePage() {
   const language = useLanguage()
   const { person } = useSession()
   const latest = AMIRA_PAYSLIPS.find((p) => p.status === 'APPROVED')
-  const name = person ? (language === 'ar' ? person.firstNameAr : person.firstName) : ''
+  const name = (language === 'ar' ? person?.fullNameAr : person?.fullName)?.split(' ')[0] ?? ''
 
   return (
     <AppShell>
