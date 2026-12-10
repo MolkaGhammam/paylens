@@ -16,5 +16,18 @@
   },
   "api": {
     "HELLO": "Tout est connecté."
+  },
+  "nav": {
+    "label": "Principal",
+    "myPayslips": "Mes bulletins",
+    "myDetails": "Mes informations",
+    "employees": "Employés",
+    "runs": "Paies",
+    "history": "Historique",
+    "rules": "Règles",
+    "users": "Utilisateurs",
+    "company": "Société",
+    "signOut": "Se déconnecter",
+    "signIn": "Se connecter"
   }
 }

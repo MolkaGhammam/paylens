@@ -16,5 +16,18 @@
   },
   "api": {
     "HELLO": "Everything is connected."
+  },
+  "nav": {
+    "label": "Main",
+    "myPayslips": "My payslips",
+    "myDetails": "My details",
+    "employees": "Employees",
+    "runs": "Payroll runs",
+    "history": "History",
+    "rules": "Rules",
+    "users": "Users",
+    "company": "Company",
+    "signOut": "Sign out",
+    "signIn": "Sign in"
   }
 }
