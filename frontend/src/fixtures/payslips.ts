@@ -1,4 +1,8 @@
-import { AMIRA_NOVEMBER_NET, AMIRA_OCTOBER_NET, RULE_VERSION } from './storyline'
+import { RULE_VERSION } from './storyline'
+import { amiraNet, difference } from './totals'
+
+const AMIRA_NOVEMBER_NET = amiraNet('2026-11')
+const AMIRA_OCTOBER_NET = amiraNet('2026-10')
 
 /**
  * Amira's payslips, shaped like the future API response (US-06, US-07, US-09).
@@ -92,7 +96,7 @@ export const AMIRA_PAYSLIPS: Payslip[] = [
     comparison: {
       code: 'SALARY_RAISE',
       previousPeriod: '2026-10',
-      difference: '124.256',
+      difference: difference(AMIRA_OCTOBER_NET, AMIRA_NOVEMBER_NET),
       salaryFrom: '2800.000',
       salaryTo: '3000.000',
       since: '2026-11-01',

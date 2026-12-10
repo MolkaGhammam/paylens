@@ -26,12 +26,12 @@ const BRACKETS: [upTo: number, rate: number][] = [
   [Infinity, 0.4],
 ]
 
-function toMillimes(decimal: string): number {
+export function toMillimes(decimal: string): number {
   const [whole, fraction = ''] = decimal.split('.')
   return Number(whole) * 1000 + Number(fraction.padEnd(3, '0').slice(0, 3))
 }
 
-function toDecimal(millimes: number): string {
+export function toDecimal(millimes: number): string {
   const sign = millimes < 0 ? '-' : ''
   const abs = Math.abs(millimes)
   return `${sign}${Math.trunc(abs / 1000)}.${String(abs % 1000).padStart(3, '0')}`
@@ -55,6 +55,11 @@ export function estimateNet({ gross, headOfHousehold, children }: EstimateInput)
   const irpp = Math.round(tax / 12)
   const css = taxable <= 5_000_000 ? 0 : Math.round((taxable * 0.005) / 12)
   return toDecimal(g - cnss - irpp - css)
+}
+
+export function estimateEmployerCost(gross: string): string {
+  const g = toMillimes(gross)
+  return toDecimal(g + Math.round((g * 1707) / 10_000))
 }
 
 export type GrossError = 'REQUIRED' | 'FORMAT' | 'POSITIVE'

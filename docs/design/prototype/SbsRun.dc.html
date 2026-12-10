@@ -74,7 +74,7 @@ a.row:hover{background:#F6F5FC}
             <button class="b1" onClick="{{ calc }}">Calculate</button>
           </sc-if>
           <sc-if value="{{ calculated }}" hint-placeholder-val="{{ false }}">
-            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0EEF6"><span>Total net pay</span><b style="font-weight: 600">11,433.391</b></div>
+            <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0EEF6"><span>Total net pay</span><b style="font-weight: 600">11,419.432</b></div>
             <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0EEF6"><span>Compared with November</span><span>+104.279</span></div>
             <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0EEF6"><span>Why</span><span>Sarra Mejri's raise, 1,700 to 1,850</span></div>
             <div style="display: flex; justify-content: space-between; padding: 6px 0"><span>Employer cost</span><span>18,614.130</span></div>
@@ -106,7 +106,7 @@ class Component extends DCLogic {
     const ready = 'background: #E8E5F6; color: #1F5FB0', warn = 'background: #FFF1E6; color: #8A3A0E; border: 1px solid #F3C7A6';
     const people = [['Hichem Jaziri', '5,200.000'], ['Youssef Gharbi', '3,000.000'], ['Walid Chaabane', '2,400.000'], ['Sarra Mejri', '1,850.000'], ['Amira Ben Salah', '3,000.000'], ['Nour Ayari', '450.000']]
       .map(([name, gross]) => { const bad = name === 'Sarra Mejri' && !fixed; return { name, gross, status: bad ? 'Family situation missing' : 'Ready', st: bad ? warn : ready }; });
-    const door = { 1: fixed ? ['Employees', '6 of 6', 'ready'] : ['Employees', '5 of 6', 'ready'], 2: calc ? ['Total net pay', '11,433.391', 'TND'] : ['Not calculated', 'Draft', 'yet'], 3: ['Total net pay', '11,433.391', 'ready to approve'], 4: ['December 2026', 'Approved', 'locked'] }[st];
+    const door = { 1: fixed ? ['Employees', '6 of 6', 'ready'] : ['Employees', '5 of 6', 'ready'], 2: calc ? ['Total net pay', '11,419.432', 'TND'] : ['Not calculated', 'Draft', 'yet'], 3: ['Total net pay', '11,419.432', 'ready to approve'], 4: ['December 2026', 'Approved', 'locked'] }[st];
     const go = (step) => () => this.setState({ step });
     return { stepper, people, s1: st === 1, s2: st === 2, s3: st === 3, s4: st === 4, notFixed: !fixed, nextOp: fixed ? 1 : 0.45,
       doorTop: door[0], doorBig: door[1], doorSub: door[2], doorBg: st === 4 ? '#2A2F6E' : '#1F5FB0',

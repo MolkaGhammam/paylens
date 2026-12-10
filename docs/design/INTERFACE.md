@@ -42,7 +42,7 @@ _The final interface direction, chosen 9 December 2026. The 16 HTML files in `pr
 - **Amira Ben Salah** (employee): raise from 2,800.000 to 3,000.000 on 1 November. November net **2,161.884**, +124.256 compared with October (2,037.628). December is not approved yet, so her December payslip shows "Not ready yet". Rule version on the payslip: "2026.1, calculated 26 Nov, never recalculated".
 - **Karim** (HR), **Leila** (payroll admin), **Sami** (system admin).
 - **Sarra Mejri**: family situation missing, which blocks the December run ("5 of 6 ready"); raise 1,700.000 to 1,850.000.
-- December run: total net **11,433.391**, +104.279 compared with November (11,329.112).
+- December run: total net **11,419.432**, +104.279 compared with November (11,315.153).
 - Official payslip terms in the glossary: salaire brut, CNSS, retenue IRPP + CSS, net à payer.
 
 ## Screens (16 files)

@@ -39,9 +39,11 @@ class SchemaMigrationTest {
 
     @Test
     void storesMoneyWithThreeDecimals() {
+        jdbc.update("UPDATE pay_period SET total_net = 1234.5 WHERE period_month = 11");
         BigDecimal net = jdbc.queryForObject(
                 "SELECT total_net FROM pay_period WHERE period_month = 11", BigDecimal.class);
-        assertThat(net).isEqualByComparingTo("11329.112");
+        jdbc.update("UPDATE pay_period SET total_net = NULL WHERE period_month = 11");
+        assertThat(net).isEqualByComparingTo("1234.500");
         assertThat(net.scale()).isEqualTo(3);
         Integer scale = jdbc.queryForObject("""
                 SELECT numeric_scale FROM information_schema.columns
