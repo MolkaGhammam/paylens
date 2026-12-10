@@ -10,7 +10,7 @@
 
 ```
 docker compose up -d
-cd backend && JWT_SECRET=any-text-of-32-characters-or-more SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run   # JDK 21
+cd backend && SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run   # JDK 21
 cd frontend && npm install && npm run dev
 ```
 

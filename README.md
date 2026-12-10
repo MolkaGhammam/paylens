@@ -9,14 +9,15 @@ Stack: Java 21 and Spring Boot 3.5 with PostgreSQL 16 and Flyway on the backend;
 You need Docker, JDK 21 and Node 24.
 
 ```
+cp .env.example .env        # then edit the values; .env is never committed
 docker compose up -d
-cd backend && JWT_SECRET=any-text-of-32-characters-or-more SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
+cd backend && SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 
 Open http://localhost:5173. Run the tests with `./mvnw verify` in `backend/` (needs Docker) and `npm test` in `frontend/`.
 
-Sign-in on the Welcome screen is a demo picker. Real sign-in is US-01 in Phase 1.
+In the dev profile you can sign in as Amira, Karim, Leila or Sami (password `password`) with the buttons on the Sign in screen.
 
 ## Read more
 

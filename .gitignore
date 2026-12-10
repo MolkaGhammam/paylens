@@ -6,17 +6,35 @@
 *.key
 *.p12
 *.jks
+secrets/
+application-local.*
 *.local
+.claude/settings.local.json
+
+# Database dumps
+*.dump
+*.sql.gz
+*.bak
+dumps/
 
 # Build output and dependencies
 backend/target/
 frontend/dist/
+build/
+out/
 node_modules/
 coverage/
 
-# Logs, editors, operating system files
+# Logs
 *.log
+
+# Editors and operating system files
 .idea/
 .vscode/
+.vs/
+*.iml
+.project
+.classpath
+.settings/
 .DS_Store
 Thumbs.db

@@ -72,5 +72,3 @@ Desktop artboards are 1280 px wide; content max width 1120 px.
 
 They were exported from a design canvas. Each file is plain HTML with inline styles inside an `<x-dc>` wrapper; `{{ name }}` placeholders and the missing `support.js` are the canvas's small interactivity layer (step switching, live estimate). Read them as the exact visual spec: copy colours, spacing, sizes, copy text and layout. Do not ship them as-is and do not copy `<x-dc>` or the template syntax into the app.
 
-Live, clickable version: https://claude.ai/artifact/NjP5sDhiN2dzoeuVEpdVeW
-

@@ -135,8 +135,7 @@ Later-phase screens (My details, Rules, Users, Company) keep their Phase 0 fixtu
 
 ## Code quality rules and definition of done
 
-The code must read like a careful senior wrote it: short, plain and with nothing extra. These rules go into the Claude Code prompt word for word.
-
+The code must read like a careful senior wrote it: short, plain and with nothing extra.
 - **Small.** Methods under about 20 lines, classes under about 150, React components under about 150. If something grows past that, split it by meaning, not mechanically.
 - **Plain Java.** Records for DTOs and values, package by feature (`auth`, `employee`, `payroll/engine`, `payroll/run`, `payslip`). No interface with a single implementation, no mapper library, no Lombok, no generic "base" classes.
 - **Plain React.** One `api.ts` fetch helper, one small hook per resource, no global state library. Shared components from Phase 0 are reused, never duplicated.
@@ -144,4 +143,4 @@ The code must read like a careful senior wrote it: short, plain and with nothing
 - **Screens stay the prototype.** Switching a screen to the API changes its data source, not its look. No new text, icons, colours or panels. Loading and error states use the same calm style, in 3 languages.
 - **Tests that prove the story**, named after the acceptance criterion they cover (`approveIsForbiddenForHr`).
 
-**Definition of done, per PR:** the acceptance criteria pass as automated tests, the screen works in EN, FR and AR (RTL) and matches its prototype, CI is green, and the README or an ADR is updated when a decision changed. Claude Code stops after each PR with a 5-line summary, and Rami reviews and merges before the next one starts.
+**Definition of done, per PR:** the acceptance criteria pass as automated tests, the screen works in EN, FR and AR (RTL) and matches its prototype, CI is green, and the README or an ADR is updated when a decision changed. Work stops after each PR with a 5-line summary, and Rami reviews and merges before the next one starts.
