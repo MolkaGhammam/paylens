@@ -6,7 +6,6 @@ export const token = {
   clear: () => sessionStorage.removeItem(TOKEN_KEY),
 }
 
-/** An error answer from the API: a status and a code such as INVALID_CREDENTIALS, never a sentence. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,

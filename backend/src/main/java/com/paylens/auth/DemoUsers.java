@@ -32,9 +32,14 @@ class DemoUsers implements ApplicationRunner {
     }
 
     private void add(String name, String fullName, String fullNameAr, Role role, String hash) {
-        jdbc.update("""
+        jdbc.update(
+                """
                 INSERT INTO app_user (username, password_hash, full_name, full_name_ar, role)
                 VALUES (?, ?, ?, ?, ?) ON CONFLICT (username) DO NOTHING""",
-                name + "@medina-co.tn", hash, fullName, fullNameAr, role.name());
+                name + "@medina-co.tn",
+                hash,
+                fullName,
+                fullNameAr,
+                role.name());
     }
 }

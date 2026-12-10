@@ -12,11 +12,20 @@ import org.junit.jupiter.api.Test;
 class LoginAttemptsTest {
 
     private Instant now = Instant.parse("2026-12-10T10:00:00Z");
-    private final Clock clock = new Clock() {
-        public ZoneId getZone() { return ZoneOffset.UTC; }
-        public Clock withZone(ZoneId zone) { return this; }
-        public Instant instant() { return now; }
-    };
+    private final Clock clock =
+            new Clock() {
+                public ZoneId getZone() {
+                    return ZoneOffset.UTC;
+                }
+
+                public Clock withZone(ZoneId zone) {
+                    return this;
+                }
+
+                public Instant instant() {
+                    return now;
+                }
+            };
     private final LoginAttempts attempts = new LoginAttempts(clock);
 
     private void fail(int times) {

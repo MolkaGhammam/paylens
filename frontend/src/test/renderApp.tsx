@@ -8,7 +8,6 @@ export function person(id: DemoPerson['id']): DemoPerson {
   return PEOPLE.find((p) => p.id === id)!
 }
 
-/** Renders the real routes at a path, optionally already signed in as one of the demo people. */
 export function renderApp(path: string, signedInAs?: DemoPerson['id']) {
   return render(
     <MemoryRouter initialEntries={[path]}>

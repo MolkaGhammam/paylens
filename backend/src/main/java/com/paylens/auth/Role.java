@@ -1,5 +1,8 @@
 package com.paylens.auth;
 
 public enum Role {
-    EMPLOYEE, HR, PAYROLL, ADMIN
+    EMPLOYEE,
+    HR,
+    PAYROLL,
+    ADMIN
 }

@@ -23,12 +23,12 @@ function renderSignIn() {
   )
 }
 
-/** Stands in for the API: only the right password for a demo person works. */
 function stubApi() {
   const fetchStub = vi.fn(async (_path: string, init: RequestInit) => {
     const { username, password } = JSON.parse(String(init.body)) as { username: string; password: string }
     const person = PEOPLE.find((p) => p.username === username)
-    if (!person || password !== 'password') return new Response('{"code":"INVALID_CREDENTIALS"}', { status: 401 })
+    if (!person || password !== 'password')
+      return new Response('{"code":"INVALID_CREDENTIALS"}', { status: 401 })
     return Response.json({ token: 'jwt', user: person })
   })
   vi.stubGlobal('fetch', fetchStub)
@@ -103,7 +103,10 @@ describe('Sign in screen', () => {
   })
 
   it('shows the lock message after too many attempts', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"code":"ACCOUNT_LOCKED"}', { status: 429 })))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{"code":"ACCOUNT_LOCKED"}', { status: 429 })),
+    )
     renderSignIn()
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts. Try again in 15 minutes.')
@@ -111,7 +114,10 @@ describe('Sign in screen', () => {
 
   it('disables every button and says "Signing in…" while waiting', async () => {
     let answer: (response: Response) => void = () => {}
-    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))),
+    )
     renderSignIn()
     await userEvent.click(screen.getByRole('button', { name: 'Karim (HR)' }))
     expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled()
@@ -123,7 +129,10 @@ describe('Sign in screen', () => {
 
   it('the form button also says "Signing in…" and ignores a second click', async () => {
     let calls = 0
-    vi.stubGlobal('fetch', vi.fn(() => (calls++, new Promise<Response>(() => {}))))
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => (calls++, new Promise<Response>(() => {}))),
+    )
     renderSignIn()
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     await userEvent.click(screen.getByRole('button', { name: 'Signing in…' }))

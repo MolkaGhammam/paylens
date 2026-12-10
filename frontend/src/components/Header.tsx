@@ -29,7 +29,6 @@ const NAV: Record<Role, NavItem[]> = {
   ],
 }
 
-/** Top bar: brand, the person's navigation, language switch, who is signed in. */
 export function Header({ publicActions }: { publicActions?: ReactNode }) {
   const { t } = useTranslation()
   const language = useLanguage()

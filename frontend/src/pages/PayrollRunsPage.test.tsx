@@ -37,7 +37,9 @@ describe('Payroll runs screen', () => {
   it('reads in French with the right plural, and in Arabic', async () => {
     renderApp('/payroll/runs', 'leila')
     await userEvent.click(screen.getByRole('button', { name: 'Français' }))
-    expect(screen.getByRole('link', { name: /Décembre 2026/ })).toHaveTextContent('Brouillon · 1 employé à corriger')
+    expect(screen.getByRole('link', { name: /Décembre 2026/ })).toHaveTextContent(
+      'Brouillon · 1 employé à corriger',
+    )
     await userEvent.click(screen.getByRole('button', { name: 'العربية' }))
     expect(screen.getByRole('link', { name: /ديسمبر 2026/ })).toHaveTextContent('مسودة · موظف واحد للتصحيح')
     expect(document.documentElement).toHaveAttribute('dir', 'rtl')

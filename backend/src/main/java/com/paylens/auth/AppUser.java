@@ -31,8 +31,7 @@ public class AppUser {
     @Enumerated(EnumType.STRING)
     private Role role;
 
-    protected AppUser() {
-    }
+    protected AppUser() {}
 
     public String getUsername() {
         return username;

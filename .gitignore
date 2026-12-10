@@ -9,7 +9,10 @@
 secrets/
 application-local.*
 *.local
-.claude/settings.local.json
+
+# Local notes and tooling settings
+CLAUDE.md
+.claude/
 
 # Database dumps
 *.dump

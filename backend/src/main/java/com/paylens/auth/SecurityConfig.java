@@ -3,8 +3,8 @@ package com.paylens.auth;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.time.Clock;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
@@ -32,29 +32,59 @@ class SecurityConfig {
     private final SecretKey key;
 
     SecurityConfig(@Value("${paylens.jwt.secret}") String secret) {
-        if (secret.length() < 32) throw new IllegalStateException("JWT_SECRET must be at least 32 characters");
+        if (secret.length() < 32)
+            throw new IllegalStateException("JWT_SECRET must be at least 32 characters");
         this.key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        return http
-                .csrf(AbstractHttpConfigurer::disable)
+        return http.csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a
-                        .requestMatchers("/api/auth/login", "/api/hello", "/actuator/health").permitAll()
-                        .requestMatchers("/api/employees/*/payslips/**").hasAnyRole("HR", "PAYROLL")
-                        .requestMatchers("/api/employees/**").hasRole("HR")
-                        .requestMatchers("/api/runs/**").hasRole("PAYROLL")
-                        .requestMatchers("/api/me/payslips/**").hasRole("EMPLOYEE")
-                        .anyRequest().authenticated())
-                .oauth2ResourceServer(o -> o
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter()))
-                        .authenticationEntryPoint((req, res, e) -> problem(res, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED"))
-                        .accessDeniedHandler((req, res, e) -> problem(res, HttpStatus.FORBIDDEN, "FORBIDDEN")))
-                .exceptionHandling(e -> e
-                        .authenticationEntryPoint((req, res, ex) -> problem(res, HttpStatus.UNAUTHORIZED, "UNAUTHENTICATED"))
-                        .accessDeniedHandler((req, res, ex) -> problem(res, HttpStatus.FORBIDDEN, "FORBIDDEN")))
+                .authorizeHttpRequests(
+                        a ->
+                                a.requestMatchers(
+                                                "/api/auth/login", "/api/hello", "/actuator/health")
+                                        .permitAll()
+                                        .requestMatchers("/api/employees/*/payslips/**")
+                                        .hasAnyRole("HR", "PAYROLL")
+                                        .requestMatchers("/api/employees/**")
+                                        .hasRole("HR")
+                                        .requestMatchers("/api/runs/**")
+                                        .hasRole("PAYROLL")
+                                        .requestMatchers("/api/me/payslips/**")
+                                        .hasRole("EMPLOYEE")
+                                        .anyRequest()
+                                        .authenticated())
+                .oauth2ResourceServer(
+                        o ->
+                                o.jwt(jwt -> jwt.jwtAuthenticationConverter(roleConverter()))
+                                        .authenticationEntryPoint(
+                                                (req, res, e) ->
+                                                        problem(
+                                                                res,
+                                                                HttpStatus.UNAUTHORIZED,
+                                                                "UNAUTHENTICATED"))
+                                        .accessDeniedHandler(
+                                                (req, res, e) ->
+                                                        problem(
+                                                                res,
+                                                                HttpStatus.FORBIDDEN,
+                                                                "FORBIDDEN")))
+                .exceptionHandling(
+                        e ->
+                                e.authenticationEntryPoint(
+                                                (req, res, ex) ->
+                                                        problem(
+                                                                res,
+                                                                HttpStatus.UNAUTHORIZED,
+                                                                "UNAUTHENTICATED"))
+                                        .accessDeniedHandler(
+                                                (req, res, ex) ->
+                                                        problem(
+                                                                res,
+                                                                HttpStatus.FORBIDDEN,
+                                                                "FORBIDDEN")))
                 .build();
     }
 
@@ -67,10 +97,12 @@ class SecurityConfig {
         return converter;
     }
 
-    private static void problem(HttpServletResponse response, HttpStatus status, String code) throws IOException {
+    private static void problem(HttpServletResponse response, HttpStatus status, String code)
+            throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
-        response.getWriter().write("{\"status\":%d,\"code\":\"%s\"}".formatted(status.value(), code));
+        response.getWriter()
+                .write("{\"status\":%d,\"code\":\"%s\"}".formatted(status.value(), code));
     }
 
     @Bean

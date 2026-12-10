@@ -13,8 +13,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Import(PostgresTestConfig.class)
 class NoDemoUsersInProductionTest {
 
-    @Autowired
-    JdbcTemplate jdbc;
+    @Autowired JdbcTemplate jdbc;
 
     @Test
     void withoutTheDevProfileNoUserExists() {

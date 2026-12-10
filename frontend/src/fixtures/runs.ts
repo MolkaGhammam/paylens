@@ -1,8 +1,12 @@
 import { difference, periodTotals } from './totals'
 
-const totals = { '2026-09': periodTotals('2026-09'), '2026-10': periodTotals('2026-10'), '2026-11': periodTotals('2026-11'), '2026-12': periodTotals('2026-12') }
+const totals = {
+  '2026-09': periodTotals('2026-09'),
+  '2026-10': periodTotals('2026-10'),
+  '2026-11': periodTotals('2026-11'),
+  '2026-12': periodTotals('2026-12'),
+}
 
-/** Payroll runs, shaped like the future /api/payroll-runs response (US-03, US-08). */
 export interface RunRow {
   period: string
   status: 'DRAFT' | 'APPROVED'
@@ -17,7 +21,6 @@ export const RUNS: RunRow[] = [
   { period: '2026-09', status: 'APPROVED', approvedOn: '2026-09-29', totalNet: totals['2026-09'].totalNet },
 ]
 
-/** What "Calculate" shows for December, as the API will return it (US-04). */
 export const DECEMBER_RUN = {
   period: '2026-12',
   previousPeriod: '2026-11',
@@ -38,7 +41,6 @@ export interface HistoryEvent {
   change?: { employeeName: string; from: string; to: string }
 }
 
-/** The audit trail of each run, newest first (US-08). Nothing here can be edited. */
 export const HISTORY: Record<string, HistoryEvent[]> = {
   '2026-12': [{ code: 'OPENED', by: 'Leila Trabelsi', at: '2026-12-21T09:00:00' }],
   '2026-11': [

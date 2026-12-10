@@ -50,7 +50,9 @@ describe('Payroll run wizard: the whole flow', () => {
     expect(screen.queryByRole('button', { name: 'Next: approve' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Calculate' }))
     expect(door()).toHaveTextContent('Total net pay11,419.432TND')
-    const summary = screen.getByText('Total net pay', { selector: 'span' }).closest('.run__summary') as HTMLElement
+    const summary = screen
+      .getByText('Total net pay', { selector: 'span' })
+      .closest('.run__summary') as HTMLElement
     expect(within(summary).getByText('11,419.432')).toBeInTheDocument()
     expect(summary).toHaveTextContent('Compared with November+104.279')
     expect(summary).toHaveTextContent("Sarra Mejri's raise, 1,700.000 to 1,850.000")
@@ -76,7 +78,10 @@ describe('Payroll run wizard: the whole flow', () => {
     expect(door().closest('.door')).toHaveClass('door--admin')
     expect(screen.getByText('Approved by Leila Trabelsi, 30 Dec 2026 at 15:20.')).toBeInTheDocument()
     expect(screen.getByText('Amira and 5 others can now read their December payslip.')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'See history' })).toHaveAttribute('href', '/payroll/runs/2026-12/history')
+    expect(screen.getByRole('link', { name: 'See history' })).toHaveAttribute(
+      'href',
+      '/payroll/runs/2026-12/history',
+    )
     for (const item of screen.getAllByRole('listitem')) expect(item).not.toHaveAttribute('aria-current')
   })
 

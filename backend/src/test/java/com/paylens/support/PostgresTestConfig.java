@@ -18,6 +18,7 @@ public class PostgresTestConfig {
 
     @Bean
     DynamicPropertyRegistrar jwtSecret() {
-        return registry -> registry.add("paylens.jwt.secret", () -> "test-only-secret-0123456789-abcdefghij");
+        return registry ->
+                registry.add("paylens.jwt.secret", () -> "test-only-secret-0123456789-abcdefghij");
     }
 }

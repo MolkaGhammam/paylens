@@ -22,12 +22,13 @@ class TokenService {
 
     String issue(AppUser user) {
         Instant now = Instant.now();
-        JwtClaimsSet claims = JwtClaimsSet.builder()
-                .subject(user.getUsername())
-                .claim("role", user.getRole().name())
-                .issuedAt(now)
-                .expiresAt(now.plus(VALID_FOR))
-                .build();
+        JwtClaimsSet claims =
+                JwtClaimsSet.builder()
+                        .subject(user.getUsername())
+                        .claim("role", user.getRole().name())
+                        .issuedAt(now)
+                        .expiresAt(now.plus(VALID_FOR))
+                        .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }

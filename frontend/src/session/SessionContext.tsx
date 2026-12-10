@@ -13,7 +13,13 @@ interface Session {
 
 const SessionContext = createContext<Session | null>(null)
 
-export function SessionProvider({ initial = null, children }: { initial?: Person | null; children: ReactNode }) {
+export function SessionProvider({
+  initial = null,
+  children,
+}: {
+  initial?: Person | null
+  children: ReactNode
+}) {
   const [person, setPerson] = useState<Person | null>(initial)
   const [ready, setReady] = useState(initial !== null || !token.get())
 
@@ -54,7 +60,6 @@ export function useSession(): Session {
   return session
 }
 
-/** Lets a route through only for one role. Anyone else is sent to sign in, or to their own home. */
 export function RequireRole({ role, children }: { role: Role; children: ReactNode }) {
   const { person, ready } = useSession()
   if (!ready) return null

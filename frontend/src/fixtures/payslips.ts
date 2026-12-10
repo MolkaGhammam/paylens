@@ -4,13 +4,6 @@ import { amiraNet, difference } from './totals'
 const AMIRA_NOVEMBER_NET = amiraNet('2026-11')
 const AMIRA_OCTOBER_NET = amiraNet('2026-10')
 
-/**
- * Amira's payslips, shaped like the future API response (US-06, US-07, US-09).
- * Codes say what a line is; the frontend owns the words. Amounts are decimal strings.
- * Nothing here is calculated in the browser: these are the stored results.
- */
-
-/** One row inside a "Why?" panel. */
 export interface WhyItem {
   code: 'MONTHLY_SALARY' | 'DAYS_WORKED' | 'CNSS_CALC' | 'CNSS_COVERS' | 'IRPP' | 'CSS' | 'ANNUAL_TAXABLE'
   amount?: string
@@ -34,7 +27,6 @@ export type Comparison =
   | {
       code: 'SALARY_RAISE'
       previousPeriod: string
-      /** Net pay difference with the previous month, signed. */
       difference: string
       salaryFrom: string
       salaryTo: string
@@ -51,7 +43,14 @@ export interface Payslip {
   rule?: { version: string; calculatedAt: string }
 }
 
-function steps(gross: string, cnss: string, irpp: string, css: string, taxable: string, tax: string): PayslipStep[] {
+function steps(
+  gross: string,
+  cnss: string,
+  irpp: string,
+  css: string,
+  taxable: string,
+  tax: string,
+): PayslipStep[] {
   return [
     {
       code: 'GROSS',

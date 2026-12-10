@@ -12,15 +12,15 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.system.CapturedOutput;
-import org.springframework.boot.test.system.OutputCaptureExtension;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -31,18 +31,16 @@ import org.springframework.test.web.servlet.ResultActions;
 @Import(PostgresTestConfig.class)
 class AuthApiTest {
 
-    @Autowired
-    MockMvc mvc;
+    @Autowired MockMvc mvc;
 
-    @Autowired
-    ObjectMapper json;
+    @Autowired ObjectMapper json;
 
-    @Autowired
-    JdbcTemplate jdbc;
+    @Autowired JdbcTemplate jdbc;
 
     private ResultActions login(String username, String password) throws Exception {
         String body = json.writeValueAsString(Map.of("username", username, "password", password));
-        return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
+        return mvc.perform(
+                post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private String bearer(String username) throws Exception {
@@ -104,36 +102,47 @@ class AuthApiTest {
 
     @Test
     void approveIsForbiddenForHr() throws Exception {
-        mvc.perform(post("/api/runs/2026-12/approve").header("Authorization", bearer("karim@medina-co.tn")))
+        mvc.perform(
+                        post("/api/runs/2026-12/approve")
+                                .header("Authorization", bearer("karim@medina-co.tn")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value("FORBIDDEN"));
     }
 
     @Test
     void approveIsAllowedThroughForPayroll() throws Exception {
-        mvc.perform(post("/api/runs/2026-12/approve").header("Authorization", bearer("leila@medina-co.tn")))
+        mvc.perform(
+                        post("/api/runs/2026-12/approve")
+                                .header("Authorization", bearer("leila@medina-co.tn")))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void employeeCannotReachHrOrPayrollRoutes() throws Exception {
         String amira = bearer("amira@medina-co.tn");
-        mvc.perform(get("/api/employees").header("Authorization", amira)).andExpect(status().isForbidden());
-        mvc.perform(get("/api/runs").header("Authorization", amira)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/employees").header("Authorization", amira))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/api/runs").header("Authorization", amira))
+                .andExpect(status().isForbidden());
     }
 
     @Test
     void payslipsByEmployeeIdAreForHrAndPayrollOnly() throws Exception {
-        mvc.perform(get("/api/employees/1/payslips/2026-11").header("Authorization", bearer("amira@medina-co.tn")))
+        mvc.perform(
+                        get("/api/employees/1/payslips/2026-11")
+                                .header("Authorization", bearer("amira@medina-co.tn")))
                 .andExpect(status().isForbidden());
-        mvc.perform(get("/api/employees/1/payslips/2026-11").header("Authorization", bearer("leila@medina-co.tn")))
+        mvc.perform(
+                        get("/api/employees/1/payslips/2026-11")
+                                .header("Authorization", bearer("leila@medina-co.tn")))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void passwordsAreStoredAsBcryptHashes() {
         List<String> hashes = jdbc.queryForList("SELECT password_hash FROM app_user", String.class);
-        assertThat(hashes).hasSize(4)
+        assertThat(hashes)
+                .hasSize(4)
                 .allSatisfy(hash -> assertThat(hash).startsWith("$2a$").isNotEqualTo("password"));
     }
 
@@ -145,7 +154,8 @@ class AuthApiTest {
 
     @Test
     void fifthFailedAttemptLocksTheAccountEvenForTheRightPassword() throws Exception {
-        for (int i = 0; i < 5; i++) login("sami@medina-co.tn", "wrong").andExpect(status().isUnauthorized());
+        for (int i = 0; i < 5; i++)
+            login("sami@medina-co.tn", "wrong").andExpect(status().isUnauthorized());
         login("sami@medina-co.tn", "password")
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));

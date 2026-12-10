@@ -1,6 +1,5 @@
 export type Role = 'EMPLOYEE' | 'HR' | 'PAYROLL' | 'ADMIN'
 
-/** Who is signed in, as GET /api/me returns it. */
 export interface Person {
   username: string
   fullName: string
