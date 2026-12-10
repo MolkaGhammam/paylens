@@ -11,9 +11,3 @@ CREATE TABLE app_user (
         CONSTRAINT app_user_locale_check CHECK (locale IN ('en', 'fr', 'ar'))
 );
 
--- Demo users. Every password is "password".
-INSERT INTO app_user (username, password_hash, full_name, full_name_ar, role) VALUES
-('amira@medina-co.tn', '$2a$10$cPJ2f5r.N.S8vg6uhQKyveXeb.bqSpMcFHfiz3V01EN1HWU5A1R8m', 'Amira Ben Salah', 'أميرة بن صالح', 'EMPLOYEE'),
-('karim@medina-co.tn', '$2a$10$cPJ2f5r.N.S8vg6uhQKyveXeb.bqSpMcFHfiz3V01EN1HWU5A1R8m', 'Karim Haddad', 'كريم حداد', 'HR'),
-('leila@medina-co.tn', '$2a$10$cPJ2f5r.N.S8vg6uhQKyveXeb.bqSpMcFHfiz3V01EN1HWU5A1R8m', 'Leila Trabelsi', 'ليلى الطرابلسي', 'PAYROLL'),
-('sami@medina-co.tn', '$2a$10$cPJ2f5r.N.S8vg6uhQKyveXeb.bqSpMcFHfiz3V01EN1HWU5A1R8m', 'Sami Mansour', 'سامي المنصور', 'ADMIN');

@@ -35,7 +35,10 @@ function stubApi() {
   return fetchStub
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.unstubAllEnvs()
+})
 
 describe('Sign in screen', () => {
   it('shows the door, the form with labelled inputs and the language switch', () => {
@@ -78,8 +81,62 @@ describe('Sign in screen', () => {
     await userEvent.clear(password)
     await userEvent.type(password, 'not-it')
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.')
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Wrong email or password.')
     expect(sessionStorage.getItem('paylens.token')).toBeNull()
+    expect(alert.closest('.field')).toBeNull()
+    expect(screen.getByLabelText('Email')).not.toHaveAttribute('aria-invalid')
+    expect(screen.getByLabelText('Password')).not.toHaveAttribute('aria-invalid')
+  })
+
+  it('asks for the email, then the password, when they are empty', async () => {
+    const fetchStub = stubApi()
+    renderSignIn()
+    await userEvent.clear(screen.getByLabelText('Email'))
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter your email')
+    await userEvent.type(screen.getByLabelText('Email'), 'amira@medina-co.tn')
+    await userEvent.clear(screen.getByLabelText('Password'))
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getByRole('alert')).toHaveTextContent('Enter your password')
+    expect(fetchStub).not.toHaveBeenCalled()
+  })
+
+  it('shows the lock message after too many attempts', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('{"code":"ACCOUNT_LOCKED"}', { status: 429 })))
+    renderSignIn()
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Too many attempts. Try again in 15 minutes.')
+  })
+
+  it('disables every button and says "Signing in…" while waiting', async () => {
+    let answer: (response: Response) => void = () => {}
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>((resolve) => (answer = resolve))))
+    renderSignIn()
+    await userEvent.click(screen.getByRole('button', { name: 'Karim (HR)' }))
+    expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Amira' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toHaveAttribute('aria-disabled', 'true')
+    answer(new Response('{"code":"INVALID_CREDENTIALS"}', { status: 401 }))
+    expect(await screen.findByRole('button', { name: 'Karim (HR)' })).toBeEnabled()
+  })
+
+  it('the form button also says "Signing in…" and ignores a second click', async () => {
+    let calls = 0
+    vi.stubGlobal('fetch', vi.fn(() => (calls++, new Promise<Response>(() => {}))))
+    renderSignIn()
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Signing in…' }))
+    expect(calls).toBe(1)
+  })
+
+  it('has no demo buttons and no prefilled password outside development', () => {
+    vi.stubEnv('DEV', false)
+    renderSignIn()
+    expect(screen.queryByText('Demo: sign in as')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Amira' })).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Email')).toHaveValue('')
+    expect(screen.getByLabelText('Password')).toHaveValue('')
   })
 
   it('says so when the server cannot be reached', async () => {

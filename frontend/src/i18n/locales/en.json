@@ -60,6 +60,10 @@
     "password": "Password",
     "submit": "Sign in",
     "invalid": "Wrong email or password.",
+    "enterEmail": "Enter your email",
+    "enterPassword": "Enter your password",
+    "locked": "Too many attempts. Try again in 15 minutes.",
+    "busy": "Signing in…",
     "failed": "The server cannot be reached.",
     "demo": "Demo: sign in as",
     "people": {

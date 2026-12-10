@@ -14,7 +14,7 @@ spring:
 
 paylens:
   jwt:
-    secret: ${JWT_SECRET:demo-only-secret-change-it-before-any-real-use}
+    secret: ${JWT_SECRET}
 
 management:
   endpoints:

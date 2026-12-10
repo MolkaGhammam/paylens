@@ -60,6 +60,10 @@
     "password": "Mot de passe",
     "submit": "Se connecter",
     "invalid": "E-mail ou mot de passe incorrect.",
+    "enterEmail": "Saisissez votre e-mail",
+    "enterPassword": "Saisissez votre mot de passe",
+    "locked": "Trop de tentatives. Réessayez dans 15 minutes.",
+    "busy": "Connexion…",
     "failed": "Le serveur est inaccessible.",
     "demo": "Démo : se connecter en tant que",
     "people": {

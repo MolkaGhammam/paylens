@@ -12,27 +12,40 @@ import './SignInPage.css'
 
 const DEMO_PEOPLE = ['amira', 'karim', 'leila', 'sami']
 const DEMO_PASSWORD = 'password'
+const ERROR_BY_CODE: Record<string, string> = {
+  INVALID_CREDENTIALS: 'signIn.invalid',
+  ACCOUNT_LOCKED: 'signIn.locked',
+}
 
 export function SignInPage() {
   const { t } = useTranslation()
+  const demo = import.meta.env.DEV
   const { signIn } = useSession()
   const navigate = useNavigate()
-  const [username, setUsername] = useState('amira@medina-co.tn')
-  const [password, setPassword] = useState(DEMO_PASSWORD)
+  const [username, setUsername] = useState(demo ? 'amira@medina-co.tn' : '')
+  const [password, setPassword] = useState(demo ? DEMO_PASSWORD : '')
   const [error, setError] = useState<string>()
+  /** What is signing in right now: the form, or the id of a demo person. */
+  const [busy, setBusy] = useState<string>()
 
-  async function enter(name: string, secret: string) {
+  async function enter(who: string, name: string, secret: string) {
+    if (busy !== undefined) return
+    if (!name.trim()) return setError(t('signIn.enterEmail'))
+    if (!secret) return setError(t('signIn.enterPassword'))
+    setBusy(who)
+    setError(undefined)
     try {
       const person = await signIn(name, secret)
       navigate(HOME_BY_ROLE[person.role])
     } catch (e) {
-      setError(t(e instanceof ApiError && e.code === 'INVALID_CREDENTIALS' ? 'signIn.invalid' : 'signIn.failed'))
+      setError(t(ERROR_BY_CODE[e instanceof ApiError ? e.code : ''] ?? 'signIn.failed'))
+      setBusy(undefined)
     }
   }
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void enter(username, password)
+    void enter('form', username, password)
   }
 
   return (
@@ -55,11 +68,7 @@ export function SignInPage() {
             dir="ltr"
             autoComplete="username"
             value={username}
-            error={error}
-            onChange={(event) => {
-              setUsername(event.target.value)
-              setError(undefined)
-            }}
+            onChange={(event) => setUsername(event.target.value)}
           />
           <Field
             id="password"
@@ -71,20 +80,34 @@ export function SignInPage() {
             onChange={(event) => setPassword(event.target.value)}
           />
         </div>
+        {error && (
+          <p className="signin__error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="signin__actions">
-          <Button type="submit">{t('signIn.submit')}</Button>
+          <Button type="submit" disabled={busy !== undefined}>
+            {t(busy === 'form' ? 'signIn.busy' : 'signIn.submit')}
+          </Button>
         </div>
-        <div className="signin__demo">
-          {t('signIn.demo')}{' '}
-          {DEMO_PEOPLE.map((id, index) => (
-            <span key={id}>
-              {index > 0 && ' · '}
-              <button type="button" className="signin__demo-link" onClick={() => void enter(`${id}@medina-co.tn`, DEMO_PASSWORD)}>
-                {t(`signIn.people.${id}`)}
-              </button>
-            </span>
-          ))}
-        </div>
+        {demo && (
+          <div className="signin__demo">
+            {t('signIn.demo')}{' '}
+            {DEMO_PEOPLE.map((id, index) => (
+              <span key={id}>
+                {index > 0 && ' · '}
+                <button
+                  type="button"
+                  className="signin__demo-link"
+                  disabled={busy !== undefined}
+                  onClick={() => void enter(id, `${id}@medina-co.tn`, DEMO_PASSWORD)}
+                >
+                  {t(busy === id ? 'signIn.busy' : `signIn.people.${id}`)}
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </form>
     </main>
   )

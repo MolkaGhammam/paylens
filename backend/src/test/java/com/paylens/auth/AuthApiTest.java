@@ -1,5 +1,6 @@
 package com.paylens.auth;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -7,8 +8,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.paylens.support.PostgresTestConfig;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -19,6 +26,8 @@ import org.springframework.test.web.servlet.ResultActions;
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@ExtendWith(OutputCaptureExtension.class)
 @Import(PostgresTestConfig.class)
 class AuthApiTest {
 
@@ -27,6 +36,9 @@ class AuthApiTest {
 
     @Autowired
     ObjectMapper json;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     private ResultActions login(String username, String password) throws Exception {
         String body = json.writeValueAsString(Map.of("username", username, "password", password));
@@ -116,5 +128,41 @@ class AuthApiTest {
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/employees/1/payslips/2026-11").header("Authorization", bearer("leila@medina-co.tn")))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void passwordsAreStoredAsBcryptHashes() {
+        List<String> hashes = jdbc.queryForList("SELECT password_hash FROM app_user", String.class);
+        assertThat(hashes).hasSize(4)
+                .allSatisfy(hash -> assertThat(hash).startsWith("$2a$").isNotEqualTo("password"));
+    }
+
+    @Test
+    void passwordsAreNeverLogged(CapturedOutput output) throws Exception {
+        login("amira@medina-co.tn", "Sup3r-secret-pw-xyz").andExpect(status().isUnauthorized());
+        assertThat(output.getAll()).doesNotContain("Sup3r-secret-pw-xyz");
+    }
+
+    @Test
+    void fifthFailedAttemptLocksTheAccountEvenForTheRightPassword() throws Exception {
+        for (int i = 0; i < 5; i++) login("sami@medina-co.tn", "wrong").andExpect(status().isUnauthorized());
+        login("sami@medina-co.tn", "password")
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.code").value("ACCOUNT_LOCKED"));
+    }
+
+    @Test
+    void anUnknownEmailTakesAsLongAsAWrongPassword() throws Exception {
+        long known = 0;
+        long unknown = 0;
+        for (int i = 0; i < 3; i++) {
+            long start = System.nanoTime();
+            login("karim@medina-co.tn", "wrong");
+            known += System.nanoTime() - start;
+            start = System.nanoTime();
+            login("ghost" + i + "@example.com", "wrong");
+            unknown += System.nanoTime() - start;
+        }
+        assertThat(unknown).isGreaterThan(known / 2);
     }
 }

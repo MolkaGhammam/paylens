@@ -10,7 +10,7 @@ You need Docker, JDK 21 and Node 24.
 
 ```
 docker compose up -d
-cd backend && ./mvnw spring-boot:run
+cd backend && JWT_SECRET=any-text-of-32-characters-or-more SPRING_PROFILES_ACTIVE=dev ./mvnw spring-boot:run
 cd frontend && npm install && npm run dev
 ```
 

@@ -3,6 +3,7 @@ package com.paylens.auth;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.time.Clock;
 import java.nio.charset.StandardCharsets;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -31,6 +32,7 @@ class SecurityConfig {
     private final SecretKey key;
 
     SecurityConfig(@Value("${paylens.jwt.secret}") String secret) {
+        if (secret.length() < 32) throw new IllegalStateException("JWT_SECRET must be at least 32 characters");
         this.key = new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 
@@ -69,6 +71,11 @@ class SecurityConfig {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
         response.getWriter().write("{\"status\":%d,\"code\":\"%s\"}".formatted(status.value(), code));
+    }
+
+    @Bean
+    Clock clock() {
+        return Clock.systemUTC();
     }
 
     @Bean
