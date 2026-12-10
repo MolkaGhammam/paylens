@@ -1,0 +1,22 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.local
+
+# Build output and dependencies
+backend/target/
+frontend/dist/
+node_modules/
+coverage/
+
+# Logs, editors, operating system files
+*.log
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
