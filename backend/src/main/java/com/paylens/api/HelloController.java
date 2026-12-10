@@ -6,7 +6,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Proves the whole chain works: browser, API, database. It returns codes, never sentences;
@@ -28,7 +27,7 @@ public class HelloController {
     @GetMapping("/hello")
     public HelloResponse hello() {
         Company company = companies.findFirstByOrderByIdAsc()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "NO_COMPANY"));
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "NO_COMPANY"));
         return new HelloResponse(company.getName(), company.getCurrency(), company.getDefaultLanguage(), "HELLO");
     }
 }

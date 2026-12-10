@@ -12,6 +12,10 @@ spring:
   flyway:
     enabled: true
 
+paylens:
+  jwt:
+    secret: ${JWT_SECRET:demo-only-secret-change-it-before-any-real-use}
+
 management:
   endpoints:
     web:
