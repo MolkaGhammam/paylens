@@ -220,5 +220,80 @@
       "FORMAT": "Utilisez uniquement des chiffres, avec 3 décimales au plus, comme 2700.500.",
       "POSITIVE": "Le salaire doit être supérieur à 0."
     }
+  },
+  "runs": {
+    "draftToFix_one": "Brouillon · {{count}} employé à corriger",
+    "draftToFix_many": "Brouillon · {{count}} employés à corriger",
+    "draftToFix_other": "Brouillon · {{count}} employés à corriger",
+    "title": "Paies <strong>mensuelles</strong>",
+    "continue": "Continuer décembre",
+    "approved": "Approuvée le {{date}}",
+    "draftNet": "—",
+    "note": "Total du net à payer en TND. Janvier 2027 s'ouvre une fois décembre approuvé."
+  },
+  "run": {
+    "toFix_one": "<strong>{{count}} employé à corriger.</strong> Les RH sont prévenues.",
+    "toFix_many": "<strong>{{count}} employés à corriger.</strong> Les RH sont prévenues.",
+    "toFix_other": "<strong>{{count}} employés à corriger.</strong> Les RH sont prévenues.",
+    "calculatePrompt_one": "Calculer la paie de {{count}} employé avec les règles {{version}}.",
+    "calculatePrompt_many": "Calculer la paie de {{count}} employés avec les règles {{version}}.",
+    "calculatePrompt_other": "Calculer la paie de {{count}} employés avec les règles {{version}}.",
+    "approvePrompt_one": "L'approbation verrouille le bulletin de décembre. L'employé le voit tout de suite. Rien ne peut plus changer en décembre.",
+    "approvePrompt_many": "L'approbation verrouille les {{count}} bulletins de décembre. Les employés les voient tout de suite. Rien ne peut plus changer en décembre.",
+    "approvePrompt_other": "L'approbation verrouille les {{count}} bulletins de décembre. Les employés les voient tout de suite. Rien ne peut plus changer en décembre.",
+    "readable_one": "{{name}} et {{count}} autre peuvent maintenant lire leur bulletin de décembre.",
+    "readable_many": "{{name}} et {{count}} autres peuvent maintenant lire leur bulletin de décembre.",
+    "readable_other": "{{name}} et {{count}} autres peuvent maintenant lire leur bulletin de décembre.",
+    "crumb": "Paies",
+    "steps": {
+      "check": "Vérifier",
+      "calculate": "Calculer",
+      "approve": "Approuver"
+    },
+    "checkAgain": "Vérifier à nouveau",
+    "next": "Suivant : calculer",
+    "nextApprove": "Suivant : approuver",
+    "back": "Retour",
+    "calculate": "Calculer",
+    "approve": "Approuver et verrouiller",
+    "replay": "Rejouer",
+    "seeHistory": "Voir l'historique",
+    "totalNet": "Total net à payer",
+    "comparedWith": "Par rapport à {{month}}",
+    "why": "Pourquoi",
+    "employerCost": "Coût employeur",
+    "whyRaise": "Augmentation de {{name}}, <from/> à <to/>",
+    "approvedBy": "Approuvée par {{name}}, le {{date}} à {{time}}.",
+    "door": {
+      "employees": "Employés",
+      "ofTotal": "{{ready}} sur {{total}}",
+      "ready": "prêts",
+      "notCalculated": "Non calculée",
+      "draft": "Brouillon",
+      "yet": "pour l’instant",
+      "totalNet": "Total net à payer",
+      "currency": "TND",
+      "readyToApprove": "prêt à approuver",
+      "approved": "Approuvée",
+      "locked": "verrouillée"
+    },
+    "status": {
+      "READY": "Prêt",
+      "FAMILY_MISSING": "Situation familiale manquante"
+    }
+  },
+  "history": {
+    "CALCULATED_one": "Calculé, {{count}} employé",
+    "CALCULATED_many": "Calculé, {{count}} employés",
+    "CALCULATED_other": "Calculé, {{count}} employés",
+    "CALCULATED_AGAIN_one": "Recalculé, {{count}} employé",
+    "CALCULATED_AGAIN_many": "Recalculé, {{count}} employés",
+    "CALCULATED_AGAIN_other": "Recalculé, {{count}} employés",
+    "title": "Historique <strong>{{month}}</strong>",
+    "intro": "Chaque changement, qui l'a fait et quand. Rien ici ne peut être modifié.",
+    "OPENED": "Ouverte",
+    "APPROVED": "Approuvée",
+    "BACK_TO_DRAFT": "Retour en brouillon : salaire de {{name}} de <from/> à <to/>",
+    "list": "Changements"
   }
 }

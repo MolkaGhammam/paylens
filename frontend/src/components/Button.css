@@ -37,7 +37,7 @@
   padding: 8px 20px;
 }
 
-.btn--attention {
+.btn--secondary.btn--attention {
   border-color: var(--attention-border);
   color: var(--attention-fg);
   padding: 7px 16px;

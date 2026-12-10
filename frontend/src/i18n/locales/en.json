@@ -220,5 +220,73 @@
       "FORMAT": "Use numbers only, with up to 3 decimals, like 2700.500.",
       "POSITIVE": "Salary must be more than 0."
     }
+  },
+  "runs": {
+    "draftToFix_one": "Draft · {{count}} employee to fix",
+    "draftToFix_other": "Draft · {{count}} employees to fix",
+    "title": "Payroll <strong>runs</strong>",
+    "continue": "Continue December",
+    "approved": "Approved {{date}}",
+    "draftNet": "—",
+    "note": "Total net pay in TND. January 2027 opens once December is approved."
+  },
+  "run": {
+    "toFix_one": "<strong>{{count}} employee to fix.</strong> HR has been told.",
+    "toFix_other": "<strong>{{count}} employees to fix.</strong> HR has been told.",
+    "calculatePrompt_one": "Calculate pay for {{count}} employee with rules {{version}}.",
+    "calculatePrompt_other": "Calculate pay for {{count}} employees with rules {{version}}.",
+    "approvePrompt_one": "Approving locks the December payslip. The employee sees it right away. Nothing in December can change after this.",
+    "approvePrompt_other": "Approving locks the {{count}} December payslips. Employees see them right away. Nothing in December can change after this.",
+    "readable_one": "{{name}} and {{count}} other can now read their December payslip.",
+    "readable_other": "{{name}} and {{count}} others can now read their December payslip.",
+    "crumb": "Payroll runs",
+    "steps": {
+      "check": "Check",
+      "calculate": "Calculate",
+      "approve": "Approve"
+    },
+    "checkAgain": "Check again",
+    "next": "Next: calculate",
+    "nextApprove": "Next: approve",
+    "back": "Back",
+    "calculate": "Calculate",
+    "approve": "Approve and lock",
+    "replay": "Replay",
+    "seeHistory": "See history",
+    "totalNet": "Total net pay",
+    "comparedWith": "Compared with {{month}}",
+    "why": "Why",
+    "employerCost": "Employer cost",
+    "whyRaise": "{{name}}'s raise, <from/> to <to/>",
+    "approvedBy": "Approved by {{name}}, {{date}} at {{time}}.",
+    "door": {
+      "employees": "Employees",
+      "ofTotal": "{{ready}} of {{total}}",
+      "ready": "ready",
+      "notCalculated": "Not calculated",
+      "draft": "Draft",
+      "yet": "yet",
+      "totalNet": "Total net pay",
+      "currency": "TND",
+      "readyToApprove": "ready to approve",
+      "approved": "Approved",
+      "locked": "locked"
+    },
+    "status": {
+      "READY": "Ready",
+      "FAMILY_MISSING": "Family situation missing"
+    }
+  },
+  "history": {
+    "CALCULATED_one": "Calculated, {{count}} employee",
+    "CALCULATED_other": "Calculated, {{count}} employees",
+    "CALCULATED_AGAIN_one": "Calculated again, {{count}} employee",
+    "CALCULATED_AGAIN_other": "Calculated again, {{count}} employees",
+    "title": "{{month}} <strong>history</strong>",
+    "intro": "Every change, who made it and when. Nothing here can be edited.",
+    "OPENED": "Opened",
+    "APPROVED": "Approved",
+    "BACK_TO_DRAFT": "Back to draft: {{name}} salary <from/> to <to/>",
+    "list": "Changes"
   }
 }
