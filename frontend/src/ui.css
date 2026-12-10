@@ -20,10 +20,6 @@ a.row:hover {
   background: var(--row-hover);
 }
 
-.card > :last-child {
-  border-block-end: 0;
-}
-
 .stack {
   display: flex;
   flex-direction: column;

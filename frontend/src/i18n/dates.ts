@@ -41,10 +41,10 @@ function partsOf(iso: string): DateParts {
   return { year, month, day, time: clock.slice(0, 5) }
 }
 
-/** "30 Dec 2026". */
-export function formatFullDate(t: TFunction, iso: string): string {
+/** "30 Dec 2026", or "30 December 2026" with long = true. */
+export function formatFullDate(t: TFunction, iso: string, long = false): string {
   const p = partsOf(iso)
-  return t('date.full', { day: p.day, month: t(`month.short.${p.month}`), year: p.year })
+  return t('date.full', { day: p.day, month: t(`month.${long ? 'long' : 'short'}.${p.month}`), year: p.year })
 }
 
 /** "27 Nov". */

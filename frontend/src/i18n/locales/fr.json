@@ -158,5 +158,67 @@
     "value": {
       "FULL_MONTH": "Mois complet"
     }
+  },
+  "hr": {
+    "count": "{{count}} <strong>employés</strong>",
+    "add": "Ajouter un employé",
+    "toFix": "<strong>{{count}} à corriger avant la paie de décembre :</strong> {{name}} n'a pas de situation familiale.",
+    "fixIt": "Corriger",
+    "status": {
+      "READY": "Prêt",
+      "FAMILY_MISSING": "Situation familiale manquante",
+      "STARTS_LATER": "Commence le {{date}}"
+    }
+  },
+  "employee": {
+    "crumb": "Employés",
+    "person": "Personne",
+    "family": "Famille",
+    "salary": "Salaire",
+    "edit": "Modifier",
+    "employeeNo": "N° d'employé",
+    "hireDate": "Date d'embauche",
+    "situation": "Situation",
+    "children": "Enfants",
+    "missing": "Manquante",
+    "monthlyGross": "Salaire brut mensuel",
+    "before": "Avant",
+    "waiting": "La situation familiale est nécessaire pour calculer son impôt. La paie de décembre l'attend.",
+    "situations": {
+      "SINGLE": "Célibataire",
+      "HEAD_OF_HOUSEHOLD": "Chef de famille"
+    },
+    "since": "depuis le {{date}}"
+  },
+  "addEmployee": {
+    "title": "Ajouter un <strong>employé</strong>",
+    "steps": {
+      "person": "Personne",
+      "family": "Famille",
+      "salary": "Salaire"
+    },
+    "fullName": "Nom complet",
+    "employeeNo": "N° d'employé",
+    "startDate": "Date de début",
+    "children": "Enfants à charge",
+    "childrenHint": "(4 maximum comptent pour l'impôt)",
+    "lessChildren": "Un enfant de moins",
+    "moreChildren": "Un enfant de plus",
+    "grossLabel": "Salaire brut mensuel, TND",
+    "grossPlaceholder": "ex. 2700.000",
+    "estimated": "Net à payer estimé",
+    "rules": "· règles {{version}}",
+    "added": "{{name}} est ajouté(e)",
+    "firstPayslip": "Premier bulletin : janvier 2027 · environ <amount/> TND net",
+    "back": "Retour",
+    "next": "Suivant",
+    "save": "Enregistrer",
+    "addAnother": "En ajouter un autre",
+    "errors": {
+      "name": "Saisissez le nom complet.",
+      "REQUIRED": "Saisissez le salaire brut mensuel.",
+      "FORMAT": "Utilisez uniquement des chiffres, avec 3 décimales au plus, comme 2700.500.",
+      "POSITIVE": "Le salaire doit être supérieur à 0."
+    }
   }
 }

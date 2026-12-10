@@ -158,5 +158,67 @@
     "value": {
       "FULL_MONTH": "Full month"
     }
+  },
+  "hr": {
+    "count": "{{count}} <strong>employees</strong>",
+    "add": "Add an employee",
+    "toFix": "<strong>{{count}} to fix before December payroll:</strong> {{name}} has no family situation.",
+    "fixIt": "Fix it",
+    "status": {
+      "READY": "Ready",
+      "FAMILY_MISSING": "Family situation missing",
+      "STARTS_LATER": "Starts {{date}}"
+    }
+  },
+  "employee": {
+    "crumb": "Employees",
+    "person": "Person",
+    "family": "Family",
+    "salary": "Salary",
+    "edit": "Edit",
+    "employeeNo": "Employee no.",
+    "hireDate": "Hire date",
+    "situation": "Situation",
+    "children": "Children",
+    "missing": "Missing",
+    "monthlyGross": "Monthly gross",
+    "before": "Before",
+    "waiting": "Family situation is needed to calculate her tax. December payroll is waiting for it.",
+    "situations": {
+      "SINGLE": "Single",
+      "HEAD_OF_HOUSEHOLD": "Head of household"
+    },
+    "since": "from {{date}}"
+  },
+  "addEmployee": {
+    "title": "Add an <strong>employee</strong>",
+    "steps": {
+      "person": "Person",
+      "family": "Family",
+      "salary": "Salary"
+    },
+    "fullName": "Full name",
+    "employeeNo": "Employee no.",
+    "startDate": "Start date",
+    "children": "Dependent children",
+    "childrenHint": "(up to 4 count for tax)",
+    "lessChildren": "One less child",
+    "moreChildren": "One more child",
+    "grossLabel": "Monthly gross salary (salaire brut), TND",
+    "grossPlaceholder": "e.g. 2700.000",
+    "estimated": "Estimated net pay",
+    "rules": "· rules {{version}}",
+    "added": "{{name}} is added",
+    "firstPayslip": "First payslip: January 2027 · about <amount/> TND net",
+    "back": "Back",
+    "next": "Next",
+    "save": "Save",
+    "addAnother": "Add another",
+    "errors": {
+      "name": "Enter the full name.",
+      "REQUIRED": "Enter the monthly gross salary.",
+      "FORMAT": "Use numbers only, with up to 3 decimals, like 2700.500.",
+      "POSITIVE": "Salary must be more than 0."
+    }
   }
 }
