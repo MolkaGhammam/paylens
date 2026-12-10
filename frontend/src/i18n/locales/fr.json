@@ -29,5 +29,82 @@
     "company": "Société",
     "signOut": "Se déconnecter",
     "signIn": "Se connecter"
+  },
+  "welcome": {
+    "titleLine1": "Votre paie,",
+    "titleLine2": "expliquée.",
+    "intro": "La paie tunisienne où chaque dinar d'un bulletin montre la règle qui l'a produit.",
+    "doorTop": "Net à payer, {{month}}",
+    "doorSub": "brut − CNSS − impôts",
+    "cards": {
+      "hr": {
+        "title": "RH",
+        "text": "garde chacun prêt"
+      },
+      "payroll": {
+        "title": "Paie",
+        "text": "vérifie, calcule, approuve"
+      },
+      "employees": {
+        "title": "Employés",
+        "text": "comprennent chaque ligne"
+      }
+    },
+    "footer": "English · Français · العربية · Règles 2026 : CNSS, IRPP, CSS · Société fictive, données fictives"
+  },
+  "signIn": {
+    "welcomeTo": "Bienvenue sur",
+    "tagline": "Votre paie, expliquée.",
+    "title": "Connexion",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "unknown": "Utilisez l'une des personnes de démonstration ci-dessous.",
+    "demo": "Démo : se connecter en tant que",
+    "people": {
+      "amira": "Amira",
+      "karim": "Karim (RH)",
+      "leila": "Leila (paie)",
+      "sami": "Sami (admin)"
+    }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "back": "Retour à l'accueil"
+  },
+  "month": {
+    "long": {
+      "1": "janvier",
+      "2": "février",
+      "3": "mars",
+      "4": "avril",
+      "5": "mai",
+      "6": "juin",
+      "7": "juillet",
+      "8": "août",
+      "9": "septembre",
+      "10": "octobre",
+      "11": "novembre",
+      "12": "décembre"
+    },
+    "short": {
+      "1": "janv.",
+      "2": "févr.",
+      "3": "mars",
+      "4": "avr.",
+      "5": "mai",
+      "6": "juin",
+      "7": "juil.",
+      "8": "août",
+      "9": "sept.",
+      "10": "oct.",
+      "11": "nov.",
+      "12": "déc."
+    }
+  },
+  "date": {
+    "dayMonth": "{{day}} {{month}}",
+    "dayMonthTime": "{{day}} {{month}}, {{time}}",
+    "full": "{{day}} {{month}} {{year}}"
   }
 }

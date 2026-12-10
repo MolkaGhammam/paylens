@@ -37,10 +37,6 @@
   padding: 8px 20px;
 }
 
-.btn--small {
-  font-size: 14px;
-}
-
 .btn--attention {
   border-color: var(--attention-border);
   color: var(--attention-fg);

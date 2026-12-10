@@ -1,6 +1,8 @@
-*,
-*::before,
-*::after {
+/* The prototype's page containers are content-box (1120px of content plus padding), so only
+   form controls are border-box, exactly as there. */
+input,
+select,
+textarea {
   box-sizing: border-box;
 }
 

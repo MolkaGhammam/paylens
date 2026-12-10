@@ -29,5 +29,82 @@
     "company": "Company",
     "signOut": "Sign out",
     "signIn": "Sign in"
+  },
+  "welcome": {
+    "titleLine1": "Your pay,",
+    "titleLine2": "explained.",
+    "intro": "Tunisian payroll where every dinar on a payslip shows the rule that produced it.",
+    "doorTop": "Net pay, {{month}}",
+    "doorSub": "gross − CNSS − taxes",
+    "cards": {
+      "hr": {
+        "title": "HR",
+        "text": "keeps everyone ready"
+      },
+      "payroll": {
+        "title": "Payroll",
+        "text": "checks, calculates, approves"
+      },
+      "employees": {
+        "title": "Employees",
+        "text": "understand every line"
+      }
+    },
+    "footer": "English · Français · العربية · Rules 2026: CNSS, IRPP, CSS · Demo company, fictional data"
+  },
+  "signIn": {
+    "welcomeTo": "Welcome to",
+    "tagline": "Your pay, explained.",
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "unknown": "Use one of the demo people below.",
+    "demo": "Demo: sign in as",
+    "people": {
+      "amira": "Amira",
+      "karim": "Karim (HR)",
+      "leila": "Leila (payroll)",
+      "sami": "Sami (admin)"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the start"
+  },
+  "month": {
+    "long": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    },
+    "short": {
+      "1": "Jan",
+      "2": "Feb",
+      "3": "Mar",
+      "4": "Apr",
+      "5": "May",
+      "6": "Jun",
+      "7": "Jul",
+      "8": "Aug",
+      "9": "Sep",
+      "10": "Oct",
+      "11": "Nov",
+      "12": "Dec"
+    }
+  },
+  "date": {
+    "dayMonth": "{{day}} {{month}}",
+    "dayMonthTime": "{{day}} {{month}}, {{time}}",
+    "full": "{{day}} {{month}} {{year}}"
   }
 }

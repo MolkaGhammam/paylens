@@ -1,13 +1,13 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
-import { HelloPage } from './pages/HelloPage'
+import { BrowserRouter } from 'react-router-dom'
+import { AppRoutes } from './routes'
+import { SessionProvider } from './session/SessionContext'
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/hello" element={<HelloPage />} />
-        <Route path="*" element={<Navigate to="/hello" replace />} />
-      </Routes>
+      <SessionProvider>
+        <AppRoutes />
+      </SessionProvider>
     </BrowserRouter>
   )
 }

@@ -5,12 +5,12 @@ import './LanguageSwitch.css'
 
 const SHORT_LABEL: Record<Language, string> = { en: 'EN', fr: 'FR', ar: 'ع' }
 
-export function LanguageSwitch() {
+export function LanguageSwitch({ roomy = false }: { roomy?: boolean }) {
   const { t, i18n } = useTranslation()
   const current = useLanguage()
 
   return (
-    <div className="language-switch" role="group" aria-label={t('language.label')}>
+    <div className={roomy ? 'language-switch language-switch--roomy' : 'language-switch'} role="group" aria-label={t('language.label')}>
       {LANGUAGES.map((language) => (
         <button
           key={language}
